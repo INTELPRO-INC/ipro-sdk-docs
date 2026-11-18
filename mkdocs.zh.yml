@@ -94,6 +94,13 @@ nav:
           - "ipro7_jpeg_decode": examples/ipro7_jpeg_decode.md
           - "ipro_ai_link": examples/ipro_ai_link.md
           - "ipro_agora_sentino": examples/ipro_agora_sentino.md
+      - "Thread":
+          - "ipro6s_thread_border_router": examples/ipro6s_thread_border_router.md
+          - "ipro7_uart_rcp": examples/ipro7_uart_rcp.md
+          - "ipro_thread_ftd_cli": examples/ipro_thread_ftd_cli.md
+      - "經典藍牙":
+          - "ipro6s_bt_spp": examples/ipro6s_bt_spp.md
+          - "ipro6s_bt_a2dp_sink": examples/ipro6s_bt_a2dp_sink.md
       # END generated: examples
   - "教學":
       - tutorials/index.md

@@ -7,11 +7,58 @@ migrate_from:
 
 # リリースノート
 
-IPRO SDK の正式リリースを新しい順に掲載しています。現在のリリースは V2.3.0 です。各バージョンのダウンロードとリリースノートは [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases) にあります。SDK パッケージ自体の説明は、パッケージのルートにある `README.md` を参照してください。Windows 用オンラインインストーラー Online Setup もここに掲載しています（現在 3.6.0）。[ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) からダウンロードできます。
+IPRO SDK の正式リリースを新しい順に掲載しています。現在のリリースは V2.4.0 です。各バージョンのダウンロードとリリースノートは [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases) にあります。SDK パッケージ自体の説明は、パッケージのルートにある `README.md` を参照してください。Windows 用オンラインインストーラー Online Setup もここに掲載しています（現在 3.6.0）。[ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) からダウンロードできます。
+
+## IPRO-SDK-V2.4.0 { #v2-4-0 }
+
+<span class="ipro-badge">最新版</span> リリース日：未定
+
+IPRO7 / IPRO7AI と IPRO6S のリリースです。FreeRTOS 用の OpenThread と IPRO6S の Thread Border Router、IPRO6S の Bluetooth Classic（BR/EDR）を追加し、IPRO6S の Wi-Fi と iperf を修正しました。FreeRTOS アプリケーションは 46 個（IPRO7 用 40 個、IPRO6S 用 6 個）です。書き込みには IntelProCube 0.7.0.1 以降を使ってください。
+
+| ダウンロード | サイズ | SHA-256 |
+|---|---|---|
+| `IPRO-SDK-V2.4.0.tar.gz` | 177.2 MB | `7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996` |
+
+**新機能と変更点**
+
+- **IPRO6S の Thread Border Router**：`apps/networking/thread/ipro6s_thread_border_router` は Thread 1.4 ネットワークを Wi-Fi ネットワークに接続します。IPRO6S が OpenThread ホスト（FTD）を実行し、Spinel UART で外付けの無線コプロセッサー（RCP）を使います。Border Routing（OMR プレフィックスと on-link プレフィックス、ルーター広告）、mDNS / DNS-SD、SRP サーバーと Advertising Proxy、DNS-SD Discovery Proxy、Border Agent、Backbone Router を提供します。Wi-Fi のプロファイルと Thread ネットワークはフラッシュに保存され、再起動後に自動的に復帰します。`defconfig_evk` は IPRO6S EVK 用の構成で、Wi-Fi と Thread はコンソールから設定します。[Thread Border Router](../guides/thread-matter.md#border-router) を参照してください。
+- **IPRO7AI Reef EVK V4.0 用の 2 つの Thread アプリケーション**（`defconfig_reef`）：`ipro7_uart_rcp` は Border Router の 802.15.4 無線となる OpenThread RCP（UART1、J_IO の 13 / 15 番ピン）、`ipro_thread_ftd_cli` は OpenThread CLI 付きの Thread ルーター / エンドデバイスです。IPRO6S Border Router の README で、3 枚のボードの配線、書き込み、Wi-Fi、ネットワークへの参加、コンピューターから Border Router 経由で Thread デバイスに届くまでを順に説明しています。
+- **FreeRTOS 用の OpenThread をパッケージに同梱**：OpenThread（BSD-3）とその FreeRTOS 移植をソースコードで `components/wireless/thread` に、IPRO7 の 802.15.4 MAC をビルド済みライブラリ（`components/wireless/ieee802154/lib/libieee802154.a`）で同梱しています。
+- **IPRO6S の Bluetooth Classic（BR/EDR）**：IPRO6S の Bluetooth コントローラー（LE 5.4 + BR/EDR）をビルド済みライブラリ（`libipro_ble_controller_ipro6s_link<N>_br[_release].a`）で提供します。ホストは IPRO7 と同じ Zephyr 4.4 です。IPRO6S EVK 用のサンプルは 2 つです（`defconfig_evk`）。
+    - `apps/bluetooth/classic/ipro6s_bt_spp`：スマートフォンやコンピューター向けの Serial Port Profile エコーサーバー。コンソールの `spp send` で送信します。
+    - `apps/bluetooth/classic/ipro6s_bt_a2dp_sink`：Bluetooth スピーカー。A2DP sink で、SBC をデコードして I2S（GPIO0 / 1 / 3）から外付け DAC に出力します。AVRCP の再生 / 一時停止 / 次 / 前と曲名に対応します。
+
+    どちらも Secure Simple Pairing を使い、ボンディング情報をフラッシュに保存します。[BLE 開発](../guides/ble.md#ipro6s-btdm)を参照してください。
+
+**修正**
+
+- **IPRO6S の Wi-Fi**：ステーションが待っていないフレームの確認を受け取ると、アソシエーションが止まることがありました。MAC ヘッダーが送信バッファーの 16 KB 境界をまたぐフレームは正しく送信されていませんでした。リセットの判定が符号付きの差分で時間を数えていたため、リンク切断を誤って報告することがありました。Wi-Fi MAC のアサーションは、停止する前に UART0 にファイル名と行番号を出力するようになりました。
+- **IPRO6S の iperf**：中断された TCP セッションが接続を 2 回解放していました。UDP クライアントは送信エラーで止まらなくなり、待ってから再試行し、終了時にその回数を報告します。
+
+**アプリケーション**
+
+- 合計 46 個：IPRO7 用 40 個、IPRO6S 用 6 個。V2.3.1 から `ipro6s_thread_border_router`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli`、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink` が増えました。
+- V2.3.x からのアップグレード：新しいパッケージを展開し、アプリケーションをビルドし直してください。Wi-Fi ライブラリが変わったため、IPRO6S アプリケーションは必ずビルドし直してください。
+
+リリース前の検証：パッケージ自身のビルドチェック（FreeRTOS アプリケーション 39 個、IPRO6S の defconfig 11 組、Zephyr サンプルマトリクスと `twister --build-only`）はすべて成功しました。パッケージを新たに展開し、各アプリケーションに付属するすべての構成を再ビルドしたところ、45 個のアプリケーションの 70 構成がすべてビルドできました（`ipro_agora_sentino` は AOSL の取得が必要なため対象外）。レッドラインスキャンのエラーは 0 件です。新しい Thread とクラシック Bluetooth のサンプル、および再ビルドした IPRO6S Bluetooth コントローラーのアーカイブは、このリリースではビルドのみで確認しており、ボードではまだ動かしていません。
+
+## IPRO-SDK-V2.3.1 { #v2-3-1 }
+
+リリース日：2026-11-14 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.1)
+
+V2.3.0 の修正リリースで、アプリケーションは V2.3.0 と同じ 41 個の FreeRTOS アプリケーションです。ダウンロードファイルは `IPRO-SDK-V2.3.1.tar.gz` で、SHA-256 はリリースページに記載しています。[V2.3.0](#v2-3-0) のその他の内容（既知の問題を含む）は V2.3.1 にも当てはまります。
+
+**新機能と変更点**
+
+- **IPRO6S アプリケーションの OTA**：`apps/platform/ipro6_demo` に構成 `defconfig_ipro6_lpwifi_ota` を追加しました。`defconfig_ipro6_lpwifi` の Wi-Fi ステーションに、OTA コンポーネントとコンソール UART（UART0、GPIO28 / 29）の `ota_uart` コマンドを加えたものです。boot2 と IntelProCube 自身の 2 MB パーティションテーブル（IntelProCube 0.7.0.1 以降：`chips/ipro6/partition/partition_cfg_2M.toml`、FW slot A 1200 KB、slot B 736 KB）で書き込みます。その後のパッケージは FW slot B に書き込まれ、boot2 がインストールします。`tools/create_ota.py` は `--hw-ver IPRO6_M_V1.0` で IPRO6 用のパッケージを作成します。`components/sys/ipro_ota/README.md` に IPRO6 の節があります。IPRO Workbench 0.3.0 はこれらのパッケージを作成して送信できます。
+
+**修正**
+
+- **IPRO6S のタイマー PDS スリープのウェイクアップ要因**：アクセスポイントに接続していない状態のタイマースリープで、ウェイクアップ要因が `0x0 (UNKNOWN)` と報告されていました。現在は `0x1 (RTC)` です（`ipro6_demo` の `lp sleep`、IPRO Workbench の Low Power ページ）。
 
 ## IPRO-SDK-V2.3.0 { #v2-3-0 }
 
-<span class="ipro-badge">最新版</span> リリース日：2026-11-13 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0)
+リリース日：2026-11-13 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0)
 
 IPRO7 / IPRO7AI と IPRO6S のリリースです。すべての転送方式で共通の OTA コンポーネント、ボード自身の USB から書き込む IPRO7AI Sensor Tag の公開サンプル、IPRO6S のビルド時刻行を追加しました。FreeRTOS アプリケーションは 41 個（IPRO7 用 38 個、IPRO6S 用 3 個）です。[IPRO Workbench 0.2.1](https://github.com/INTELPRO-INC/ipro-workbench/releases/tag/v0.2.1)（[IPRO Workbench](../workbench/index.md) を参照）と IntelProCube 0.7.0.1 以降を組み合わせて使ってください。
 

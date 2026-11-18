@@ -7,11 +7,58 @@ migrate_from:
 
 # Release Notes
 
-Official IPRO SDK releases, newest first; the current release is V2.3.0. Downloads and the release notes of each version are on [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases); the SDK package itself is described in the `README.md` at its root. The Windows online installer, Online Setup, is listed here too (currently 3.6.0); it is downloaded from [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest).
+Official IPRO SDK releases, newest first; the current release is V2.4.0. Downloads and the release notes of each version are on [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases); the SDK package itself is described in the `README.md` at its root. The Windows online installer, Online Setup, is listed here too (currently 3.6.0); it is downloaded from [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest).
+
+## IPRO-SDK-V2.4.0 { #v2-4-0 }
+
+<span class="ipro-badge">Latest</span> Release date: TBD
+
+IPRO7 / IPRO7AI and IPRO6S release: OpenThread for FreeRTOS with a Thread Border Router on the IPRO6S, Classic Bluetooth (BR/EDR) on the IPRO6S, and IPRO6S Wi-Fi and iperf fixes. 46 FreeRTOS applications: 40 for IPRO7, 6 for IPRO6S. Flash with IntelProCube 0.7.0.1 or later.
+
+| Download | Size | SHA-256 |
+|---|---|---|
+| `IPRO-SDK-V2.4.0.tar.gz` | 177.2 MB | `7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996` |
+
+**New and changed**
+
+- **Thread Border Router on the IPRO6S**: `apps/networking/thread/ipro6s_thread_border_router` connects a Thread 1.4 network to a Wi-Fi network. The IPRO6S runs the OpenThread host (FTD) with an external radio co-processor (RCP) over a Spinel UART, and provides Border Routing (OMR and on-link prefixes, route advertisements), mDNS / DNS-SD, an SRP server and Advertising Proxy, a DNS-SD Discovery Proxy, a Border Agent and a Backbone Router. The Wi-Fi profile and the Thread network are kept in flash and resumed after a reboot. `defconfig_evk` is the IPRO6S EVK configuration; Wi-Fi and Thread are set up from the console. See [Thread Border Router](../guides/thread-matter.md#border-router).
+- **Two Thread applications for the IPRO7AI Reef EVK V4.0** (`defconfig_reef`): `ipro7_uart_rcp`, the OpenThread RCP that is the Border Router's 802.15.4 radio (UART1 on J_IO pins 13 / 15), and `ipro_thread_ftd_cli`, a Thread router / end device with the OpenThread CLI. The IPRO6S Border Router's README walks through the three-board setup: wiring, flashing, Wi-Fi, joining the network and reaching the Thread device from a computer through the Border Router.
+- **OpenThread for FreeRTOS in the package**: OpenThread (BSD-3) and its FreeRTOS port as source in `components/wireless/thread`, and the IPRO7 802.15.4 MAC as a prebuilt library (`components/wireless/ieee802154/lib/libieee802154.a`).
+- **Classic Bluetooth (BR/EDR) on the IPRO6S**: the IPRO6S Bluetooth controller (LE 5.4 + BR/EDR) ships as prebuilt libraries (`libipro_ble_controller_ipro6s_link<N>_br[_release].a`) under the same Zephyr 4.4 host as IPRO7, with two examples for the IPRO6S EVK (`defconfig_evk`):
+    - `apps/bluetooth/classic/ipro6s_bt_spp`: a Serial Port Profile echo server for a phone or a computer, with `spp send` on the console;
+    - `apps/bluetooth/classic/ipro6s_bt_a2dp_sink`: a Bluetooth speaker. A2DP sink, SBC decoded to I2S (GPIO0 / 1 / 3) for an external DAC, AVRCP play / pause / next / previous and the track title.
+
+    Both use Secure Simple Pairing and keep bonds in flash. See [BLE Development](../guides/ble.md#ipro6s-btdm).
+
+**Fixed**
+
+- **IPRO6S Wi-Fi**: association could stop when the station took the confirmation of a frame it was not waiting for; frames whose MAC header crossed a 16 KB boundary of the transmit buffer were sent wrong; a reset check counted time with a signed difference and could report a false link loss. An assertion in the Wi-Fi MAC now prints its file and line on UART0 before it stops.
+- **iperf on the IPRO6S**: an aborted TCP session freed its connection twice; the UDP client no longer stops on a send error, it waits and retries, and reports the count at the end.
+
+**Applications**
+
+- 46 in all: 40 for IPRO7, 6 for IPRO6S. New since V2.3.1: `ipro6s_thread_border_router`, `ipro7_uart_rcp`, `ipro_thread_ftd_cli`, `ipro6s_bt_spp`, `ipro6s_bt_a2dp_sink`.
+- Upgrading from V2.3.x: unpack the new package and rebuild your applications. IPRO6S applications must be rebuilt: the Wi-Fi libraries changed.
+
+Validation before release: the package's own build check (39 FreeRTOS applications, 11 IPRO6S defconfigs, the Zephyr sample matrix and `twister --build-only`) passes; every configuration shipped with every application was rebuilt from a fresh extraction of the package, 70 configurations of 45 applications, all of them building (`ipro_agora_sentino` needs the AOSL core first and is not counted); the red-line scan finds 0 errors. The new Thread and classic Bluetooth examples and the rebuilt IPRO6S Bluetooth controller archives are checked by building only; they have not been run on a board for this release.
+
+## IPRO-SDK-V2.3.1 { #v2-3-1 }
+
+Released 2026-11-14 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.1)
+
+Patch release of V2.3.0 with the same 41 FreeRTOS applications. The download is `IPRO-SDK-V2.3.1.tar.gz`; its SHA-256 is on the release page. The rest of the [V2.3.0 notes](#v2-3-0), its known issues included, applies to V2.3.1.
+
+**New and changed**
+
+- **OTA for IPRO6S applications**: `apps/platform/ipro6_demo` has the configuration `defconfig_ipro6_lpwifi_ota`: the Wi-Fi station of `defconfig_ipro6_lpwifi` with the OTA component and its `ota_uart` command on the console UART (UART0, GPIO28 / 29). Flash it with boot2 and IntelProCube's own 2 MB table (IntelProCube 0.7.0.1 or later: `chips/ipro6/partition/partition_cfg_2M.toml`, FW slot A 1200 KB, slot B 736 KB); a package then goes to FW slot B and boot2 installs it. `tools/create_ota.py` makes IPRO6 packages with `--hw-ver IPRO6_M_V1.0`; `components/sys/ipro_ota/README.md` has an IPRO6 section. IPRO Workbench 0.3.0 makes and sends these packages.
+
+**Fixed**
+
+- **IPRO6S: the wake-up reason of a timed PDS sleep**: a timed sleep while not joined to an access point reported the wake-up reason as `0x0 (UNKNOWN)`; it is now `0x1 (RTC)` (`ipro6_demo`'s `lp sleep`, IPRO Workbench's Low Power page).
 
 ## IPRO-SDK-V2.3.0 { #v2-3-0 }
 
-<span class="ipro-badge">Latest</span> Released 2026-11-13 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0)
+Released 2026-11-13 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0)
 
 IPRO7 / IPRO7AI and IPRO6S release: one OTA component for every transport, an open example for the IPRO7AI Sensor Tag with flashing over the board's own USB, and the IPRO6S build line. 41 FreeRTOS applications: 38 for IPRO7, 3 for IPRO6S. Use it with [IPRO Workbench 0.2.1](https://github.com/INTELPRO-INC/ipro-workbench/releases/tag/v0.2.1) (see [IPRO Workbench](../workbench/index.md)) and IntelProCube 0.7.0.1 or later.
 

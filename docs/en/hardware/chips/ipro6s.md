@@ -1,6 +1,6 @@
 ---
 title: "IPRO6S"
-description: IPRO6S specifications, the three Wi-Fi applications in V2.3.0 and their configurations, building and flashing, and its role as the FIN Wi-Fi card on the IPRO7AI Reef EVK
+description: IPRO6S specifications, the six applications in V2.4.0 (Wi-Fi, Thread Border Router, Classic Bluetooth) and their configurations, building and flashing, and its role as the FIN Wi-Fi card on the IPRO7AI Reef EVK
 migrate_from:
   - "hardware.html#ipro6s"
   - "architecture.html#dual-chip"
@@ -10,12 +10,12 @@ migrate_from:
 
 # IPRO6S
 
-IPRO6S is a RISC-V SoC with built-in Wi-Fi. It builds from the same SDK tree and with the same toolchain as IPRO7. V2.3.0 ships three IPRO6S Wi-Fi applications: `ipro6_demo` for stand-alone networking, `ipro6_if_wifi` to bridge Wi-Fi to a host processor over SDIO or USB, and `ipro6_fmac`, FullMAC firmware for a Linux host. On the IPRO7AI Reef EVK the IPRO6S is the FIN Wi-Fi card in the microSD slot, which gives the IPRO7AI its network connection over SDIO.
+IPRO6S is a RISC-V SoC with built-in Wi-Fi and Bluetooth (LE 5.4 + BR/EDR). It builds from the same SDK tree and with the same toolchain as IPRO7. V2.4.0 ships six IPRO6S applications: three for Wi-Fi, `ipro6_demo` for stand-alone networking, `ipro6_if_wifi` to bridge Wi-Fi to a host processor over SDIO or USB, and `ipro6_fmac`, FullMAC firmware for a Linux host; `ipro6s_thread_border_router`, which connects a Thread network to Wi-Fi; and the Classic Bluetooth examples `ipro6s_bt_spp` and `ipro6s_bt_a2dp_sink`. On the IPRO7AI Reef EVK the IPRO6S is the FIN Wi-Fi card in the microSD slot, which gives the IPRO7AI its network connection over SDIO.
 
 <div class="ipro-facts" markdown>
 <div><strong>Wi-Fi</strong><span>on the chip</span></div>
 <div><strong>RV32IMAFC</strong><span>same toolchain as IPRO7</span></div>
-<div><strong>3</strong><span>IPRO6S applications</span></div>
+<div><strong>6</strong><span>IPRO6S applications</span></div>
 <div><strong>ipro6</strong><span><code>--chipname</code> when flashing</span></div>
 </div>
 
@@ -24,7 +24,7 @@ IPRO6S is a RISC-V SoC with built-in Wi-Fi. It builds from the same SDK tree and
 | Item | IPRO6S |
 |---|---|
 | Core | RISC-V RV32IMAFC with DSP extensions |
-| Wireless | Built-in Wi-Fi |
+| Wireless | Built-in Wi-Fi; Bluetooth LE 5.4 + BR/EDR |
 | NPU / ISP | None |
 | RTOS | FreeRTOS V11 |
 | Reference boards | IPRO6S EVK (contact INTELPRO); the FIN card on the Reef |
@@ -47,12 +47,13 @@ CONFIG_FREERTOS_SUPPORT=y
 
 ## SDK support in this release { #status }
 
-| Item | V2.3.0 |
+| Item | V2.4.0 |
 |---|---|
-| Applications | `ipro6_demo`, `ipro6_if_wifi`, `ipro6_fmac` (`apps/platform/`) |
+| Applications | `ipro6_demo`, `ipro6_if_wifi`, `ipro6_fmac` (`apps/platform/`); `ipro6s_thread_border_router` (`apps/networking/thread/`); `ipro6s_bt_spp`, `ipro6s_bt_a2dp_sink` (`apps/bluetooth/classic/`) |
 | Wi-Fi | MAC (`components/wireless/macsw`), fhost API, wpa_supplicant and lwIP adapter (`components/wireless/wifi6`), RF driver (`components/wireless/rf/ipro6_rf`); all prebuilt per application configuration |
 | Low power | The DTIM low-power firmware image `bsp/hal/lp_framework/ipro6/prebuilt/ipro6_lpfw.bin`, embedded by the low-power configurations |
-| Bluetooth | The IPRO6S Bluetooth controller libraries and dual-mode (BR/EDR) applications are not included in V2.3.0; contact INTELPRO. The IPRO6S applications in this release use Wi-Fi only |
+| Bluetooth | LE 5.4 + BR/EDR controller as prebuilt libraries, `libipro_ble_controller_ipro6s_link<N>_br[_release].a`, under the Zephyr v4.4.0 host; one BR/EDR link. See [IPRO6S Classic Bluetooth](../../guides/ble.md#ipro6s-btdm) |
+| Thread | OpenThread host (Thread 1.4, FTD) with an external RCP over UART (Spinel); for the Border Router see [Thread Border Router](../../guides/thread-matter.md#border-router) |
 | Zephyr RTOS | The `ipro6s_evb` board files are included, but IPRO6S is not supported under Zephyr in this release |
 | Flashing | [IntelProCube](https://github.com/INTELPRO-INC/ipro-cube/releases) 0.7.0.1 or later, command-line tool, with `--chipname ipro6`; the `flash` action of `build_freertos.sh` handles IPRO7 only |
 
@@ -64,15 +65,19 @@ Each IPRO6S application picks its configuration with `DEFCONFIG=`. The table lis
 |---|---|---|
 | `ipro6_demo` | `defconfig_ipro6_lpwifi` | Wi-Fi station and soft-AP, lwIP, shell, plus DTIM power save |
 | | `defconfig_ipro6_lp` | Low-power demo without Wi-Fi |
+| | `defconfig_ipro6_lpwifi_ota` | `defconfig_ipro6_lpwifi` plus the OTA component and its `ota_uart` command on the console UART; flashed with boot2 and IntelProCube's `chips/ipro6/partition/partition_cfg_2M.toml` |
 | `ipro6_if_wifi` | `defconfig_ipro6_sdio` | Wi-Fi bridge: the host processor sees an Ethernet-like interface over SDIO; the firmware of the Reef's FIN card |
 | | `defconfig_ipro6_usb` | The same over USB |
 | | `defconfig_ipro6_lp` | Low-power demo without Wi-Fi |
 | `ipro6_fmac` | `defconfig_ipro6_fmac` | FullMAC firmware for a Linux cfg80211 host (image `ipro6s_fmac.img`); the default of `make` |
 | | `defconfig_ipro6_fmac_loader` | The flash loader that receives the FullMAC firmware over SDIO or USB |
+| `ipro6s_thread_border_router` | `defconfig_evk` | Thread Border Router: OpenThread host with an external RCP on UART1, Wi-Fi backbone; Wi-Fi and Thread set up from the console |
+| `ipro6s_bt_spp` | `defconfig_evk` | Classic Bluetooth Serial Port Profile echo server; no Wi-Fi |
+| `ipro6s_bt_a2dp_sink` | `defconfig_evk` | Classic Bluetooth speaker: A2DP sink, SBC decoded to I2S, AVRCP; no Wi-Fi |
 
 - `ipro6_fmac/defconfig_ipro6_fmac_ap` sets no `CONFIG_WIRELESS_LIB_VARIANT` and is not among the verified configurations; contact INTELPRO before using it. `ipro6_demo/defconfig_ipro6_lpwifi_ping`, shipped in V2.2.x, needs the Wi-Fi library sources and is no longer in the package from V2.3.0.
-- The Linux host driver for `ipro6_fmac` is not included in V2.3.0.
-- The three applications target the IPRO6S EVK (`CONFIG_BOARD="EVB"`); on the Reef, only `defconfig_ipro6_sdio` of `ipro6_if_wifi` runs, on the FIN card.
+- The Linux host driver for `ipro6_fmac` is not included in V2.4.0.
+- All these applications target the IPRO6S EVK (`CONFIG_BOARD="EVB"`); on the Reef, only `defconfig_ipro6_sdio` of `ipro6_if_wifi` runs, on the FIN card. `ipro6s_thread_border_router` also needs a Reef V4 running `ipro7_uart_rcp` as its RCP.
 
 ## Build { #build }
 
@@ -94,13 +99,13 @@ CONFIG_USE_MACSW=y
 CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
 ```
 
-For a custom configuration, keep the Wi-Fi options of one of the configurations above and its `CONFIG_WIRELESS_LIB_VARIANT`; the prebuilt libraries exist only for those.
+For a custom configuration, keep the Wi-Fi options of one of the configurations above and its `CONFIG_WIRELESS_LIB_VARIANT`; the prebuilt libraries exist only for those. `defconfig_evk` of `ipro6s_bt_spp` and `ipro6s_bt_a2dp_sink` links the RF driver library only, without Wi-Fi.
 
-`ipro6_demo` chooses how RAM is split between the Wi-Fi buffers and the application heap with one of `CONFIG_WIFI_MEM_PROFILE_PERF` (default), `_BALANCED` and `_APP`. Add one line to the configuration to switch, then delete the build directory and build again. Free heap and throughput for each profile are in `apps/platform/ipro6_demo/profile_selection_readme.md`.
+`ipro6_demo` chooses how RAM is split between the Wi-Fi buffers and the application heap with one of `CONFIG_WIFI_MEM_PROFILE_PERF` (default), `_BALANCED` and `_APP`. Add one line to the configuration to switch, then delete the build directory and build again. Free heap and throughput for each profile are in `apps/platform/ipro6_demo/profile_selection_readme.md`. `ipro6s_thread_border_router` uses `CONFIG_WIFI_MEM_PROFILE_BALANCED`: `_PERF` does not fit next to the Border Router's network pools.
 
 ## Flash and verify on the board { #flashing }
 
-This walk-through uses an IPRO6S EVK with an IPRO Debug Probe: build `ipro6_demo`, flash it, and see a Wi-Fi scan on the console. IPRO6S images are flashed with the IntelProCube command-line tool and `--chipname ipro6`; the `flash` action of `build_freertos.sh` does not apply.
+This walk-through uses an IPRO6S EVK with an IPRO Debug Probe: build `ipro6_demo`, flash it, and see a Wi-Fi scan on the console. IPRO6S images are flashed with the IntelProCube command-line tool and `--chipname ipro6`; the `flash` action of `build_freertos.sh` does not apply. For building, flashing and running the Thread Border Router and the Classic Bluetooth examples, see [`ipro6s_thread_border_router`](../../examples/ipro6s_thread_border_router.md), [`ipro6s_bt_spp`](../../examples/ipro6s_bt_spp.md) and [`ipro6s_bt_a2dp_sink`](../../examples/ipro6s_bt_a2dp_sink.md).
 
 You need:
 
@@ -246,4 +251,6 @@ The other way is `ipro6_dl` at the Reef console: it powers the card off, drives 
 - [IPRO7](ipro7.md#networking): how IPRO7 connects to networks.
 - [IPRO7AI Reef EVK](../boards/reef-evk.md#wifi-rtsp): the FIN card, JP3 and the Wi-Fi commands.
 - [Networking guide](../../guides/networking.md): lwIP, Ethernet and the SDIO Wi-Fi host.
+- [Thread & Matter](../../guides/thread-matter.md#border-router): the IPRO6S Thread Border Router and how the three boards connect.
+- [BLE Development](../../guides/ble.md#ipro6s-btdm): the IPRO6S Classic Bluetooth controller and start-up order.
 - `components/network/ipronet_host/README.md`: the host API and the OTA flow.

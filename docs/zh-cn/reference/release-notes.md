@@ -7,11 +7,58 @@ migrate_from:
 
 # 版本说明
 
-IPRO SDK 的正式发布记录，新版本在前；当前版本为 V2.3.0。各版本的下载文件与发布说明在 [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases)；SDK 软件包的总体说明见软件包根目录的 `README.md`。Windows 在线安装程序 Online Setup 的版本也列在本页（当前为 3.6.0），下载地址是 [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest)。
+IPRO SDK 的正式发布记录，新版本在前；当前版本为 V2.4.0。各版本的下载文件与发布说明在 [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases)；SDK 软件包的总体说明见软件包根目录的 `README.md`。Windows 在线安装程序 Online Setup 的版本也列在本页（当前为 3.6.0），下载地址是 [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest)。
+
+## IPRO-SDK-V2.4.0 { #v2-4-0 }
+
+<span class="ipro-badge">最新版本</span> 发布日期：待定
+
+IPRO7／IPRO7AI 与 IPRO6S 版本：FreeRTOS 的 OpenThread 与 IPRO6S 的 Thread Border Router、IPRO6S 的经典蓝牙（BR/EDR），以及 IPRO6S Wi-Fi 与 iperf 的修正。共 46 个 FreeRTOS 应用：40 个 IPRO7、6 个 IPRO6S。烧录请使用 IntelProCube 0.7.0.1 及以上版本。
+
+| 下载文件 | 大小 | SHA-256 |
+|---|---|---|
+| `IPRO-SDK-V2.4.0.tar.gz` | 177.2 MB | `7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996` |
+
+**新增与变更**
+
+- **IPRO6S 的 Thread Border Router**：`apps/networking/thread/ipro6s_thread_border_router` 把 Thread 1.4 网络连接到 Wi-Fi 网络。IPRO6S 运行 OpenThread 主机（FTD），经 Spinel UART 使用外接的无线电协处理器（RCP），提供 Border Routing（OMR 与 on-link 前缀、路由通告）、mDNS／DNS-SD、SRP 服务器与 Advertising Proxy、DNS-SD Discovery Proxy、Border Agent 与 Backbone Router。Wi-Fi 配置文件与 Thread 网络保存在 Flash 中，重启后自动恢复。`defconfig_evk` 是 IPRO6S EVK 的配置，Wi-Fi 与 Thread 都在控制台中设置。见 [Thread Border Router](../guides/thread-matter.md#border-router)。
+- **IPRO7AI Reef EVK V4.0 的两个 Thread 应用**（`defconfig_reef`）：`ipro7_uart_rcp` 是 Border Router 的 802.15.4 无线电（OpenThread RCP，UART1 在 J_IO 第 13／15 脚）；`ipro_thread_ftd_cli` 是带 OpenThread CLI 的 Thread router／end device。IPRO6S Border Router 的 README 逐步说明三块开发板的设置：接线、烧录、Wi-Fi、加入网络，以及从电脑经 Border Router 访问 Thread 设备。
+- **软件包内含 FreeRTOS 用的 OpenThread**：OpenThread（BSD-3）及其 FreeRTOS 移植以源代码放在 `components/wireless/thread`；IPRO7 的 802.15.4 MAC 为预编译库（`components/wireless/ieee802154/lib/libieee802154.a`）。
+- **IPRO6S 的经典蓝牙（BR/EDR）**：IPRO6S 的蓝牙控制器（LE 5.4 + BR/EDR）以预编译库提供（`libipro_ble_controller_ipro6s_link<N>_br[_release].a`），配合与 IPRO7 相同的 Zephyr 4.4 Host。两个 IPRO6S EVK 示例（`defconfig_evk`）：
+    - `apps/bluetooth/classic/ipro6s_bt_spp`：供手机或电脑连接的 Serial Port Profile 回显服务器，在控制台用 `spp send` 发送文本；
+    - `apps/bluetooth/classic/ipro6s_bt_a2dp_sink`：蓝牙音箱。A2DP sink，SBC 解码后经 I2S（GPIO0／1／3）输出给外接 DAC；AVRCP 播放／暂停／下一首／上一首与曲名。
+
+    两者都使用 Secure Simple Pairing，配对信息保存在 Flash 中。见 [BLE 开发](../guides/ble.md#ipro6s-btdm)。
+
+**修正**
+
+- **IPRO6S Wi-Fi**：与接入点关联时，station 收到并非它在等待的帧确认，关联可能停住；MAC 头跨越发送缓冲区 16 KB 边界的帧会发送错误；一项复位检查用有符号差值计算时间，可能误报连接中断。Wi-Fi MAC 的 assertion 现在会先在 UART0 打印文件名与行号再停止。
+- **IPRO6S 的 iperf**：中止的 TCP 会话会把连接释放两次；UDP 客户端遇到发送错误时不再停止，而是等待后重试，结束时报告错误次数。
+
+**应用**
+
+- 共 46 个：40 个 IPRO7、6 个 IPRO6S。相较 V2.3.1，新增 `ipro6s_thread_border_router`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli`、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`。
+- 从 V2.3.x 升级：解压新软件包，重新构建应用。IPRO6S 应用必须重新构建，因为 Wi-Fi 库已变更。
+
+发布前的验证：套件自身的构建检查（39 个 FreeRTOS 应用、11 组 IPRO6S defconfig、Zephyr 示例矩阵与 `twister --build-only`）全部通过；从全新解压的套件逐一重新构建每个应用附带的所有配置，45 个应用、70 组配置全部构建成功（`ipro_agora_sentino` 需先获取 AOSL，未计入）；红线扫描 0 个错误。新增的 Thread 与经典蓝牙示例，以及重新编译的 IPRO6S 蓝牙控制器库，本版只经过构建验证，尚未在开发板上运行。
+
+## IPRO-SDK-V2.3.1 { #v2-3-1 }
+
+发布日期：2026-11-14 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.1)
+
+V2.3.0 的修正版，应用与 V2.3.0 相同，共 41 个 FreeRTOS 应用。下载文件为 `IPRO-SDK-V2.3.1.tar.gz`，SHA-256 见 Release 页面。[V2.3.0](#v2-3-0) 的其余说明（包括已知问题）同样适用于 V2.3.1。
+
+**新增与变更**
+
+- **IPRO6S 应用的 OTA**：`apps/platform/ipro6_demo` 新增配置 `defconfig_ipro6_lpwifi_ota`：`defconfig_ipro6_lpwifi` 的 Wi-Fi station 加上 OTA 组件，以及控制台 UART（UART0，GPIO28／29）上的 `ota_uart` 命令。用 boot2 与 IntelProCube 自带的 2 MB 分区表烧录（IntelProCube 0.7.0.1 及以上版本：`chips/ipro6/partition/partition_cfg_2M.toml`，FW slot A 1200 KB、slot B 736 KB）；之后的 OTA 包写入 FW slot B，由 boot2 安装。`tools/create_ota.py` 用 `--hw-ver IPRO6_M_V1.0` 生成 IPRO6 包；`components/sys/ipro_ota/README.md` 中有 IPRO6 一节。IPRO Workbench 0.3.0 可以生成并发送这些包。
+
+**修正**
+
+- **IPRO6S 定时 PDS 睡眠的唤醒原因**：未连接接入点时的定时睡眠，唤醒原因原本报告为 `0x0 (UNKNOWN)`，现在是 `0x1 (RTC)`（`ipro6_demo` 的 `lp sleep`、IPRO Workbench 的 Low Power 页面）。
 
 ## IPRO-SDK-V2.3.0 { #v2-3-0 }
 
-<span class="ipro-badge">最新版本</span> 发布日期：2026-11-13 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0)
+发布日期：2026-11-13 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0)
 
 IPRO7／IPRO7AI 与 IPRO6S 版本：各种传输方式共用的 OTA 组件、IPRO7AI Sensor Tag 的开放示例（经开发板自己的 USB 烧录），以及 IPRO6S 的构建时间行。共 41 个 FreeRTOS 应用：38 个 IPRO7、3 个 IPRO6S。请配合 [IPRO Workbench 0.2.1](https://github.com/INTELPRO-INC/ipro-workbench/releases/tag/v0.2.1)（见 [IPRO Workbench](../workbench/index.md)）与 IntelProCube 0.7.0.1 及以上版本使用。
 

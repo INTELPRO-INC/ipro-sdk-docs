@@ -1,23 +1,22 @@
 ---
 title: BLE 开发
-description: 使用 Zephyr v4.4.0 BLE Host 与 IPRO BLE 控制器（预编译库）开发 FreeRTOS BLE 应用：控制器选择、初始化顺序、GATT，以及在 IPRO7AI Reef EVK 上动手实践
+description: 使用 Zephyr v4.4.0 BLE Host 与 IPRO BLE 控制器（预编译库）开发 FreeRTOS BLE 应用：控制器选择、初始化顺序、GATT、在 IPRO7AI Reef EVK 上动手实践，以及 IPRO6S 的经典蓝牙（BR/EDR）
 migrate_from:
   - "ble-development.html"
 not_migrated:
-  - "ble-development.html#app-framework — V2.3.0 沒有 Mediator／Applet 應用框架"
-  - "ble-development.html#ipro6s-btdm — V2.3.0 不含 IPRO6S 的 BLE 控制器"
+  - "ble-development.html#app-framework — V2.4.0 沒有 Mediator／Applet 應用框架"
 ---
 
 # BLE 开发
 
-FreeRTOS 应用的 BLE 由两部分组成：Zephyr v4.4.0 的 BLE Host（源代码）与 IPRO BLE 控制器（预编译库）。应用使用 Zephyr 的 `bt_*` 回调 API 编写，`.config` 中的三个配置项决定从 16 个控制器归档文件中链接哪一个。本页示例取自 `apps/bluetooth/ble/ipro_ble_remote`，以 `defconfig_reef` 为 IPRO7AI Reef EVK 构建。
+FreeRTOS 应用的 BLE 由两部分组成：Zephyr v4.4.0 的 BLE Host（源代码）与 IPRO BLE 控制器（预编译库）。应用使用 Zephyr 的 `bt_*` 回调 API 编写，`.config` 中的三个配置项决定从 16 个控制器归档文件中链接哪一个。本页示例取自 `apps/bluetooth/ble/ipro_ble_remote`，以 `defconfig_reef` 为 IPRO7AI Reef EVK 构建。IPRO6S 另有支持经典蓝牙（BR/EDR）的控制器，见 [IPRO6S 经典蓝牙](#ipro6s-btdm)。
 
 !!! abstract "要点"
     - Host：Zephyr v4.4.0，含 GAP、GATT、L2CAP、SMP、ISO 与 LE Audio；Host 与控制器之间是芯片内的 HCI，没有 UART。
-    - 控制器：16 个 IPRO7 归档文件，`link1_periph`／`link1`／`link2`／`link4` × `bt52`／`bt54_iso2` × 调试版／release 版，由 `CONFIG_IPRO_BLE_CTLR_LIB`、`CONFIG_IPRO_BLE_CTLR_FEATURE`、`CONFIG_IPRO_BLE_CTLR_CFG_DBG` 选择。
+    - 控制器：16 个 IPRO7 归档文件，`link1_periph`／`link1`／`link2`／`link4` × `bt52`／`bt54_iso2` × 调试版／release 版，由 `CONFIG_IPRO_BLE_CTLR_LIB`、`CONFIG_IPRO_BLE_CTLR_FEATURE`、`CONFIG_IPRO_BLE_CTLR_CFG_DBG` 选择；IPRO6S 另有 6 个 LE 5.4 + BR/EDR 归档文件，由 `CONFIG_BTDM_*` 选择，示例为 `ipro6s_bt_spp` 与 `ipro6s_bt_a2dp_sink`。
     - 初始化顺序：`ipro_ble_ctlr_controller_init()` → `hci_driver_ipro_ble_ctlr_init()` → `bt_enable()`。
     - Reef 的 BLE 配置：`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset` 加 `DEFCONFIG=defconfig_reef`，以及 `ipro_agora_sentino`（BLE 配网）。
-    - 未包含于 V2.3.0：控制器源代码、PAwR／ESL 应用、IPRO6S 的 BLE 控制器。
+    - 未包含于 V2.4.0：控制器源代码、PAwR／ESL 应用。
 
 ## 协议栈架构 { #stack-architecture }
 
@@ -37,7 +36,8 @@ ipro_ble_controller/
 ├── include/                公开头文件 ipro_ble_controller.h
 ├── hcitl/                  芯片内 HCI 传输
 ├── plf/ipro7/              控制器 API 头文件（初始化、低功耗、NVDS）
-├── lib/                    16 个 IPRO7 预编译归档文件
+├── compat/ipro6s/          IPRO6S 控制器 API 头文件（btdm_sdk.h）
+├── lib/                    16 个 IPRO7 与 6 个 IPRO6S 预编译归档文件
 └── cmake/                  归档文件选择规则（ipro7_build.cmake）
 ```
 
@@ -51,7 +51,7 @@ CONFIG_BT_HOST_IPRO_V44=y
 
 缺少 `CONFIG_BT_CTLR_IPRO` 或 `CONFIG_BT_HOST_IPRO_V44` 时，构建在 CMake 配置阶段就会停止。Host 与控制器组件会导出自己的 include 路径，应用的 `CMakeLists.txt` 不需要另外添加 `zephyr/bluetooth/*.h` 的路径。
 
-Zephyr RTOS 镜像使用 Zephyr 自身的 Host，配合同一组控制器归档文件；V2.3.0 的 Zephyr 只有 IPRO7 EVB 与 IPRO7AI EVK 的板级定义，见 [Zephyr RTOS](zephyr.md)。
+Zephyr RTOS 镜像使用 Zephyr 自身的 Host，配合同一组控制器归档文件；V2.4.0 的 Zephyr 只有 IPRO7 EVB 与 IPRO7AI EVK 的板级定义，见 [Zephyr RTOS](zephyr.md)。
 
 ## 控制器选择 { #controller-variants }
 
@@ -78,7 +78,7 @@ Zephyr RTOS 镜像使用 Zephyr 自身的 Host，配合同一组控制器归档�
 
 `CONFIG_BT_CONN`（Host 的连接数）不可超过归档文件的连接数。Exchange Memory 从 OCRAM 顶端保留，见[内存布局](build-system.md#memory-layout)。
 
-V2.3.0 随附的 Reef 配置可作为起点：
+V2.4.0 随附的 Reef 配置可作为起点：
 
 | 应用与配置 | LIB | FEATURE | 调试版归档文件 | `CONFIG_BT_CONN` | `CONFIG_EM_SIZE` |
 |---|---|---|---|---|---|
@@ -420,17 +420,107 @@ LE Audio 需要 `CONFIG_IPRO_BLE_CTLR_FEATURE="bt54_iso2"` 与 `CONFIG_EM_SIZE=3
 
 - `ipro_ble_remote` 的 `defconfig_reef` 不使用 PDS：Reef 由 USB 供电，摄像头与音频也需要时钟。
 - 控制器的 PDS 睡眠只接受 16 KB EM 的布局；在 `bt54_iso2`（32 KB EM）配置下，控制器保留原生睡眠，但不进入 PDS。
-- `CONFIG_IPRO_PM_BLE` 与 `CONFIG_IPRO_PM_PDS_CONNECTED` 会强制从源代码构建控制器，V2.3.0 无法构建，见[本版本的限制](#limitations)。
+- `CONFIG_IPRO_PM_BLE` 与 `CONFIG_IPRO_PM_PDS_CONNECTED` 会强制从源代码构建控制器，V2.4.0 无法构建，见[本版本的限制](#limitations)。
 - BLE 配合 PDS31 睡眠与配对后重新连接的示例是 `ipro_pdm_mic_demo`，属于 IPRO7 EVB／IPRO7AI EVK。
 
 睡眠模式、唤醒源与测量方法见[低功耗](low-power.md)。
 
+## IPRO6S 经典蓝牙（BR/EDR） { #ipro6s-btdm }
+
+同一个 Zephyr v4.4.0 Host 也驱动 IPRO6S 的蓝牙控制器。它在 LE 5.4 之外加上经典蓝牙（BR/EDR：SDP、RFCOMM／SPP、A2DP、AVRCP），以预编译库 `libipro_ble_controller_ipro6s_link<N>_br[_release].a` 提供；`lib/` 下有 `link1`、`link2`、`link4` 各一个调试版与 release 版，共 6 个。IPRO6S 不使用上面的 `CONFIG_IPRO_BLE_CTLR_*`，改由 `CONFIG_BTDM_*` 选择归档文件：
+
+| 配置项 | 值 | 含义 |
+|---|---|---|
+| `CONFIG_BTDM_ENABLE` | `y` | 使用 IPRO6S 的蓝牙控制器 |
+| `CONFIG_BTDM_BLE_ENABLE` | `y` | LE |
+| `CONFIG_BTDM_BT_ENABLE` | `y` | BR/EDR，对应文件名中的 `_br`；附带的归档文件都含 BR/EDR |
+| `CONFIG_BTDM_MAX_ACL_CONNECTIONS` | `1`、`2`、`4` | 对应文件名中的 `link<N>` |
+| `CONFIG_BTDM_DEBUG` | `y` 或不设置 | 不设置时链接 `_release` 归档文件；设为 `y` 链接调试版 |
+
+```ini title="apps/bluetooth/classic/ipro6s_bt_spp/defconfig_evk（节选）"
+CONFIG_BLUETOOTH_LE_ENABLE=y
+CONFIG_BT_HOST_IPRO_V44=y
+CONFIG_BT_BREDR=y
+CONFIG_BT_RFCOMM=y
+CONFIG_BT_SMP=y
+CONFIG_BT_SETTINGS=y
+CONFIG_BT_DEVICE_NAME="IPRO6S-SPP"
+CONFIG_BTDM_ENABLE=y
+CONFIG_BTDM_BLE_ENABLE=y
+CONFIG_BTDM_BT_ENABLE=y
+CONFIG_BTDM_MAX_ACL_CONNECTIONS=1
+# CONFIG_BTDM_DEBUG is not set
+```
+
+这份配置链接 `libipro_ble_controller_ipro6s_link1_br_release.a`。
+
+IPRO6S 的启动顺序与 IPRO7 不同：先把 Wi-Fi 与蓝牙共用的 2.4 GHz 前端初始化并交给蓝牙，再用 `btdm_init()` 启动控制器，接着与 IPRO7 一样在 FreeRTOS 任务中调用 `hci_driver_ipro_ble_ctlr_init()` 与 `bt_enable()`。两个示例共用的 `bt_classic_common.c` 是这样做的：
+
+```c title="apps/bluetooth/classic/ipro6s_bt_spp/bt_classic_common.c（节选，省略错误处理）"
+/* 校准共用的 2.4 GHz 前端，交给蓝牙 */
+cmd_init_do(BT_CLASSIC_XTAL_HZ, BT_CLASSIC_XTAL_CAPCODE);
+rf_bz_enter();
+bz_phy_reset();
+
+btdm_init(NULL);                       /* BR/EDR + LE 控制器 */
+
+/* 之后在任务中启动 Host */
+hci_driver_ipro_ble_ctlr_init();
+bt_enable(bt_classic_ready);
+```
+
+- 镜像中没有 Wi-Fi 时，没有其他代码会校准共用前端，所以应用要在控制器启动前自己完成。附带的两个示例只链接 IPRO6S 的 RF 库，不含 Wi-Fi。
+- `bt_classic_ready` 中先调用 `ipro_ble_ctlr_hcitl_host_ready()`，再用 `settings_load_subtree("bt")` 加载配对信息、注册 profile，最后让开发板可被发现。配对信息保存在 Flash 地址 0x1E8000（`CONFIG_EASYFLASH4_FIXED_PARTITION_OFFSET`）。
+- 控制器只支持一条 BR/EDR 连接。连接期间开发板不再可被发现（关闭 Inquiry Scan），但仍可被连接（Page Scan），已配对的手机可以重新连接。
+
+| 应用（IPRO6S EVK，`DEFCONFIG=defconfig_evk`） | 内容 |
+|---|---|
+| [`ipro6s_bt_spp`](../examples/ipro6s_bt_spp.md) | SPP 1.2 回显服务器：蓝牙名称 `IPRO6S-SPP`，RFCOMM 信道 5；控制台命令 `spp status`、`spp send <文本>`、`bt_unpair` |
+| [`ipro6s_bt_a2dp_sink`](../examples/ipro6s_bt_a2dp_sink.md) | 蓝牙音箱：A2DP 1.4 sink（SBC，44.1／48 kHz），16 位 PCM 经 I2S（BCLK GPIO0、FS GPIO1、DO GPIO3）输出给外接 DAC；AVRCP 播放、暂停、下一首、上一首与曲名；控制台命令 `a2dp`、`avrcp <play|pause|next|prev>`、`bt_unpair` |
+
+在 IPRO6S EVK 上试用 SPP 示例：
+
+<div class="ipro-steps" markdown>
+
+1. **构建**：在 SDK 根目录执行
+
+    ```bash
+    make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk
+    ```
+
+    结束时打印内存用量表（Flash 约 660 KB）与 `Built target ipro6s_bt_spp_IPRO6.elf`，镜像在 `apps/bluetooth/classic/ipro6s_bt_spp/build_evk/build_out/ipro6s_bt_spp_IPRO6.bin`。
+
+2. **烧录**：IPRO Debug Probe 接 EVK 的 J_UART，在 IntelProCube 目录中使用探针名称以 `02` 结尾的 UART 端口执行
+
+    ```bash
+    ./ipro_iot_tool_macos --chipname ipro6 --chip-variant IPRO6S \
+        --port /dev/cu.usbmodemXXXX02 --baudrate 2000000 \
+        --pt chips/ipro6/partition/partition_cfg_fw_direct.toml \
+        --firmware <SDK>/apps/bluetooth/classic/ipro6s_bt_spp/build_evk/build_out/ipro6s_bt_spp_IPRO6.bin
+    ```
+
+    输出最后出现 `[All Success]` 才算成功；工具会复位开发板。
+
+3. **查看控制台**：以 115200 波特打开同一个端口，依次打印
+
+    ```text
+    I (...) SPP: IPRO6S Classic Bluetooth SPP example
+    I (...) BT: controller ready (BR/EDR + LE)
+    I (...) SPP: SPP server on RFCOMM channel 5
+    I (...) BT: name "IPRO6S-SPP", address XX:XX:XX:XX:XX:XX
+    I (...) BT: discoverable, waiting for a connection
+    ```
+
+    用手机或电脑配对 `IPRO6S-SPP` 并发送数据的步骤见 [`ipro6s_bt_spp`](../examples/ipro6s_bt_spp.md)。
+
+</div>
+
 ## 本版本的限制 { #limitations }
 
-- 控制器只以预编译库提供，V2.3.0 不含其源代码。以下配置需要从源代码构建控制器，会让构建停止：`CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`、`CONFIG_IPRO_BLE_CTLR_SUBRATING`、`CONFIG_IPRO_BLE_CTLR_CSSA`、`CONFIG_IPRO_PM_BLE`、`CONFIG_IPRO_PM_PDS_CONNECTED`。
-- PAwR 与 ESL：Host 头文件含周期性广播相关 API，但没有 PAwR／ESL 应用。未包含于 V2.3.0，请联系 INTELPRO。
+- 控制器只以预编译库提供，V2.4.0 不含其源代码。以下配置需要从源代码构建控制器，会让构建停止：`CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`、`CONFIG_IPRO_BLE_CTLR_SUBRATING`、`CONFIG_IPRO_BLE_CTLR_CSSA`、`CONFIG_IPRO_PM_BLE`、`CONFIG_IPRO_PM_PDS_CONNECTED`。
+- PAwR 与 ESL：Host 头文件含周期性广播相关 API，但没有 PAwR／ESL 应用。未包含于 V2.4.0，请联系 INTELPRO。
 - `ipro_ble_remote` 的 OTA 服务只在 `defconfig_reef` 中开启；默认 `.config` 构建的是不含 OTA 的 IPRO7 EVB 镜像。
-- V2.3.0 不含 IPRO6S 的 BLE 控制器；本套件中的 IPRO6S 应用只有 Wi-Fi。
+- IPRO6S 的控制器只支持一条 BR/EDR 连接，附带的归档文件都含 BR/EDR（没有只含 LE 的 IPRO6S 归档文件）。两个经典蓝牙示例不含 Wi-Fi。
 
 ## 参考应用 { #reference-apps }
 
@@ -441,7 +531,7 @@ LE Audio 需要 `CONFIG_IPRO_BLE_CTLR_FEATURE="bt54_iso2"` 与 `CONFIG_EM_SIZE=3
 | `ipro_le_audio_headset`（`DEFCONFIG=defconfig_reef`） | LE Audio 单播耳机 |
 | `ipro_agora_sentino`（`.config`） | 云端语音应用的 BLE 配网，Wi-Fi 经由 IPRO6S FIN 卡 |
 
-`ipro_ble_transparent`（AT 接口的数据通道）、`ipro_ble_hid_keyboard`（HID over GATT）与 `ipro_pdm_mic_demo` 只能为 IPRO7 EVB 或 IPRO7AI EVK 构建。
+`ipro_ble_transparent`（AT 接口的数据通道）、`ipro_ble_hid_keyboard`（HID over GATT）与 `ipro_pdm_mic_demo` 只能为 IPRO7 EVB 或 IPRO7AI EVK 构建。IPRO6S 的经典蓝牙示例 `ipro6s_bt_spp` 与 `ipro6s_bt_a2dp_sink` 为 IPRO6S EVK 构建，见 [IPRO6S 经典蓝牙](#ipro6s-btdm)。
 
 - [第一个 BLE 应用](../tutorials/first-ble-app.md)
 - [BLE 吞吐量测试](../tutorials/ble-throughput.md)

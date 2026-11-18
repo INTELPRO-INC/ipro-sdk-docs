@@ -67,7 +67,7 @@ pages:
       zephyr-host: guides/ble.md#stack-architecture
       prebuilt-libs: guides/ble.md#controller-variants
       app-framework: guides/ble.md#api-patterns
-      ipro6s-btdm: hardware/chips/ipro6s.md
+      ipro6s-btdm: guides/ble.md#ipro6s-btdm
   changelog:
     to: reference/release-notes.md
   faq:

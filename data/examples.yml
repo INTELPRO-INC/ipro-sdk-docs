@@ -2,9 +2,10 @@
 # The catalog tables in examples/index.md and the example pages are generated from this
 # file and the app READMEs of the SDK release given with --sdk.
 #
-# The site documents one board, the IPRO7AI Reef EVK V4.0: only the apps that build for it
-# get a page (category `reef`, each with a `reef` section). Every other shipped app is
-# listed in the catalog with the board it needs and `readme: {exclude: true}`.
+# The site documents one board, the IPRO7AI Reef EVK V4.0: the apps that build for it get a
+# page (category `reef`, each with a `reef` section). Apps of other categories whose README
+# ships in the release (thread, bt-classic) get a page made from that README; every other
+# shipped app is listed in the catalog with the board it needs and `readme: {exclude: true}`.
 #
 # build: {zh, en} replaces the default "make -C <path>" in the page's facts table.
 # reef: {zh, en} Markdown for the "Run it on the Reef" section (links relative to examples/).
@@ -1477,6 +1478,136 @@ categories:
           zh-cn: "UART 115200"
           ja: "UART 115200"
         readme: {exclude: true}   # no README in the release
+  - id: thread
+    title: {zh: "Thread", en: "Thread", zh-cn: "Thread", ja: "Thread"}
+    apps:
+      - name: ipro6s_thread_border_router
+        path: apps/networking/thread/ipro6s_thread_border_router
+        purpose:
+          zh: "Thread Border Router：IPRO6S 執行 OpenThread 主機（Thread 1.4），經 UART（Spinel）使用外接的 RCP，以 Wi-Fi 為骨幹網路；Border Routing、mDNS／DNS-SD、SRP、Border Agent，Wi-Fi 設定檔與 Thread 網路存在 Flash。三塊板子的接法見 [Thread Border Router](../guides/thread-matter.md#border-router)"
+          en: "Thread Border Router: the IPRO6S runs the OpenThread host (Thread 1.4) with an external RCP over UART (Spinel) and a Wi-Fi backbone; Border Routing, mDNS / DNS-SD, SRP, Border Agent; the Wi-Fi profile and the Thread network are kept in flash. The three-board setup: [Thread Border Router](../guides/thread-matter.md#border-router)"
+          zh-cn: "Thread Border Router：IPRO6S 运行 OpenThread 主机（Thread 1.4），经 UART（Spinel）使用外接的 RCP，以 Wi-Fi 为骨干网络；Border Routing、mDNS／DNS-SD、SRP、Border Agent，Wi-Fi 配置文件与 Thread 网络保存在 Flash 中。三块开发板的连接见 [Thread Border Router](../guides/thread-matter.md#border-router)"
+          ja: "Thread Border Router：IPRO6S が OpenThread ホスト（Thread 1.4）を実行し、UART（Spinel）で外付けの RCP を使い、Wi-Fi をバックボーンにします。Border Routing、mDNS / DNS-SD、SRP、Border Agent。Wi-Fi のプロファイルと Thread ネットワークはフラッシュに保存します。3 枚のボードの構成は [Thread Border Router](../guides/thread-matter.md#border-router) を参照"
+        boards:
+          zh: "IPRO6S EVK＋Reef V4（RCP）＋Reef V4（Thread 裝置）"
+          en: "IPRO6S EVK + Reef V4 (RCP) + Reef V4 (Thread device)"
+          zh-cn: "IPRO6S EVK＋Reef V4（RCP）＋Reef V4（Thread 设备）"
+          ja: "IPRO6S EVK + Reef V4（RCP）+ Reef V4（Thread デバイス）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        build:
+          zh: "`make -C apps/networking/thread/ipro6s_thread_border_router DEFCONFIG=defconfig_evk`"
+          en: "`make -C apps/networking/thread/ipro6s_thread_border_router DEFCONFIG=defconfig_evk`"
+          zh-cn: "`make -C apps/networking/thread/ipro6s_thread_border_router DEFCONFIG=defconfig_evk`"
+          ja: "`make -C apps/networking/thread/ipro6s_thread_border_router DEFCONFIG=defconfig_evk`"
+        readme:
+          # the public demo extended PAN ID and network key: shown in a prose
+          # table (reviewed), placeholders inside the command block; the values
+          # are taken from the README itself so none is written here
+          redline_ignore: [commit-hash]
+          replace:
+            - pattern: '(compiled-in demo values; use your own for anything other than a bench test\):\n)(?=(?s:.*?)ot dataset extpanid ([0-9a-f]{16})(?s:.*?)ot dataset networkkey ([0-9a-f]{32}))'
+              repl: "\\1\n| Field | Value |\n|---|---|\n| extended PAN ID | `\\2` |\n| network key | `\\3` |\n"
+            - pattern: 'ot dataset extpanid [0-9a-f]{16}'
+              repl: 'ot dataset extpanid <extended PAN ID>'
+            - pattern: 'ot dataset networkkey [0-9a-f]{32}'
+              repl: 'ot dataset networkkey <network key>'
+      - name: ipro7_uart_rcp
+        path: apps/networking/thread/ipro7_uart_rcp
+        purpose:
+          zh: "OpenThread RCP：IPRO7 的 802.15.4 無線電，由 Thread 主機經 UART1（J_IO 第 13／15 腳，1,000,000 baud）以 Spinel 驅動；IPRO6S Thread Border Router 的無線電"
+          en: "OpenThread RCP: the IPRO7's 802.15.4 radio, driven by a Thread host over Spinel on UART1 (J_IO pins 13 / 15, 1,000,000 baud); the radio of the IPRO6S Thread Border Router"
+          zh-cn: "OpenThread RCP：IPRO7 的 802.15.4 无线电，由 Thread 主机经 UART1（J_IO 第 13／15 脚，1,000,000 波特）以 Spinel 驱动；IPRO6S Thread Border Router 的无线电"
+          ja: "OpenThread RCP：IPRO7 の 802.15.4 無線を、Thread ホストが UART1（J_IO の 13 / 15 番ピン、1,000,000 baud）経由の Spinel で制御します。IPRO6S Thread Border Router の無線です"
+        boards:
+          zh: "Reef V4（`defconfig_reef`）"
+          en: "Reef V4 (`defconfig_reef`)"
+          zh-cn: "Reef V4（`defconfig_reef`）"
+          ja: "Reef V4（`defconfig_reef`）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        build:
+          zh: "Reef：`make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef`"
+          en: "Reef: `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef`"
+          zh-cn: "Reef：`make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef`"
+          ja: "Reef：`make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef`"
+      - name: ipro_thread_ftd_cli
+        path: apps/networking/thread/ipro_thread_ftd_cli
+        purpose:
+          zh: "Full Thread Device（可擔任 router），主控台提供 OpenThread CLI（`ot ...`）；第一次開機建立內建的示範網路，之後從 Flash 重新加入。Thread Border Router 示範中的 Thread 裝置"
+          en: "Full Thread Device (router-capable) with the OpenThread CLI (`ot ...`) on the console; starts a compiled-in demo network on first boot and rejoins its network from flash afterwards. The Thread device of the Thread Border Router demo"
+          zh-cn: "Full Thread Device（可担任 router），控制台提供 OpenThread CLI（`ot ...`）；首次启动时建立内置的演示网络，之后从 Flash 重新加入。Thread Border Router 演示中的 Thread 设备"
+          ja: "Full Thread Device（ルーターになれる）。コンソールで OpenThread CLI（`ot ...`）を使えます。初回起動時に組み込みのデモ用ネットワークを開始し、以降はフラッシュに保存したネットワークに再参加します。Thread Border Router のデモでの Thread デバイスです"
+        boards:
+          zh: "Reef V4（`defconfig_reef`）"
+          en: "Reef V4 (`defconfig_reef`)"
+          zh-cn: "Reef V4（`defconfig_reef`）"
+          ja: "Reef V4（`defconfig_reef`）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        build:
+          zh: "Reef：`make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef`"
+          en: "Reef: `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef`"
+          zh-cn: "Reef：`make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef`"
+          ja: "Reef：`make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef`"
+        readme:
+          redline_ignore: [commit-hash]   # the public demo extended PAN ID and network key in the README's table
+  - id: bt-classic
+    title: {zh: "經典藍牙", en: "Classic Bluetooth", zh-cn: "经典蓝牙", ja: "Bluetooth Classic"}
+    apps:
+      - name: ipro6s_bt_spp
+        path: apps/bluetooth/classic/ipro6s_bt_spp
+        purpose:
+          zh: "IPRO6S 經典藍牙（BR/EDR）Serial Port Profile：手機或電腦配對後開啟序列埠，傳來的資料印在主控台並回送，`spp send` 反向傳送；Secure Simple Pairing，配對資料存在 Flash。見 [IPRO6S 經典藍牙](../guides/ble.md#ipro6s-btdm)"
+          en: "IPRO6S Classic Bluetooth (BR/EDR) Serial Port Profile: a phone or computer pairs and opens the serial port; what it sends is printed on the console and echoed back, `spp send` sends the other way; Secure Simple Pairing, bonds kept in flash. See [IPRO6S Classic Bluetooth](../guides/ble.md#ipro6s-btdm)"
+          zh-cn: "IPRO6S 经典蓝牙（BR/EDR）Serial Port Profile：手机或电脑配对后打开串口，收到的数据打印在控制台并回显，`spp send` 反向发送；Secure Simple Pairing，配对信息保存在 Flash 中。见 [IPRO6S 经典蓝牙](../guides/ble.md#ipro6s-btdm)"
+          ja: "IPRO6S の Bluetooth Classic（BR/EDR）Serial Port Profile：スマートフォンやコンピューターがペアリングしてシリアルポートを開くと、送られたデータをコンソールに表示してエコーバックします。`spp send` で逆方向に送信します。Secure Simple Pairing、ボンディング情報はフラッシュに保存。[IPRO6S の Bluetooth Classic](../guides/ble.md#ipro6s-btdm) を参照"
+        boards:
+          zh: "IPRO6S EVK（`defconfig_evk`）"
+          en: "IPRO6S EVK (`defconfig_evk`)"
+          zh-cn: "IPRO6S EVK（`defconfig_evk`）"
+          ja: "IPRO6S EVK（`defconfig_evk`）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        build:
+          zh: "`make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk`"
+          en: "`make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk`"
+          zh-cn: "`make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk`"
+          ja: "`make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk`"
+      - name: ipro6s_bt_a2dp_sink
+        path: apps/bluetooth/classic/ipro6s_bt_a2dp_sink
+        purpose:
+          zh: "IPRO6S 當藍牙喇叭：A2DP sink，SBC 解碼為 16 位元 PCM，經 I2S（GPIO0／1／3）輸出給外接 DAC；AVRCP 播放、暫停、下一首、上一首與曲名；Secure Simple Pairing，配對資料存在 Flash"
+          en: "The IPRO6S as a Bluetooth speaker: A2DP sink, SBC decoded to 16-bit PCM on I2S (GPIO0 / 1 / 3) for an external DAC; AVRCP play, pause, next, previous and the track title; Secure Simple Pairing, bonds kept in flash"
+          zh-cn: "IPRO6S 作为蓝牙音箱：A2DP sink，SBC 解码为 16 位 PCM，经 I2S（GPIO0／1／3）输出给外接 DAC；AVRCP 播放、暂停、下一首、上一首与曲名；Secure Simple Pairing，配对信息保存在 Flash 中"
+          ja: "IPRO6S を Bluetooth スピーカーにします。A2DP sink で SBC を 16 ビット PCM にデコードし、I2S（GPIO0 / 1 / 3）から外付け DAC に出力します。AVRCP の再生、一時停止、次、前と曲名。Secure Simple Pairing、ボンディング情報はフラッシュに保存"
+        boards:
+          zh: "IPRO6S EVK（`defconfig_evk`）"
+          en: "IPRO6S EVK (`defconfig_evk`)"
+          zh-cn: "IPRO6S EVK（`defconfig_evk`）"
+          ja: "IPRO6S EVK（`defconfig_evk`）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        build:
+          zh: "`make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk`"
+          en: "`make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk`"
+          zh-cn: "`make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk`"
+          ja: "`make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk`"
   - id: audio
     title: {zh: "音訊與語音", en: "Audio and voice", zh-cn: "音频与语音", ja: "オーディオと音声"}
     apps:

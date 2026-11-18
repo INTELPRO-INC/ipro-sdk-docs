@@ -1,23 +1,22 @@
 ---
 title: BLE 開発
-description: Zephyr v4.4.0 BLE ホストと IPRO BLE コントローラー（ビルド済みライブラリ）による FreeRTOS BLE アプリケーションの開発。アーカイブの選択、初期化の順序、GATT、IPRO7AI Reef EVK でのハンズオン
+description: Zephyr v4.4.0 BLE ホストと IPRO BLE コントローラー（ビルド済みライブラリ）による FreeRTOS BLE アプリケーションの開発。アーカイブの選択、初期化の順序、GATT、IPRO7AI Reef EVK でのハンズオン、IPRO6S の Bluetooth Classic（BR/EDR）
 migrate_from:
   - "ble-development.html"
 not_migrated:
-  - "ble-development.html#app-framework — V2.3.0 has no Mediator/Applet application framework"
-  - "ble-development.html#ipro6s-btdm — the IPRO6S BLE controller is not part of V2.3.0"
+  - "ble-development.html#app-framework — V2.4.0 has no Mediator/Applet application framework"
 ---
 
 # BLE 開発
 
-FreeRTOS アプリケーションの BLE は 2 つの部分で構成されます。Zephyr v4.4.0 の BLE ホスト（ソースコード）と IPRO BLE コントローラー（ビルド済みライブラリ）です。アプリケーションは Zephyr のコールバック方式の `bt_*` API で書き、`.config` の 3 つのキーで 16 個のコントローラーアーカイブのうちどれをリンクするかを選びます。このページのコード例は、IPRO7AI Reef EVK 向けに `defconfig_reef` でビルドした `apps/bluetooth/ble/ipro_ble_remote` から取っています。
+FreeRTOS アプリケーションの BLE は 2 つの部分で構成されます。Zephyr v4.4.0 の BLE ホスト（ソースコード）と IPRO BLE コントローラー（ビルド済みライブラリ）です。アプリケーションは Zephyr のコールバック方式の `bt_*` API で書き、`.config` の 3 つのキーで 16 個のコントローラーアーカイブのうちどれをリンクするかを選びます。このページのコード例は、IPRO7AI Reef EVK 向けに `defconfig_reef` でビルドした `apps/bluetooth/ble/ipro_ble_remote` から取っています。IPRO6S には Bluetooth Classic（BR/EDR）に対応した独自のコントローラーがあります。[IPRO6S の Bluetooth Classic](#ipro6s-btdm) を参照してください。
 
 !!! abstract "要点"
     - ホスト：Zephyr v4.4.0。GAP、GATT、L2CAP、SMP、ISO、LE Audio を含みます。ホストとコントローラーはオンチップの HCI で通信し、間に UART はありません。
-    - コントローラー：16 個の IPRO7 アーカイブ（`link1_periph` / `link1` / `link2` / `link4` × `bt52` / `bt54_iso2` × debug / release）。`CONFIG_IPRO_BLE_CTLR_LIB`、`CONFIG_IPRO_BLE_CTLR_FEATURE`、`CONFIG_IPRO_BLE_CTLR_CFG_DBG` で選択します。
+    - コントローラー：16 個の IPRO7 アーカイブ（`link1_periph` / `link1` / `link2` / `link4` × `bt52` / `bt54_iso2` × debug / release）。`CONFIG_IPRO_BLE_CTLR_LIB`、`CONFIG_IPRO_BLE_CTLR_FEATURE`、`CONFIG_IPRO_BLE_CTLR_CFG_DBG` で選択します。IPRO6S には LE 5.4 + BR/EDR のアーカイブが 6 個あり、`CONFIG_BTDM_*` で選択します。サンプルは `ipro6s_bt_spp` と `ipro6s_bt_a2dp_sink` です。
     - 初期化の順序：`ipro_ble_ctlr_controller_init()` → `hci_driver_ipro_ble_ctlr_init()` → `bt_enable()`。
     - Reef の BLE 構成：`DEFCONFIG=defconfig_reef` を指定した `ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、および `ipro_agora_sentino`（BLE プロビジョニング）。
-    - V2.3.0 に含まれないもの：コントローラーのソースコード、PAwR/ESL アプリケーション、IPRO6S の BLE コントローラー。
+    - V2.4.0 に含まれないもの：コントローラーのソースコード、PAwR/ESL アプリケーション。
 
 ## スタックのアーキテクチャ { #stack-architecture }
 
@@ -37,7 +36,8 @@ ipro_ble_controller/
 ├── include/                公開ヘッダー ipro_ble_controller.h
 ├── hcitl/                  オンチップ HCI トランスポート
 ├── plf/ipro7/              コントローラー API のヘッダー（初期化、低消費電力、NVDS）
-├── lib/                    16 個のビルド済み IPRO7 アーカイブ
+├── compat/ipro6s/          IPRO6S コントローラー API のヘッダー（btdm_sdk.h）
+├── lib/                    16 個の IPRO7 用と 6 個の IPRO6S 用のビルド済みアーカイブ
 └── cmake/                  アーカイブの選択ルール（ipro7_build.cmake）
 ```
 
@@ -51,7 +51,7 @@ CONFIG_BT_HOST_IPRO_V44=y
 
 `CONFIG_BT_CTLR_IPRO` または `CONFIG_BT_HOST_IPRO_V44` がないと、CMake の構成段階でビルドが停止します。ホストとコントローラーのコンポーネントは自身のインクルードパスをエクスポートするため、`CMakeLists.txt` に `zephyr/bluetooth/*.h` のパスを追加する必要はありません。
 
-Zephyr RTOS のイメージは、Zephyr 自身のホストと同じコントローラーアーカイブを使います。V2.3.0 の Zephyr には IPRO7 EVB と IPRO7AI EVK のボードしかありません。[Zephyr RTOS](zephyr.md) を参照してください。
+Zephyr RTOS のイメージは、Zephyr 自身のホストと同じコントローラーアーカイブを使います。V2.4.0 の Zephyr には IPRO7 EVB と IPRO7AI EVK のボードしかありません。[Zephyr RTOS](zephyr.md) を参照してください。
 
 ## コントローラーの選択 { #controller-variants }
 
@@ -78,7 +78,7 @@ Zephyr RTOS のイメージは、Zephyr 自身のホストと同じコントロ�
 
 `CONFIG_BT_CONN`（ホストの接続数）は、アーカイブの接続数を超えてはなりません。Exchange Memory は OCRAM の最上部に予約されます。[メモリレイアウト](build-system.md#memory-layout)を参照してください。
 
-V2.3.0 に同梱されている Reef 用構成は、出発点として適しています。
+V2.4.0 に同梱されている Reef 用構成は、出発点として適しています。
 
 | アプリケーションと構成 | LIB | FEATURE | デバッグ版アーカイブ | `CONFIG_BT_CONN` | `CONFIG_EM_SIZE` |
 |---|---|---|---|---|---|
@@ -420,17 +420,107 @@ LE Audio には `CONFIG_IPRO_BLE_CTLR_FEATURE="bt54_iso2"` と `CONFIG_EM_SIZE=3
 
 - `ipro_ble_remote` の `defconfig_reef` は PDS を使いません。Reef は USB 給電で動作し、カメラとオーディオにはクロックが必要なためです。
 - コントローラーの PDS スリープは 16 KB の EM プロファイルでのみ受け付けられます。`bt54_iso2`（32 KB の EM）では、コントローラーは本来のスリープは維持しますが PDS には入りません。
-- `CONFIG_IPRO_PM_BLE` と `CONFIG_IPRO_PM_PDS_CONNECTED` はコントローラーのソースビルドを強制しますが、V2.3.0 ではソースビルドはできません。[制限事項](#limitations)を参照してください。
+- `CONFIG_IPRO_PM_BLE` と `CONFIG_IPRO_PM_PDS_CONNECTED` はコントローラーのソースビルドを強制しますが、V2.4.0 ではソースビルドはできません。[制限事項](#limitations)を参照してください。
 - PDS31 スリープとボンディング済みデバイスへの再接続を伴う BLE は、IPRO7 EVB / IPRO7AI EVK 用のサンプル `ipro_pdm_mic_demo` で示されています。
 
 スリープモード、ウェイクアップ要因、測定については[低消費電力](low-power.md)を参照してください。
 
+## IPRO6S の Bluetooth Classic（BR/EDR） { #ipro6s-btdm }
+
+同じ Zephyr v4.4.0 ホストで IPRO6S の Bluetooth コントローラーも動かせます。このコントローラーは LE 5.4 に Bluetooth Classic（BR/EDR：SDP、RFCOMM / SPP、A2DP、AVRCP）を加えたもので、ビルド済みライブラリ `libipro_ble_controller_ipro6s_link<N>_br[_release].a` として提供します。`lib/` には `link1`、`link2`、`link4` それぞれの debug 版と release 版、合計 6 個があります。IPRO6S では上記の `CONFIG_IPRO_BLE_CTLR_*` は使わず、`CONFIG_BTDM_*` でアーカイブを選びます。
+
+| キー | 値 | 意味 |
+|---|---|---|
+| `CONFIG_BTDM_ENABLE` | `y` | IPRO6S の Bluetooth コントローラーを使用 |
+| `CONFIG_BTDM_BLE_ENABLE` | `y` | LE |
+| `CONFIG_BTDM_BT_ENABLE` | `y` | BR/EDR。ファイル名の `_br` に対応します。同梱のアーカイブはすべて BR/EDR を含みます |
+| `CONFIG_BTDM_MAX_ACL_CONNECTIONS` | `1`、`2`、`4` | ファイル名の `link<N>` に対応 |
+| `CONFIG_BTDM_DEBUG` | `y` または未設定 | 未設定なら `_release` アーカイブ、`y` なら debug 版をリンク |
+
+```ini title="apps/bluetooth/classic/ipro6s_bt_spp/defconfig_evk（抜粋）"
+CONFIG_BLUETOOTH_LE_ENABLE=y
+CONFIG_BT_HOST_IPRO_V44=y
+CONFIG_BT_BREDR=y
+CONFIG_BT_RFCOMM=y
+CONFIG_BT_SMP=y
+CONFIG_BT_SETTINGS=y
+CONFIG_BT_DEVICE_NAME="IPRO6S-SPP"
+CONFIG_BTDM_ENABLE=y
+CONFIG_BTDM_BLE_ENABLE=y
+CONFIG_BTDM_BT_ENABLE=y
+CONFIG_BTDM_MAX_ACL_CONNECTIONS=1
+# CONFIG_BTDM_DEBUG is not set
+```
+
+この構成は `libipro_ble_controller_ipro6s_link1_br_release.a` をリンクします。
+
+IPRO6S の起動の順序は IPRO7 と異なります。まず Wi-Fi と Bluetooth が共有する 2.4 GHz フロントエンドを立ち上げて Bluetooth に渡し、`btdm_init()` でコントローラーを起動します。その後は IPRO7 と同じく、FreeRTOS のタスクから `hci_driver_ipro_ble_ctlr_init()` と `bt_enable()` を呼び出します。2 つのサンプルが共有する `bt_classic_common.c` は次のとおりです。
+
+```c title="apps/bluetooth/classic/ipro6s_bt_spp/bt_classic_common.c（抜粋、エラー処理は省略）"
+/* 共有の 2.4 GHz フロントエンドを校正して Bluetooth に渡す */
+cmd_init_do(BT_CLASSIC_XTAL_HZ, BT_CLASSIC_XTAL_CAPCODE);
+rf_bz_enter();
+bz_phy_reset();
+
+btdm_init(NULL);                       /* BR/EDR + LE コントローラー */
+
+/* そのあと、タスクからホストを起動 */
+hci_driver_ipro_ble_ctlr_init();
+bt_enable(bt_classic_ready);
+```
+
+- イメージに Wi-Fi が含まれない場合、共有フロントエンドを校正するコードはほかにないため、コントローラーの起動前にアプリケーションが行います。同梱の 2 つのサンプルは IPRO6S の RF ライブラリだけをリンクし、Wi-Fi は含みません。
+- `bt_classic_ready` では、まず `ipro_ble_ctlr_hcitl_host_ready()` を呼び出し、`settings_load_subtree("bt")` でボンディング情報を読み込み、プロファイルを登録してから、ボードを検出可能にします。ボンディング情報はフラッシュのアドレス 0x1E8000（`CONFIG_EASYFLASH4_FIXED_PARTITION_OFFSET`）に保存されます。
+- コントローラーが扱える BR/EDR リンクは 1 本です。接続中はボードが検出可能でなくなります（Inquiry Scan がオフ）が、接続は受け付ける（Page Scan）ため、ボンディング済みのスマートフォンは再接続できます。
+
+| アプリケーション（IPRO6S EVK、`DEFCONFIG=defconfig_evk`） | 内容 |
+|---|---|
+| [`ipro6s_bt_spp`](../examples/ipro6s_bt_spp.md) | SPP 1.2 エコーサーバー：Bluetooth 名 `IPRO6S-SPP`、RFCOMM チャネル 5。コンソールコマンドは `spp status`、`spp send <テキスト>`、`bt_unpair` |
+| [`ipro6s_bt_a2dp_sink`](../examples/ipro6s_bt_a2dp_sink.md) | Bluetooth スピーカー：A2DP 1.4 sink（SBC、44.1 / 48 kHz）。16 ビット PCM を I2S（BCLK GPIO0、FS GPIO1、DO GPIO3）から外付け DAC に出力します。AVRCP の再生、一時停止、次、前と曲名。コンソールコマンドは `a2dp`、`avrcp <play|pause|next|prev>`、`bt_unpair` |
+
+IPRO6S EVK で SPP サンプルを試すには次のようにします。
+
+<div class="ipro-steps" markdown>
+
+1. **ビルド**：SDK のルートで次を実行します。
+
+    ```bash
+    make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk
+    ```
+
+    最後にメモリー使用量の表（フラッシュ約 660 KB）と `Built target ipro6s_bt_spp_IPRO6.elf` が表示されます。イメージは `apps/bluetooth/classic/ipro6s_bt_spp/build_evk/build_out/ipro6s_bt_spp_IPRO6.bin` です。
+
+2. **書き込み**：IPRO Debug Probe を EVK の J_UART に接続し、IntelProCube のフォルダーで、名前が `02` で終わるプローブの UART ポートを指定して次を実行します。
+
+    ```bash
+    ./ipro_iot_tool_macos --chipname ipro6 --chip-variant IPRO6S \
+        --port /dev/cu.usbmodemXXXX02 --baudrate 2000000 \
+        --pt chips/ipro6/partition/partition_cfg_fw_direct.toml \
+        --firmware <SDK>/apps/bluetooth/classic/ipro6s_bt_spp/build_evk/build_out/ipro6s_bt_spp_IPRO6.bin
+    ```
+
+    最後に `[All Success]` が表示された場合だけが成功です。ツールがボードをリセットします。
+
+3. **コンソールを確認**：同じポートを 115200 baud で開くと、次の順に表示されます。
+
+    ```text
+    I (...) SPP: IPRO6S Classic Bluetooth SPP example
+    I (...) BT: controller ready (BR/EDR + LE)
+    I (...) SPP: SPP server on RFCOMM channel 5
+    I (...) BT: name "IPRO6S-SPP", address XX:XX:XX:XX:XX:XX
+    I (...) BT: discoverable, waiting for a connection
+    ```
+
+    スマートフォンやコンピューターで `IPRO6S-SPP` とペアリングしてデータを送る手順は [`ipro6s_bt_spp`](../examples/ipro6s_bt_spp.md) を参照してください。
+
+</div>
+
 ## 本リリースの制限事項 { #limitations }
 
-- コントローラーはビルド済みライブラリとしてのみ提供され、ソースコードは V2.3.0 に含まれていません。次の設定はコントローラーのソースビルドを必要とし、ビルドを停止させます：`CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`、`CONFIG_IPRO_BLE_CTLR_SUBRATING`、`CONFIG_IPRO_BLE_CTLR_CSSA`、`CONFIG_IPRO_PM_BLE`、`CONFIG_IPRO_PM_PDS_CONNECTED`。
-- PAwR と ESL：ホストのヘッダーには周期的アドバタイズの API が含まれていますが、PAwR/ESL のアプリケーションはありません。V2.3.0 には含まれていません。INTELPRO にお問い合わせください。
+- コントローラーはビルド済みライブラリとしてのみ提供され、ソースコードは V2.4.0 に含まれていません。次の設定はコントローラーのソースビルドを必要とし、ビルドを停止させます：`CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`、`CONFIG_IPRO_BLE_CTLR_SUBRATING`、`CONFIG_IPRO_BLE_CTLR_CSSA`、`CONFIG_IPRO_PM_BLE`、`CONFIG_IPRO_PM_PDS_CONNECTED`。
+- PAwR と ESL：ホストのヘッダーには周期的アドバタイズの API が含まれていますが、PAwR/ESL のアプリケーションはありません。V2.4.0 には含まれていません。INTELPRO にお問い合わせください。
 - `ipro_ble_remote` の OTA サービスは `defconfig_reef` でのみ有効です。デフォルトの `.config` は OTA なしの IPRO7 EVB 用イメージをビルドします。
-- IPRO6S の BLE コントローラーは V2.3.0 に含まれていません。このパッケージの IPRO6S アプリケーションは Wi-Fi のみです。
+- IPRO6S のコントローラーが扱える BR/EDR リンクは 1 本です。同梱の IPRO6S アーカイブはすべて BR/EDR を含みます（LE のみの IPRO6S アーカイブはありません）。2 つの Bluetooth Classic サンプルは Wi-Fi を含みません。
 
 ## リファレンスアプリケーション { #reference-apps }
 
@@ -441,7 +531,7 @@ LE Audio には `CONFIG_IPRO_BLE_CTLR_FEATURE="bt54_iso2"` と `CONFIG_EM_SIZE=3
 | `ipro_le_audio_headset`（`DEFCONFIG=defconfig_reef`） | LE Audio ユニキャストヘッドセット |
 | `ipro_agora_sentino`（`.config`） | クラウド音声アプリケーション用の BLE プロビジョニング。Wi-Fi は IPRO6S FIN カード経由 |
 
-`ipro_ble_transparent`（AT 形式のデータパイプ）、`ipro_ble_hid_keyboard`（HID over GATT）、`ipro_pdm_mic_demo` は IPRO7 EVB または IPRO7AI EVK 向けにのみビルドできます。
+`ipro_ble_transparent`（AT 形式のデータパイプ）、`ipro_ble_hid_keyboard`（HID over GATT）、`ipro_pdm_mic_demo` は IPRO7 EVB または IPRO7AI EVK 向けにのみビルドできます。IPRO6S の Bluetooth Classic サンプル `ipro6s_bt_spp` と `ipro6s_bt_a2dp_sink` は IPRO6S EVK 向けにビルドします。[IPRO6S の Bluetooth Classic](#ipro6s-btdm) を参照してください。
 
 - [最初の BLE アプリケーション](../tutorials/first-ble-app.md)
 - [BLE スループットテスト](../tutorials/ble-throughput.md)
