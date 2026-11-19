@@ -21,7 +21,7 @@ migrate_from:
     cat IPRO-SDK-V2.4.0/VERSION.txt
     ```
 
-    `VERSION.txt` 打印 `IPRO7: IPRO-SDK-V2.4.0`、`IPRO6: IPRO-SDK-V2.4.0` 与 `Release Date: 2026-11-18`。
+    `VERSION.txt` 打印 `IPRO7: IPRO-SDK-V2.4.0`、`IPRO6: IPRO-SDK-V2.4.0` 与 `Release Date: 2026-11-19`。
 - **RISC-V 工具链**：未包含在 V2.4.0 中，请联系 INTELPRO。默认安装在 `/opt/toolchain/riscv_ipro7/`。
 - **IntelProCube 命令行烧录工具**（`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe`）：未包含在 V2.4.0 中，从 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下载 0.7.0.1，见[准备开发环境](../get-started/environment.md#intelprocube)。
 - **Windows 在线安装程序 3.6.0 与 VS Code Extension 3.3.0**：当前版本，从 [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) 下载；安装程序会直接安装 SDK V2.2.0 与 Windows 版工具链，见 [Windows 安装与 VS Code](../get-started/windows.md)。

@@ -17,7 +17,7 @@ IPRO7 / IPRO7AI と IPRO6S のリリースです。FreeRTOS 用の OpenThread �
 
 | ダウンロード | サイズ | SHA-256 |
 |---|---|---|
-| `IPRO-SDK-V2.4.0.tar.gz` | 177.2 MB | `7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996` |
+| `IPRO-SDK-V2.4.0.tar.gz` | 177.2 MB | `4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982` |
 
 **新機能と変更点**
 

@@ -50,7 +50,7 @@ migrate_from:
     屏幕输出 64 个十六进制字符，应与 Release 页面公布的值完全相同（不区分大小写）。V2.4.0 的值是：
 
     ```text
-    7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996  IPRO-SDK-V2.4.0.tar.gz
+    4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982  IPRO-SDK-V2.4.0.tar.gz
     ```
 
     不同时请重新下载。
@@ -80,7 +80,7 @@ migrate_from:
     IPRO7: IPRO-SDK-V2.4.0
     IPRO6: IPRO-SDK-V2.4.0
 
-    Release Date: 2026-11-18
+    Release Date: 2026-11-19
     Base Commit: …
     ```
 

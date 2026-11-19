@@ -21,7 +21,7 @@ Each answer starts with the conclusion; where you need to act, it gives the comm
     cat IPRO-SDK-V2.4.0/VERSION.txt
     ```
 
-    `VERSION.txt` prints `IPRO7: IPRO-SDK-V2.4.0`, `IPRO6: IPRO-SDK-V2.4.0` and `Release Date: 2026-11-18`.
+    `VERSION.txt` prints `IPRO7: IPRO-SDK-V2.4.0`, `IPRO6: IPRO-SDK-V2.4.0` and `Release Date: 2026-11-19`.
 - **The RISC-V toolchain**: not included in V2.4.0; contact INTELPRO. It installs to `/opt/toolchain/riscv_ipro7/` by default.
 - **The IntelProCube command-line flash tool** (`ipro_iot_tool_macos`, `ipro_iot_tool_linux`, `ipro_iot_tool.exe`): not included in V2.4.0; download 0.7.0.1 from [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases), see [Set Up Your Host](../get-started/environment.md#intelprocube).
 - **Windows online installer 3.6.0 and VS Code extension 3.3.0**: current; download the installer from [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest). It installs SDK V2.2.0 and the Windows toolchain directly; see [Windows Setup & VS Code](../get-started/windows.md).

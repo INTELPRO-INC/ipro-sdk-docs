@@ -21,7 +21,7 @@ migrate_from:
     cat IPRO-SDK-V2.4.0/VERSION.txt
     ```
 
-    `VERSION.txt` には `IPRO7: IPRO-SDK-V2.4.0`、`IPRO6: IPRO-SDK-V2.4.0`、`Release Date: 2026-11-18` と表示されます。
+    `VERSION.txt` には `IPRO7: IPRO-SDK-V2.4.0`、`IPRO6: IPRO-SDK-V2.4.0`、`Release Date: 2026-11-19` と表示されます。
 - **RISC-V ツールチェーン**：V2.4.0 には含まれていません。INTELPRO にお問い合わせください。デフォルトで `/opt/toolchain/riscv_ipro7/` にインストールされます。
 - **IntelProCube コマンドライン書き込みツール**（`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe`）：V2.4.0 には含まれていません。[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) から 0.7.0.1 をダウンロードしてください。[開発環境の準備](../get-started/environment.md#intelprocube)を参照してください。
 - **Windows オンラインインストーラー 3.6.0 と VS Code 拡張機能 3.3.0**：最新版です。インストーラーは [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) からダウンロードします。SDK V2.2.0 と Windows 用ツールチェーンを直接インストールします。[Windows のセットアップと VS Code](../get-started/windows.md) を参照してください。

@@ -50,7 +50,7 @@ migrate_from:
     表示される 64 文字の 16 進数が、リリースページの値と一致する必要があります（大文字と小文字は区別しません）。V2.4.0 の値は次のとおりです。
 
     ```text
-    7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996  IPRO-SDK-V2.4.0.tar.gz
+    4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982  IPRO-SDK-V2.4.0.tar.gz
     ```
 
     一致しない場合は、もう一度ダウンロードしてください。
@@ -80,7 +80,7 @@ migrate_from:
     IPRO7: IPRO-SDK-V2.4.0
     IPRO6: IPRO-SDK-V2.4.0
 
-    Release Date: 2026-11-18
+    Release Date: 2026-11-19
     Base Commit: …
     ```
 

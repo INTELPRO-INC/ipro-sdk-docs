@@ -50,7 +50,7 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
     The 64 hexadecimal characters printed must match the value on the release page (case does not matter). For V2.4.0 it is:
 
     ```text
-    7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996  IPRO-SDK-V2.4.0.tar.gz
+    4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982  IPRO-SDK-V2.4.0.tar.gz
     ```
 
     If they differ, download again.
@@ -80,7 +80,7 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
     IPRO7: IPRO-SDK-V2.4.0
     IPRO6: IPRO-SDK-V2.4.0
 
-    Release Date: 2026-11-18
+    Release Date: 2026-11-19
     Base Commit: …
     ```
 
