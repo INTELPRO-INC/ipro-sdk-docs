@@ -80,7 +80,7 @@ python3 <SDK>/tools/create_ota.py chips/ipro7/img_create_iot/whole_img.bin \
 | `--raw` | 不压缩。未指定 `-o` 时，输出文件名是把输入文件名的扩展名换成 `.ota`（`--raw`）或 `.xz.ota` |
 | `-o FILE` | 输出文件 |
 | `--hw-ver`、`--fw-ver` | 写入头部的硬件与固件版本字符串（各最多 15 个字符）。boot2 不检查硬件版本 |
-| `--sign-key`、`--product`、`--hw-id`、`--fw-version`、`--force-version`、`--key-id` | 用于签名 OTA 包。需要 V2.3.0 未包含的 `tools/ota_products.py`，因此无法使用 |
+| `--sign-key`、`--product`、`--hw-id`、`--fw-version`、`--force-version`、`--key-id` | 用于签名 OTA 包。需要 V2.4.0 未包含的 `tools/ota_products.py`，因此无法使用 |
 
 | 头部偏移 | 内容 |
 |---|---|
@@ -289,13 +289,13 @@ V2.3.0 起，开启 `CONFIG_IPRO_OTA_UART=y` 的应用有 shell 命令 `ota_uart
 
 ## Zephyr：MCUboot 与 MCUmgr { #zephyr-mcuboot }
 
-Zephyr 镜像不使用 boot2 OTA 包，而是经 MCUboot 更新：boot2 启动 MCUboot，由 MCUboot 从 `slot1_partition` 以 swap-move 方式换入新镜像。示例 `zephyr/samples/ble_ota` 通过 MCUmgr SMP 经 BLE 上传镜像。V2.3.0 的 Zephyr 只有 IPRO7 EVB 与 IPRO7AI EVK 的开发板定义，没有 Reef；构建与烧录见 [Zephyr RTOS](zephyr.md)。
+Zephyr 镜像不使用 boot2 OTA 包，而是经 MCUboot 更新：boot2 启动 MCUboot，由 MCUboot 从 `slot1_partition` 以 swap-move 方式换入新镜像。示例 `zephyr/samples/ble_ota` 通过 MCUmgr SMP 经 BLE 上传镜像。V2.4.0 的 Zephyr 只有 IPRO7 EVB 与 IPRO7AI EVK 的开发板定义，没有 Reef；构建与烧录见 [Zephyr RTOS](zephyr.md)。
 
 ## 本版本的限制 { #limitations }
 
-- 签名 OTA 包（`create_ota.py --sign-key`）所需的 `tools/ota_products.py` 未包含在 V2.3.0 中。
+- 签名 OTA 包（`create_ota.py --sign-key`）所需的 `tools/ota_products.py` 未包含在 V2.4.0 中。
 - BLE OTA 的参考流程是 `ipro_ble_remote` 的 `defconfig_reef`；`ipro_ble_remote` 的默认构建不含 OTA。
-- 控制台 UART 的 OTA 只适用于 IPRO7 的 boot2 OTA 包（IPRO7、IPRO7AI）；IPRO6S 没有 `ota_uart`。
+- 控制台 UART 的 OTA 使用 boot2 OTA 包；IPRO6S 只有 `ipro6_demo` 的 `defconfig_ipro6_lpwifi_ota` 带 `ota_uart`，见 [IPRO6S](../hardware/chips/ipro6s.md#apps)。
 - 没有经 Wi-Fi 或 Ethernet 更新 IPRO7 固件的示例；`ipro6s_ota` 只更新 IPRO6S FIN 卡。
 - `build_freertos.sh flash` 无法指定 boot2 镜像；支持 OTA 的镜像首次烧录请按上文使用 IntelProCube 命令行。
 - boot2 镜像与标准分区表随 IntelProCube 提供，不在 SDK 包中。

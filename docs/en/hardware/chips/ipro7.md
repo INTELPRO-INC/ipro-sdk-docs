@@ -7,7 +7,7 @@ migrate_from:
 
 # IPRO7
 
-IPRO7 is INTELPRO's 2.4 GHz low-power wireless SoC: a 192 MHz RISC-V RV32IMAFC core, Bluetooth 5.4 with LE Audio, an IEEE 802.15.4 radio, an ISP and hardware MJPEG. 38 of the 41 applications in this SDK release target IPRO7. The variant with the NPU enabled, [IPRO7AI](ipro7ai.md), is the main chip of the IPRO7AI Reef EVK.
+IPRO7 is INTELPRO's 2.4 GHz low-power wireless SoC: a 192 MHz RISC-V RV32IMAFC core, Bluetooth 5.4 with LE Audio, an IEEE 802.15.4 radio, an ISP and hardware MJPEG. 40 of the 46 applications in this SDK release target IPRO7. The variant with the NPU enabled, [IPRO7AI](ipro7ai.md), is the main chip of the IPRO7AI Reef EVK.
 
 <div class="ipro-facts" markdown>
 <div><strong>192 MHz</strong><span>RISC-V RV32IMAFC</span></div>
@@ -49,7 +49,7 @@ IPRO7 is INTELPRO's 2.4 GHz low-power wireless SoC: a 192 MHz RISC-V RV32IMAFC c
 | Bluetooth | Bluetooth 5.4 LE; 1M / 2M PHY and Long Range (Coded PHY, 500 / 125 kbps) |
 | LE Audio | CIS / BIS isochronous channels; needs the `bt54_iso2` build of the BLE controller |
 | Connections | Up to 4 with this release's prebuilt controllers (`link1_periph` / `link1` / `link2` / `link4`) |
-| IEEE 802.15.4 | 802.15.4 radio; the SDK provides the driver and OpenThread under Zephyr RTOS |
+| IEEE 802.15.4 | 802.15.4 radio; the SDK provides the MAC and OpenThread under FreeRTOS, and the driver and OpenThread under Zephyr RTOS |
 | RF | 2.4 GHz transceiver with integrated balun and PA / LNA; control lines for an external PA / LNA |
 
 ### Network connections { #networking }
@@ -124,14 +124,14 @@ With AI and imaging both enabled (`CONFIG_AI_SUPPORT`, `CONFIG_MM_SUPPORT`) the 
 
 ## SDK support in this release { #sdk-support }
 
-| Item | V2.3.0 |
+| Item | V2.4.0 |
 |---|---|
-| FreeRTOS applications | 38 of the 41 target IPRO7: `CONFIG_IPRO7=y`, `CONFIG_CHIP="IPRO7"`, `CONFIG_CPU_ID="intelpro_ipro7"`; images are `<app>_IPRO7.bin` |
+| FreeRTOS applications | 40 of the 46 target IPRO7: `CONFIG_IPRO7=y`, `CONFIG_CHIP="IPRO7"`, `CONFIG_CPU_ID="intelpro_ipro7"`; images are `<app>_IPRO7.bin` |
 | Zephyr RTOS | Zephyr v4.4.0 module; boards `ipro7_evb` and `ipro7ai_evk`; there is no Zephyr board for the Reef in this release |
 | Toolchain | RISC-V GCC (`riscv64-unknown-elf-`, `rv32imafc` / `ilp32f`); not part of the SDK, obtain it from INTELPRO |
 | BLE | Zephyr v4.4.0 host (source) on the IPRO BLE controller (prebuilt library, 16 IPRO7 builds: `link1_periph` / `link1` / `link2` / `link4` × `bt52` / `bt54_iso2` × debug / `_release`) |
-| IEEE 802.15.4 / Thread | Zephyr RTOS only: IEEE 802.15.4 driver and OpenThread |
-| Matter, Zigbee | Not included in V2.3.0; contact INTELPRO. |
+| IEEE 802.15.4 / Thread | FreeRTOS: OpenThread (source) and the 802.15.4 MAC (prebuilt library); on the Reef V4, `ipro7_uart_rcp` (the radio co-processor of the IPRO6S Thread Border Router) and `ipro_thread_ftd_cli` (a Thread device). Zephyr RTOS: IEEE 802.15.4 driver and OpenThread |
+| Matter, Zigbee | Not included in V2.4.0; contact INTELPRO. |
 | Flashing | IntelProCube 0.7.0.1 command-line tool ([GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases)): `--chipname ipro7`, with `--chip-variant IPRO7AI` for IPRO7AI boards such as the Reef |
 
 ## Boards with IPRO7 { #boards }

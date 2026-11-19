@@ -75,7 +75,7 @@ Each IPRO6S application picks its configuration with `DEFCONFIG=`. The table lis
 | `ipro6s_bt_spp` | `defconfig_evk` | Classic Bluetooth Serial Port Profile echo server; no Wi-Fi |
 | `ipro6s_bt_a2dp_sink` | `defconfig_evk` | Classic Bluetooth speaker: A2DP sink, SBC decoded to I2S, AVRCP; no Wi-Fi |
 
-- `ipro6_fmac/defconfig_ipro6_fmac_ap` sets no `CONFIG_WIRELESS_LIB_VARIANT` and is not among the verified configurations; contact INTELPRO before using it. `ipro6_demo/defconfig_ipro6_lpwifi_ping`, shipped in V2.2.x, needs the Wi-Fi library sources and is no longer in the package from V2.3.0.
+- `ipro6_demo/defconfig_ipro6_lpwifi_ping`, shipped in V2.2.x, needs the Wi-Fi library sources and is no longer in the package from V2.3.0. `ipro6_fmac/defconfig_ipro6_fmac_ap` had no prebuilt Wi-Fi libraries and did not build from the package; it is no longer in it from V2.4.0.
 - The Linux host driver for `ipro6_fmac` is not included in V2.4.0.
 - All these applications target the IPRO6S EVK (`CONFIG_BOARD="EVB"`); on the Reef, only `defconfig_ipro6_sdio` of `ipro6_if_wifi` runs, on the FIN card. `ipro6s_thread_border_router` also needs a Reef V4 running `ipro7_uart_rcp` as its RCP.
 
@@ -110,7 +110,7 @@ This walk-through uses an IPRO6S EVK with an IPRO Debug Probe: build `ipro6_demo
 You need:
 
 - An IPRO6S EVK, a 2.4 GHz antenna, an IPRO Debug Probe with its UART cable, and a USB-C power source.
-- The toolchain, installed as in [Set Up Your Host](../../get-started/environment.md), and SDK V2.3.0 (written `<SDK>` below).
+- The toolchain, installed as in [Set Up Your Host](../../get-started/environment.md), and SDK V2.4.0 (written `<SDK>` below).
 - [IntelProCube](https://github.com/INTELPRO-INC/ipro-cube/releases) 0.7.0.1 or later: download it, check its SHA-256 and extract it to a new folder as its [README](https://github.com/INTELPRO-INC/ipro-cube#readme) describes (written `<IntelProCube>` below). Images flashed with 0.7.0 do not boot; see [Flashing succeeds but the board does not boot](#ipro6s-no-boot).
 
 <div class="ipro-steps" markdown>
@@ -124,7 +124,7 @@ You need:
     When it finishes, the linker prints the use of each memory region; the `flash` line reads about:
 
     ```text
-               flash:     1092656 B         2 MB     52.10%
+               flash:     1102872 B         2 MB     52.59%
     ```
 
     The image is `apps/platform/ipro6_demo/build_ipro6_lpwifi/build_out/ipro6_demo_IPRO6.bin`.

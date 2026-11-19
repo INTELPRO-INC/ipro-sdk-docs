@@ -75,7 +75,7 @@ CONFIG_FREERTOS_SUPPORT=y
 | `ipro6s_bt_spp` | `defconfig_evk` | Bluetooth Classic の Serial Port Profile エコーサーバー。Wi-Fi なし |
 | `ipro6s_bt_a2dp_sink` | `defconfig_evk` | Bluetooth Classic のスピーカー：A2DP sink、SBC をデコードして I2S に出力、AVRCP。Wi-Fi なし |
 
-- `ipro6_fmac/defconfig_ipro6_fmac_ap` は `CONFIG_WIRELESS_LIB_VARIANT` を設定しておらず、検証済みの構成には含まれません。使用する前に INTELPRO にお問い合わせください。V2.2.x に含まれていた `ipro6_demo/defconfig_ipro6_lpwifi_ping` は Wi-Fi ライブラリのソースが必要なため、V2.3.0 からパッケージに含まれません。
+- V2.2.x に含まれていた `ipro6_demo/defconfig_ipro6_lpwifi_ping` は Wi-Fi ライブラリのソースが必要なため、V2.3.0 からパッケージに含まれません。`ipro6_fmac/defconfig_ipro6_fmac_ap` はビルド済みの Wi-Fi ライブラリがなく、パッケージからビルドできませんでした。V2.4.0 からパッケージに含まれません。
 - `ipro6_fmac` 用の Linux ホストドライバーは V2.4.0 には含まれていません。
 - これらのアプリケーションはすべて IPRO6S EVK（`CONFIG_BOARD="EVB"`）を対象としています。Reef では、`ipro6_if_wifi` の `defconfig_ipro6_sdio` だけが FIN カード上で動作します。`ipro6s_thread_border_router` には、RCP として `ipro7_uart_rcp` を実行する Reef V4 がもう 1 枚必要です。
 
@@ -110,7 +110,7 @@ CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
 必要なもの：
 
 - IPRO6S EVK、2.4 GHz アンテナ、IPRO Debug Probe とその UART ケーブル、USB-C 電源。
-- [開発環境の準備](../../get-started/environment.md)に従ってインストールしたツールチェーンと SDK V2.3.0（以下 `<SDK>`）。
+- [開発環境の準備](../../get-started/environment.md)に従ってインストールしたツールチェーンと SDK V2.4.0（以下 `<SDK>`）。
 - [IntelProCube](https://github.com/INTELPRO-INC/ipro-cube/releases) 0.7.0.1 以降。[README](https://github.com/INTELPRO-INC/ipro-cube#readme) に従ってダウンロードし、SHA-256 を確認して新しいフォルダーに展開します（以下 `<IntelProCube>`）。0.7.0 で書き込んだイメージは起動しません。[書き込みは成功するが起動しない](#ipro6s-no-boot)を参照してください。
 
 <div class="ipro-steps" markdown>
@@ -124,7 +124,7 @@ CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
     終了時にリンカーが各メモリー領域の使用量を表示します。`flash` の行はおよそ次のとおりです。
 
     ```text
-               flash:     1092656 B         2 MB     52.10%
+               flash:     1102872 B         2 MB     52.59%
     ```
 
     イメージは `apps/platform/ipro6_demo/build_ipro6_lpwifi/build_out/ipro6_demo_IPRO6.bin` に出力されます。

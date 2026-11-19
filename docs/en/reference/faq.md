@@ -13,17 +13,17 @@ Each answer starts with the conclusion; where you need to act, it gives the comm
 
 ### Where do I get the SDK, the flash tool and the toolchain? { #get-tools }
 
-- **SDK V2.3.0**: download `IPRO-SDK-V2.3.0.tar.gz` from the [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0), check it against the SHA-256 on that page and unpack it:
+- **SDK V2.4.0**: download `IPRO-SDK-V2.4.0.tar.gz` from the [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0), check it against the SHA-256 on that page and unpack it:
 
     ```bash
-    shasum -a 256 IPRO-SDK-V2.3.0.tar.gz      # Linux: sha256sum; must match the release page
-    tar xzf IPRO-SDK-V2.3.0.tar.gz
-    cat IPRO-SDK-V2.3.0/VERSION.txt
+    shasum -a 256 IPRO-SDK-V2.4.0.tar.gz      # Linux: sha256sum; must match the release page
+    tar xzf IPRO-SDK-V2.4.0.tar.gz
+    cat IPRO-SDK-V2.4.0/VERSION.txt
     ```
 
-    `VERSION.txt` prints `IPRO7: IPRO-SDK-V2.3.0`, `IPRO6: IPRO-SDK-V2.3.0` and `Release Date: 2026-11-13`.
-- **The RISC-V toolchain**: not included in V2.3.0; contact INTELPRO. It installs to `/opt/toolchain/riscv_ipro7/` by default.
-- **The IntelProCube command-line flash tool** (`ipro_iot_tool_macos`, `ipro_iot_tool_linux`, `ipro_iot_tool.exe`): not included in V2.3.0; download 0.7.0.1 from [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases), see [Set Up Your Host](../get-started/environment.md#intelprocube).
+    `VERSION.txt` prints `IPRO7: IPRO-SDK-V2.4.0`, `IPRO6: IPRO-SDK-V2.4.0` and `Release Date: 2026-11-18`.
+- **The RISC-V toolchain**: not included in V2.4.0; contact INTELPRO. It installs to `/opt/toolchain/riscv_ipro7/` by default.
+- **The IntelProCube command-line flash tool** (`ipro_iot_tool_macos`, `ipro_iot_tool_linux`, `ipro_iot_tool.exe`): not included in V2.4.0; download 0.7.0.1 from [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases), see [Set Up Your Host](../get-started/environment.md#intelprocube).
 - **Windows online installer 3.6.0 and VS Code extension 3.3.0**: current; download the installer from [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest). It installs SDK V2.2.0 and the Windows toolchain directly; see [Windows Setup & VS Code](../get-started/windows.md).
 - **IPRO AI Studio**: not in the SDK; download it from [GitHub](https://github.com/INTELPRO-INC/ipro-ai-studio/releases/latest).
 
@@ -40,7 +40,7 @@ Both produce the same output in `<app>/build/build_out/`. `build_freertos.sh fla
 
 ### Which applications run on the Reef, and which configuration do I pick? { #reef-apps }
 
-Nine of the 41 applications have a Reef configuration. Only `ipro7ai_reef_demo`, `ipro_reef_teach` and `ipro_agora_sentino` build for the Reef with a plain `make`; for the others, `.config` targets the IPRO7 EVB or the IPRO7AI EVK, and you select the Reef configuration with `DEFCONFIG=`:
+11 of the 46 applications have a Reef configuration. Only `ipro7ai_reef_demo`, `ipro_reef_teach` and `ipro_agora_sentino` build for the Reef with a plain `make`; for the others, `.config` targets the IPRO7 EVB or the IPRO7AI EVK, and you select the Reef configuration with `DEFCONFIG=`:
 
 | Application | Build command (from the SDK root) |
 |---|---|
@@ -55,6 +55,8 @@ Nine of the 41 applications have a Reef configuration. Only `ipro7ai_reef_demo`,
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef` (console 921600) |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` |
+| `ipro7_uart_rcp` (Thread RCP) | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` |
+| `ipro_thread_ftd_cli` (Thread device) | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` |
 
 `DEFCONFIG=defconfig_<name>` builds into `build_<name>/build_out/` (for example `build_reef/build_out/` for `defconfig_reef`) and leaves `.config` alone. To check whether a configuration file is for the Reef:
 
@@ -72,7 +74,7 @@ The build reads `.config` as written and generates `autoconf.h` from it with `cm
 
 ### The toolchain is not found, or it is not in the default path { #toolchain }
 
-The toolchain prefix comes from, in order: `CROSS_COMPILE` in the environment or on the command line, `CONFIG_CROSS_COMPILE` in the configuration file, and the default in `project.build`, `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-` (there is no default on Windows). 30 of the 41 `.config` files set `CONFIG_CROSS_COMPILE`. With the toolchain elsewhere:
+The toolchain prefix comes from, in order: `CROSS_COMPILE` in the environment or on the command line, `CONFIG_CROSS_COMPILE` in the configuration file, and the default in `project.build`, `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-` (there is no default on Windows). 33 of the 46 `.config` files set `CONFIG_CROSS_COMPILE`. With the toolchain elsewhere:
 
 ```bash
 export CROSS_COMPILE=<toolchain dir>/bin/riscv64-unknown-elf-
@@ -135,7 +137,7 @@ Three `.config` settings select the library: `CONFIG_IPRO_BLE_CTLR_LIB` (`link1_
 
 ### Is the BLE controller source available? { #ble-prebuilt }
 
-No. The IPRO BLE controller ships only as prebuilt libraries in `components/wireless/bluetooth/ipro_ble_controller/lib/`: 16 IPRO7 libraries, 4 link configurations × 2 feature profiles × debug / release. This release has no IPRO6S BLE controller library; the IPRO6S applications are Wi-Fi only.
+No. The IPRO BLE controller ships only as prebuilt libraries in `components/wireless/bluetooth/ipro_ble_controller/lib/`: 16 IPRO7 libraries, 4 link configurations × 2 feature profiles × debug / release, and 6 IPRO6S libraries (LE 5.4 + BR/EDR), `link1` / `link2` / `link4` × debug / release.
 
 These settings build the controller from source and cannot be built from this package: `CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`, `CONFIG_IPRO_BLE_CTLR_SUBRATING`, `CONFIG_IPRO_BLE_CTLR_CSSA`, `CONFIG_IPRO_PM_BLE`, `CONFIG_IPRO_PM_PDS_CONNECTED`. Contact INTELPRO if you need another library combination or these features.
 
@@ -169,9 +171,9 @@ Never run OTA on a Reef flashed with the standard `partition_cfg_2M.toml`: the b
 
 ## Platform and networking { #platform }
 
-### Does V2.3.0 support IPRO6S? { #ipro6s }
+### Does V2.4.0 support IPRO6S? { #ipro6s }
 
-Yes, for Wi-Fi. V2.3.0 ships three IPRO6S applications: `ipro6_demo` (Wi-Fi station / soft-AP), `ipro6_if_wifi` (Wi-Fi bridge to a host over SDIO or USB) and `ipro6_fmac` (FullMAC firmware for a Linux host). This release has no IPRO6S BLE controller library and no BLE or BR/EDR application for IPRO6S.
+Yes: Wi-Fi, a Thread Border Router and Classic Bluetooth. V2.4.0 ships six IPRO6S applications: `ipro6_demo` (Wi-Fi station / soft-AP), `ipro6_if_wifi` (Wi-Fi bridge to a host over SDIO or USB), `ipro6_fmac` (FullMAC firmware for a Linux host), `ipro6s_thread_border_router` (Thread Border Router with a Wi-Fi backbone), and `ipro6s_bt_spp` and `ipro6s_bt_a2dp_sink` (Classic Bluetooth SPP and A2DP sink). The IPRO6S Bluetooth controller (LE 5.4 + BR/EDR) ships as prebuilt libraries; see [IPRO6S Classic Bluetooth](../guides/ble.md#ipro6s-btdm).
 
 On the Reef, the IPRO6S is the FIN Wi-Fi card in the microSD slot, and its firmware is the SDIO configuration of `ipro6_if_wifi`:
 
@@ -193,13 +195,13 @@ See [Networking](../guides/networking.md).
 
 ### Which RTOSes does the SDK support? Is the BLE host Zephyr? { #rtos }
 
-All 41 applications are FreeRTOS (kernel V11.1.0): 38 for IPRO7 and 3 for IPRO6S. The BLE host is Zephyr v4.4.0's, running on FreeRTOS through the SDK's port layer; applications use Zephyr's `bt_*` API without installing Zephyr.
+All 46 applications are FreeRTOS (kernel V11.1.0): 40 for IPRO7 and 6 for IPRO6S. The BLE host is Zephyr v4.4.0's, running on FreeRTOS through the SDK's port layer; applications use Zephyr's `bt_*` API without installing Zephyr.
 
 The SDK is also a Zephyr v4.4.0 module with the boards `ipro7_evb` and `ipro7ai_evk`, and no Reef board; the SoC's Kconfig help notes that a Reef running `ipro7_evb` images needs `CONFIG_SOC_IPRO7_XTAL_CAPCODE=95`. See [Zephyr RTOS](../guides/zephyr.md).
 
 ### Can I use Thread or Matter? { #thread-matter }
 
-Thread is available under Zephyr only: Zephyr's IEEE 802.15.4 driver plus OpenThread, built from Zephyr's `samples/net/openthread/shell` with the SDK's `zephyr/samples/ieee802154_shell/ot.conf` and `app.overlay`. FreeRTOS applications have no Thread, and this release has no Matter. See [Thread & Matter](../guides/thread-matter.md).
+Thread, yes; Matter, no. Under FreeRTOS, V2.4.0 ships OpenThread with a Thread Border Router on the IPRO6S (`ipro6s_thread_border_router`) and, for the Reef V4, its radio co-processor `ipro7_uart_rcp` and the Thread device `ipro_thread_ftd_cli`. Under Zephyr, Thread is Zephyr's IEEE 802.15.4 driver plus OpenThread, built from Zephyr's `samples/net/openthread/shell` with the SDK's `zephyr/samples/ieee802154_shell/ot.conf` and `app.overlay`. This release has no Matter. See [Thread & Matter](../guides/thread-matter.md).
 
 ### How do I trim the crystal frequency offset (CFO)? { #xtal-capcode }
 

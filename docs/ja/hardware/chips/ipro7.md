@@ -7,7 +7,7 @@ migrate_from:
 
 # IPRO7
 
-IPRO7 は INTELPRO の 2.4 GHz 低消費電力ワイヤレス SoC です。192 MHz の RISC-V RV32IMAFC コア、LE Audio 対応の Bluetooth 5.4、IEEE 802.15.4 無線、ISP、ハードウェア MJPEG を搭載しています。本 SDK リリースの 41 個のアプリケーションのうち 38 個が IPRO7 を対象としています。NPU を有効にしたバリアントである [IPRO7AI](ipro7ai.md) は、IPRO7AI Reef EVK のメインチップです。
+IPRO7 は INTELPRO の 2.4 GHz 低消費電力ワイヤレス SoC です。192 MHz の RISC-V RV32IMAFC コア、LE Audio 対応の Bluetooth 5.4、IEEE 802.15.4 無線、ISP、ハードウェア MJPEG を搭載しています。本 SDK リリースの 46 個のアプリケーションのうち 40 個が IPRO7 を対象としています。NPU を有効にしたバリアントである [IPRO7AI](ipro7ai.md) は、IPRO7AI Reef EVK のメインチップです。
 
 <div class="ipro-facts" markdown>
 <div><strong>192 MHz</strong><span>RISC-V RV32IMAFC</span></div>
@@ -49,7 +49,7 @@ IPRO7 は INTELPRO の 2.4 GHz 低消費電力ワイヤレス SoC です。192 M
 | Bluetooth | Bluetooth 5.4 LE。1M / 2M PHY と Long Range（Coded PHY、500 / 125 kbps） |
 | LE Audio | CIS / BIS アイソクロナスチャネル。BLE コントローラーの `bt54_iso2` ビルドが必要です |
 | 接続数 | 本リリースのビルド済みコントローラー（`link1_periph` / `link1` / `link2` / `link4`）で最大 4 |
-| IEEE 802.15.4 | 802.15.4 無線。SDK は Zephyr RTOS 上でドライバーと OpenThread を提供します |
+| IEEE 802.15.4 | 802.15.4 無線。SDK は FreeRTOS 上で MAC と OpenThread を、Zephyr RTOS 上でドライバーと OpenThread を提供します |
 | RF | バランと PA / LNA を内蔵した 2.4 GHz トランシーバー。外部 PA / LNA 用の制御信号あり |
 
 ### ネットワーク接続 { #networking }
@@ -124,14 +124,14 @@ AI と画像処理の両方を有効にすると（`CONFIG_AI_SUPPORT`、`CONFIG
 
 ## 本リリースでの SDK サポート { #sdk-support }
 
-| 項目 | V2.3.0 |
+| 項目 | V2.4.0 |
 |---|---|
-| FreeRTOS アプリケーション | 41 個のうち 38 個が IPRO7 対象：`CONFIG_IPRO7=y`、`CONFIG_CHIP="IPRO7"`、`CONFIG_CPU_ID="intelpro_ipro7"`。イメージは `<app>_IPRO7.bin` |
+| FreeRTOS アプリケーション | 46 個のうち 40 個が IPRO7 対象：`CONFIG_IPRO7=y`、`CONFIG_CHIP="IPRO7"`、`CONFIG_CPU_ID="intelpro_ipro7"`。イメージは `<app>_IPRO7.bin` |
 | Zephyr RTOS | Zephyr v4.4.0 モジュール。ボードは `ipro7_evb` と `ipro7ai_evk`。本リリースには Reef 用の Zephyr ボードはありません |
 | ツールチェーン | RISC-V GCC（`riscv64-unknown-elf-`、`rv32imafc` / `ilp32f`）。SDK には含まれていないため、INTELPRO から入手してください |
 | BLE | Zephyr v4.4.0 ホスト（ソース）を IPRO BLE コントローラー（ビルド済みライブラリ、IPRO7 用 16 ビルド：`link1_periph` / `link1` / `link2` / `link4` × `bt52` / `bt54_iso2` × debug / `_release`）上で使用 |
-| IEEE 802.15.4 / Thread | Zephyr RTOS のみ：IEEE 802.15.4 ドライバーと OpenThread |
-| Matter、Zigbee | V2.3.0 には含まれていません。INTELPRO にお問い合わせください。 |
+| IEEE 802.15.4 / Thread | FreeRTOS：OpenThread（ソースコード）と 802.15.4 MAC（ビルド済みライブラリ）。Reef V4 用に `ipro7_uart_rcp`（IPRO6S の Thread Border Router の無線コプロセッサー）と `ipro_thread_ftd_cli`（Thread デバイス）。Zephyr RTOS：IEEE 802.15.4 ドライバーと OpenThread |
+| Matter、Zigbee | V2.4.0 には含まれていません。INTELPRO にお問い合わせください。 |
 | 書き込み | IntelProCube 0.7.0.1 コマンドラインツール（[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases)）：`--chipname ipro7`。Reef などの IPRO7AI ボードでは `--chip-variant IPRO7AI` を追加します |
 
 ## IPRO7 搭載ボード { #boards }

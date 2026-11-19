@@ -32,7 +32,7 @@ migrate_from: []
 
     ---
 
-    V2.3.0 的新增内容、未包含项与已知问题，以及历次版本记录。
+    V2.4.0 的新增内容与修正，以及历次版本记录与其已知问题。
 
 -   :material-frequently-asked-questions:{ .lg } **[常见问题](faq.md)**
 

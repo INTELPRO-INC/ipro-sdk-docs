@@ -85,6 +85,8 @@ Generate <SDK>/apps/platform/ipro7ai_reef_demo/build/build_out/ipro7ai_reef_demo
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef` | `build_reef/` | 921600 |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` | `build_reef/` | 115200 |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` | `build/` | 115200 |
+| `ipro7_uart_rcp` | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` | `build_reef/` | 115200 |
+| `ipro_thread_ftd_cli` | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` | `build_reef/` | 115200 |
 
 燒錄各應用時用哪個分割表、需不需要 boot2 或 `mfg` 資料，見[燒錄與序列埠：分割表](flash-and-monitor.md#partition-tables)。
 

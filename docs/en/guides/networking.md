@@ -366,4 +366,4 @@ Other boards: `ipro7_sdio_wifi` is the stand-alone `ipronet_host` reference with
 - [Wi-Fi and RTSP tutorial](../tutorials/wifi-rtsp.md): the Reef walk-through with a video player.
 - [IPRO7AI Reef EVK](../hardware/boards/reef-evk.md): the microSD socket, JP3 and the FIN card.
 - [OTA Updates](ota.md): updating the FIN card with `ipro6s_ota`.
-- [Thread & Matter](thread-matter.md): IEEE 802.15.4 and OpenThread under Zephyr.
+- [Thread & Matter](thread-matter.md): the IPRO6S Thread Border Router with a Wi-Fi backbone, and OpenThread under FreeRTOS and Zephyr.

@@ -38,6 +38,7 @@ IPRO7 / IPRO7AI と IPRO6S のリリースです。FreeRTOS 用の OpenThread �
 **アプリケーション**
 
 - 合計 46 個：IPRO7 用 40 個、IPRO6S 用 6 個。V2.3.1 から `ipro6s_thread_border_router`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli`、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink` が増えました。
+- `ipro6_fmac` には `defconfig_ipro6_fmac_ap` が含まれなくなりました。パッケージにこの構成用の Wi-Fi ライブラリがないため、V2.2.x から V2.3.1 でもビルドできませんでした。
 - V2.3.x からのアップグレード：新しいパッケージを展開し、アプリケーションをビルドし直してください。Wi-Fi ライブラリが変わったため、IPRO6S アプリケーションは必ずビルドし直してください。
 
 リリース前の検証：パッケージ自身のビルドチェック（FreeRTOS アプリケーション 39 個、IPRO6S の defconfig 11 組、Zephyr サンプルマトリクスと `twister --build-only`）はすべて成功しました。パッケージを新たに展開し、各アプリケーションに付属するすべての構成を再ビルドしたところ、45 個のアプリケーションの 70 構成がすべてビルドできました（`ipro_agora_sentino` は AOSL の取得が必要なため対象外）。レッドラインスキャンのエラーは 0 件です。新しい Thread とクラシック Bluetooth のサンプル、および再ビルドした IPRO6S Bluetooth コントローラーのアーカイブは、このリリースではビルドのみで確認しており、ボードではまだ動かしていません。

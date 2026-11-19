@@ -38,6 +38,7 @@ IPRO7 / IPRO7AI and IPRO6S release: OpenThread for FreeRTOS with a Thread Border
 **Applications**
 
 - 46 in all: 40 for IPRO7, 6 for IPRO6S. New since V2.3.1: `ipro6s_thread_border_router`, `ipro7_uart_rcp`, `ipro_thread_ftd_cli`, `ipro6s_bt_spp`, `ipro6s_bt_a2dp_sink`.
+- `ipro6_fmac` no longer ships `defconfig_ipro6_fmac_ap`: the package has no Wi-Fi libraries for it, so it did not build in V2.2.x to V2.3.1 either.
 - Upgrading from V2.3.x: unpack the new package and rebuild your applications. IPRO6S applications must be rebuilt: the Wi-Fi libraries changed.
 
 Validation before release: the package's own build check (39 FreeRTOS applications, 11 IPRO6S defconfigs, the Zephyr sample matrix and `twister --build-only`) passes; every configuration shipped with every application was rebuilt from a fresh extraction of the package, 70 configurations of 45 applications, all of them building (`ipro_agora_sentino` needs the AOSL core first and is not counted); the red-line scan finds 0 errors. The new Thread and classic Bluetooth examples and the rebuilt IPRO6S Bluetooth controller archives are checked by building only; they have not been run on a board for this release.

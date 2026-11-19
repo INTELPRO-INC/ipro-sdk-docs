@@ -74,7 +74,7 @@ CMake の開始前に `[INFO] Build Path: <dir>` と `CPU: intelpro_ipro7` が�
 | `<app>_<CHIP>.map` | リンカーマップ |
 | `<app>_<CHIP>.asm` | 逆アセンブル結果。`CONFIG_GENERATE_ASM=y` の場合のみ |
 
-`<CHIP>` は `CONFIG_CHIP` の値です。IPRO7 と IPRO7AI のすべての構成（Reef を含む）では `IPRO7`、`ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac` では `IPRO6` です。`build_freertos.sh` のその他のアクションとオプションは[ツールのコマンドライン](../reference/tools.md)を参照してください。
+`<CHIP>` は `CONFIG_CHIP` の値です。IPRO7 と IPRO7AI のすべての構成（Reef を含む）では `IPRO7`、6 個の IPRO6S アプリケーション（`ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac`、`ipro6s_thread_border_router`、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`）では `IPRO6` です。`build_freertos.sh` のその他のアクションとオプションは[ツールのコマンドライン](../reference/tools.md)を参照してください。
 
 ## .config ファイル { #configuration }
 
@@ -164,7 +164,7 @@ CMake の開始前に `[INFO] Build Path: <dir>` と `CPU: intelpro_ipro7` が�
 - `DEFCONFIG=` はファイルを `build_<name>/.config` にコピーし、そこでビルドします。`<name>` はファイル名から `defconfig_` プレフィックスと拡張子を除いたものです。`defconfig_reef_ov5640` は `build_reef_ov5640/` に、`config_evk` は `build_config_evk/` にビルドされます。
 - 出力ファイル名は変わりません。`build_<name>/build_out/` 内の `<app>_IPRO7.bin` のままです。
 - `BOARD=` を実装しているのは 2 つの Makefile だけです。`ipro_agora_sentino`（デフォルトは `reef` で `.config`、`BOARD=evk` で `config_evk` を選択）と `ipro_pdm_mic_demo`（IPRO7 EVB / IPRO7AI EVK 用アプリケーション）です。それ以外では無視されます。`build_freertos.sh` には `BOARD` オプションがないため、`-d` でファイルを指定してください。
-- `make clean` の動作はアプリケーションの Makefile によって異なります。`clean` を `project.build` に渡すもの（`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_agora_sentino`）では、`make clean DEFCONFIG=<file>` で `build_<name>/` が削除されます。`ipro7ai_reef_demo`、`ipro_reef_teach`、`ipro_ai_link` は `build/` のみを削除し、`ipro7_jpeg_decode` は `build/` とすべての `build_*/` を削除します。それ以外のビルドディレクトリは手動で削除してください。
+- `make clean` の動作はアプリケーションの Makefile によって異なります。`clean` を `project.build` に渡すもの（`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_agora_sentino`、`ipro_thread_ftd_cli`）では、`make clean DEFCONFIG=<file>` で `build_<name>/` が削除されます。`ipro7ai_reef_demo`、`ipro_reef_teach`、`ipro_ai_link`、`ipro7_uart_rcp` は `build/` のみを削除し、`ipro7_jpeg_decode` は `build/` とすべての `build_*/` を削除します。それ以外のビルドディレクトリは手動で削除してください。
 - コマンドラインの `-j N`、または `build_freertos.sh -j N` は外側の make にのみ適用されます。コンパイル段階は常に `-j4` で実行されます。
 
 本リリースの Reef 用構成：
@@ -182,8 +182,10 @@ CMake の開始前に `[INFO] Build Path: <dir>` と `CPU: intelpro_ipro7` が�
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef` | 1 MB | **921600** |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` | 2 MB | 115200 |
+| `ipro7_uart_rcp` | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
+| `ipro_thread_ftd_cli` | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
 
-`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_ai_link`、`ipro7_jpeg_decode` を単に `make` すると、別のボード向けにビルドされます。Reef では必ず Reef 用のファイルを指定してください。`ipro_throughput_test/defconfig_reef` を除くすべての Reef 用構成が `CONFIG_USE_PSRAM=y` を設定しています。パーティションテーブル、boot2、`mfg` ペイロードを含む各構成の書き込み方法は、[サンプル](../examples/index.md)と各アプリケーションの README にあります。
+`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_ai_link`、`ipro7_jpeg_decode`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` を単に `make` すると、別のボード向けにビルドされます。Reef では必ず Reef 用のファイルを指定してください。`ipro_throughput_test`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` の `defconfig_reef` を除くすべての Reef 用構成が `CONFIG_USE_PSRAM=y` を設定しています。パーティションテーブル、boot2、`mfg` ペイロードを含む各構成の書き込み方法は、[サンプル](../examples/index.md)と各アプリケーションの README にあります。
 
 ## メモリレイアウト { #memory-layout }
 

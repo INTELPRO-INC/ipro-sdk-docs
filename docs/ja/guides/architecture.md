@@ -12,23 +12,23 @@ migrate_from:
 
 # システムアーキテクチャ
 
-1 つのソースツリーで 2 種類のチップと 2 種類の RTOS に対応します。`apps/` 以下の 41 個の FreeRTOS アプリケーション（IPRO7 と IPRO7AI 用が 38 個、IPRO6S 用が 3 個）と、IPRO7 用の Zephyr v4.4.0 モジュールです。どちらの経路も HAL、SoC ドライバー、ビルド済みライブラリを共有します。ビルドの流れとメモリレイアウトは[ビルドシステムと設定](build-system.md)を参照してください。
+1 つのソースツリーで 2 種類のチップと 2 種類の RTOS に対応します。`apps/` 以下の 46 個の FreeRTOS アプリケーション（IPRO7 と IPRO7AI 用が 40 個、IPRO6S 用が 6 個）と、IPRO7 用の Zephyr v4.4.0 モジュールです。どちらの経路も HAL、SoC ドライバー、ビルド済みライブラリを共有します。ビルドの流れとメモリレイアウトは[ビルドシステムと設定](build-system.md)を参照してください。
 
 !!! abstract "要点"
     - レイヤー：アプリケーション（`apps/`）→ コンポーネント（`components/`）→ RTOS（FreeRTOS V11.1.0 または Zephyr v4.4.0）→ BSP（`bsp/`）→ チップ。
     - IPRO7 と IPRO7AI：DSP 拡張付きの RISC-V RV32IMAFC、LE Audio 対応の BLE 5.4、IEEE 802.15.4。IPRO7AI はさらに NPU と ISP を備えます。ネットワーク接続はイーサネット（RMII）、または SDIO 接続の IPRO6S による Wi-Fi です。IPRO7AI Reef EVK では、この IPRO6S が microSD スロットに挿す FIN カードです。
-    - IPRO6S：同じコアにオンチップの Wi-Fi を備え、FreeRTOS のみに対応します。
+    - IPRO6S：同じコアにオンチップの Wi-Fi と Bluetooth（LE 5.4 + BR/EDR）を備え、FreeRTOS のみに対応します。
     - BLE コントローラー、RF ドライバー、Wi-Fi MAC、低消費電力フレームワーク、AI 推論ランタイム、ISP アルゴリズム、LC3 コーデックはビルド済みライブラリとして提供し、それ以外はソースコードで提供します。
     - このサイトのサンプルはすべて IPRO7AI Reef EVK で動作します。他の INTELPRO ボードが必要なアプリケーションには、そのボード名を記載しています。
 
 ## システム概要 { #overview }
 
 <div class="ipro-stack">
-  <div class="l-app"><strong>アプリケーション apps/</strong><span>ai · bluetooth · multimedia · platform · test</span></div>
-  <div class="l-host"><strong>コンポーネント components/</strong><span>BLE ホスト · lwIP · mbedTLS · CherryUSB · audio · ai · fs · shell</span></div>
+  <div class="l-app"><strong>アプリケーション apps/</strong><span>ai · bluetooth · multimedia · networking · platform · test</span></div>
+  <div class="l-host"><strong>コンポーネント components/</strong><span>BLE ホスト · OpenThread · lwIP · mbedTLS · CherryUSB · audio · ai · fs · shell</span></div>
   <div class="l-hci"><strong>RTOS</strong><span>FreeRTOS V11.1.0 · Zephyr v4.4.0（モジュール、IPRO7）</span></div>
   <div class="l-ctlr"><strong>BSP bsp/</strong><span>HAL · SoC ドライバー · ボード設定 · リンカースクリプト</span></div>
-  <div style="--layer: #64748b"><strong>チップ</strong><span>IPRO7／IPRO7AI：BLE 5.4 · 802.15.4 · ISP · NPU — IPRO6S：Wi-Fi</span></div>
+  <div style="--layer: #64748b"><strong>チップ</strong><span>IPRO7／IPRO7AI：BLE 5.4 · 802.15.4 · ISP · NPU — IPRO6S：Wi-Fi · Bluetooth LE + BR/EDR</span></div>
 </div>
 
 | レイヤー | 場所 | 役割 |
@@ -51,12 +51,12 @@ flowchart TB
 
 | | FreeRTOS | Zephyr |
 |---|---|---|
-| アプリケーションとサンプル | `apps/` 以下の 41 個のアプリケーション | `zephyr/samples/` の SDK サンプルと Zephyr アップストリームのサンプル。ドライバーテストは `zephyr/tests/` |
+| アプリケーションとサンプル | `apps/` 以下の 46 個のアプリケーション | `zephyr/samples/` の SDK サンプルと Zephyr アップストリームのサンプル。ドライバーテストは `zephyr/tests/` |
 | ビルド | `make -C apps/<category>/<app>` または `./build_freertos.sh` | `tools/zephyr/bootstrap.sh` でワークスペースを作成し、`west build` を実行 |
 | チップ | IPRO7、IPRO7AI、IPRO6S | IPRO7、IPRO7AI |
-| ボード | IPRO7AI Reef EVK（9 個のアプリケーションで 11 構成）と他の INTELPRO ボード | `ipro7_evb`、`ipro7ai_evk`。本リリースには Reef のボード定義はありません |
-| BLE | Zephyr v4.4 ホストを移植レイヤー経由で FreeRTOS 上で動かし、IPRO BLE コントローラー（ビルド済みライブラリ）と組み合わせます | Zephyr のホストと同じコントローラーアーカイブ |
-| IEEE 802.15.4／Thread | 提供なし | Zephyr の IEEE 802.15.4 ドライバーと OpenThread |
+| ボード | IPRO7AI Reef EVK（11 個のアプリケーションで 13 構成）と他の INTELPRO ボード | `ipro7_evb`、`ipro7ai_evk`。本リリースには Reef のボード定義はありません |
+| BLE | Zephyr v4.4 ホストを移植レイヤー経由で FreeRTOS 上で動かし、IPRO BLE コントローラー（ビルド済みライブラリ）と組み合わせます。IPRO6S のコントローラーは BR/EDR にも対応します | Zephyr のホストと同じコントローラーアーカイブ |
+| IEEE 802.15.4／Thread | OpenThread（ソースコード）と IPRO7 の 802.15.4 MAC（ビルド済みライブラリ）。IPRO7 では RCP と Thread デバイス、IPRO6S では Thread Border Router | Zephyr の IEEE 802.15.4 ドライバーと OpenThread |
 | 低消費電力、カメラ、オーディオコーデック、USB、SD ホスト、イーサネット、NPU | 提供 | 未対応 |
 | コンソール | アプリケーションごとの `CONFIG_PLATFORM_UART_BAUDRATE`。未設定時は 115200 | UART0、2,000,000 baud |
 
@@ -69,9 +69,10 @@ Reef、および低消費電力、カメラ、オーディオ、NPU を必要と
 | 分野 | パス | 内容 |
 |---|---|---|
 | Bluetooth | `wireless/bluetooth/ipro_bt_host/` | BLE ホスト。Zephyr v4.4.0 の移植（ソースコード） |
-| | `wireless/bluetooth/ipro_ble_controller/` | IPRO7 BLE コントローラー（ビルド済みライブラリ） |
+| | `wireless/bluetooth/ipro_ble_controller/` | IPRO7 BLE コントローラーと IPRO6S Bluetooth コントローラー（LE + BR/EDR）（ビルド済みライブラリ） |
 | 無線 | `wireless/rf/ipro7_rf/`、`wireless/rf/ipro6_rf/` | IPRO7 と IPRO6S の RF ドライバー（ビルド済みライブラリ） |
-| | `wireless/ieee802154/` | Zephyr 用の IEEE 802.15.4 MAC（ビルド済みライブラリ） |
+| | `wireless/ieee802154/` | FreeRTOS と Zephyr 用の IPRO7 IEEE 802.15.4 MAC（ビルド済みライブラリ） |
+| Thread | `wireless/thread/` | OpenThread とその FreeRTOS 移植（ソースコード） |
 | Wi-Fi（IPRO6S） | `wireless/macsw/`、`wireless/wifi6/` | MAC、fhost API、wpa_supplicant、lwIP アダプター（ビルド済みライブラリ） |
 | ネットワーク | `network/lwip/` | lwIP 2.1.2 |
 | | `network/ipronet_host/` | SDIO 接続の IPRO6S を介した Wi-Fi の IPRO7 側（netif `iproeth0`）。Reef の FIN カードで使用します |
@@ -95,12 +96,14 @@ IPRO7 がネットワークに接続する方法と、SDIO リンクの反対側
 ## ディレクトリ構成 { #directory }
 
 ```text
-IPRO-SDK-V2.3.0/
-├── apps/                    FreeRTOS アプリケーション（41 個）
+IPRO-SDK-V2.4.0/
+├── apps/                    FreeRTOS アプリケーション（46 個）
 │   ├── ai/                  NPU と Edge AI のアプリケーション
 │   ├── bluetooth/ble/       BLE のサンプル
+│   ├── bluetooth/classic/   IPRO6S の Bluetooth Classic（SPP、A2DP シンク）
 │   ├── bluetooth/le_audio/  LE Audio ヘッドセット
 │   ├── multimedia/          USB ウェブカメラ、JPEG デコード、PDM 録音、クラウド音声
+│   ├── networking/thread/   Thread Border Router（IPRO6S）、RCP と Thread デバイス（IPRO7）
 │   ├── platform/            チップとボードのリファレンス、IPRO6S Wi-Fi。common/ には共通の OTA コード
 │   ├── test/                ドライバーテスト、ハードウェアの立ち上げ確認、ベンチマーク（19 個）
 │   └── turnkey/common/      共通の USB コンソールコード
@@ -123,12 +126,12 @@ IPRO-SDK-V2.3.0/
 
 <div class="ipro-stack">
   <div class="l-app"><strong>アプリケーション</strong><span>Zephyr bt_* API</span></div>
-  <div class="l-host"><strong>BLE ホスト（Zephyr v4.4.0）</strong><span>ipro_bt_host：GAP · GATT · L2CAP · SMP · ISO · LE Audio</span></div>
+  <div class="l-host"><strong>BLE ホスト（Zephyr v4.4.0）</strong><span>ipro_bt_host：GAP · GATT · L2CAP · SMP · ISO · LE Audio · BR/EDR（IPRO6S）</span></div>
   <div class="l-hci"><strong>オンチップ HCI</strong><span>メモリ上のバイトストリーム（ipro_ble_ctlr_hcitl）</span></div>
-  <div class="l-ctlr"><strong>IPRO BLE コントローラー（ビルド済みライブラリ）</strong><span>ipro_ble_controller/lib/ · RF ドライバー ipro7_rf</span></div>
+  <div class="l-ctlr"><strong>IPRO BLE コントローラー（ビルド済みライブラリ）</strong><span>ipro_ble_controller/lib/ · RF ドライバー ipro7_rf / ipro6_rf</span></div>
 </div>
 
-ホストはソースコードで提供され、`ipro_bt_host/port/` レイヤーを介して FreeRTOS 上で動作します。ホストとコントローラーの間に UART HCI はありません。`.config` の 3 つのキーで、16 個ある IPRO7 コントローラーアーカイブのうちリンクする 1 つを選びます。IPRO6S の Bluetooth コントローラーは本リリースに含まれず、IPRO6S のアプリケーションは Wi-Fi のみです。アーカイブの選択、初期化の順序、API の使い方は [BLE 開発](ble.md)を参照してください。
+ホストはソースコードで提供され、`ipro_bt_host/port/` レイヤーを介して FreeRTOS 上で動作します。ホストとコントローラーの間に UART HCI はありません。`.config` の 3 つのキーで、16 個ある IPRO7 コントローラーアーカイブのうちリンクする 1 つを選びます。IPRO6S のコントローラーは LE 5.4 に Bluetooth Classic（BR/EDR）を加えたもので、`CONFIG_BTDM_*` キーで 6 個のアーカイブから 1 つを選びます。`ipro6s_bt_spp` と `ipro6s_bt_a2dp_sink` がこれを使います。アーカイブの選択、初期化の順序、API の使い方は [BLE 開発](ble.md)を参照してください。
 
 ## BSP とドライバー { #bsp }
 

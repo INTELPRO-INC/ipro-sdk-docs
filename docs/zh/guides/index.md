@@ -68,7 +68,7 @@ migrate_from: []
 
     ---
 
-    Zephyr 下的 IEEE 802.15.4 與 OpenThread，以及 Matter 的現況。
+    FreeRTOS 上的 OpenThread（IPRO6S Thread Border Router、Reef V4 的 Thread 裝置）與 Zephyr 下的 OpenThread，以及 Matter 的現況。
 
 -   :material-battery-charging:{ .lg } **[低功耗](low-power.md)**
 

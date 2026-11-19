@@ -236,6 +236,8 @@ These 9 applications (11 configurations) build and run on the Reef; each has an 
 
 A `DEFCONFIG=` build goes to `build_<name>/build_out/`, where the name is the file name without `defconfig_`: `defconfig_reef` builds into `build_reef/`.
 
+Two Thread applications also have a Reef V4 configuration, `defconfig_reef`: `ipro7_uart_rcp`, the radio co-processor of the IPRO6S Thread Border Router, and `ipro_thread_ftd_cli`, a Thread device. In V2.4.0 they are checked by building only; see [Thread](../../examples/index.md#thread).
+
 ## USB identities { #usb-ids }
 
 The Reef's USB-C carries the IPRO7AI's USB 2.0 Full-Speed device; what the host sees depends on the firmware. Every application uses VID `0x3896` (INTELPRO INC.).
@@ -322,10 +324,10 @@ Connect the CN_UART connector of the IPRO Debug Probe to U6 with a cable whose p
 ## SDK board support { #bsp }
 
 - **Board selection**: the `.config` sets `CONFIG_IPRO7AI_REEF=y` and `CONFIG_BOARD="IPRO7AI_REEF"`; the pin definitions are in `bsp/board/ipro7/ipro7ai_reef_board_config.h`. Do not also set `CONFIG_EVB=y` in the same configuration: with both, the build targets the IPRO7 EVB.
-- **PSRAM**: the build does not apply Kconfig `select`, so every Reef configuration states `CONFIG_USE_PSRAM=y` explicitly (except the `defconfig_reef` of `ipro_throughput_test`, which leaves PSRAM off). Start a new application from a copy of `apps/platform/ipro7ai_reef_demo/.config`.
+- **PSRAM**: the build does not apply Kconfig `select`, so every Reef configuration states `CONFIG_USE_PSRAM=y` explicitly (except the `defconfig_reef` of `ipro_throughput_test`, `ipro7_uart_rcp` and `ipro_thread_ftd_cli`, which leave PSRAM off). Start a new application from a copy of `apps/platform/ipro7ai_reef_demo/.config`.
 - **Pin definitions**: the `BOARD_*` pins for the console, USB, camera, speaker, microphones, LED, keys and SD card match this page. The comments in that file about the expansion header and jumpers describe the earlier (V3.0) carrier; for V4.0 this page is the reference.
 - **Crystal trim**: when the `.config` does not set `CONFIG_IPRO7_XTAL_CAPCODE`, the build applies 95 for the Reef; set another value in `.config` to override it (0 keeps the value found at boot). The `[XTAL] capcode` line in the boot log shows the value in use.
-- **Flash layout**: the Reef configurations of `ipro7ai_reef_demo`, `ipro7_uvc_cam`, `ipro7_jpeg_decode` and `ipro_throughput_test` link a 1 MB layout, which fits either in-package flash; the `.config` of `ipro_reef_teach` and `ipro_agora_sentino` and the `defconfig_reef` of `ipro_ble_remote`, `ipro_le_audio_headset` and `ipro_ai_link` set `CONFIG_IPRO7_FLASH_2M=y`. To give a 1 MB-layout application the whole 2 MB flash, add `CONFIG_IPRO7_FLASH_2M=y` to its configuration.
+- **Flash layout**: the Reef configurations of `ipro7ai_reef_demo`, `ipro7_uvc_cam`, `ipro7_jpeg_decode` and `ipro_throughput_test` link a 1 MB layout, which fits either in-package flash; the `.config` of `ipro_reef_teach` and `ipro_agora_sentino` and the `defconfig_reef` of `ipro_ble_remote`, `ipro_le_audio_headset`, `ipro_ai_link`, `ipro7_uart_rcp` and `ipro_thread_ftd_cli` set `CONFIG_IPRO7_FLASH_2M=y`. To give a 1 MB-layout application the whole 2 MB flash, add `CONFIG_IPRO7_FLASH_2M=y` to its configuration.
 - **Zephyr RTOS**: this release has no Zephyr board for the Reef. The SoC Kconfig notes that a Reef can run `ipro7_evb` images with `CONFIG_SOC_IPRO7_XTAL_CAPCODE=95`; that use is not validated.
 
 ## Related documents { #documents }

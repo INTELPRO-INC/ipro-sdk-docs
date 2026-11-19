@@ -80,7 +80,7 @@ python3 <SDK>/tools/create_ota.py chips/ipro7/img_create_iot/whole_img.bin \
 | `--raw` | 圧縮しません。`-o` を省略すると、出力ファイル名は入力ファイル名の拡張子を `.ota`（`--raw` の場合）または `.xz.ota` に置き換えたものになります |
 | `-o FILE` | 出力ファイル |
 | `--hw-ver`、`--fw-ver` | ヘッダーに書き込むハードウェアとファームウェアのバージョン文字列（それぞれ最大 15 文字）。boot2 はハードウェアバージョンを検査しません |
-| `--sign-key`、`--product`、`--hw-id`、`--fw-version`、`--force-version`、`--key-id` | 署名付きパッケージ用。V2.3.0 に含まれていない `tools/ota_products.py` が必要なため、使用できません |
+| `--sign-key`、`--product`、`--hw-id`、`--fw-version`、`--force-version`、`--key-id` | 署名付きパッケージ用。V2.4.0 に含まれていない `tools/ota_products.py` が必要なため、使用できません |
 
 | ヘッダーのオフセット | 内容 |
 |---|---|
@@ -289,13 +289,13 @@ V2.3.0 以降、`CONFIG_IPRO_OTA_UART=y` でビルドしたアプリケーショ
 
 ## Zephyr：MCUboot と MCUmgr { #zephyr-mcuboot }
 
-Zephyr のイメージは、boot2 のパッケージではなく MCUboot で更新します。boot2 が MCUboot を起動し、MCUboot が `slot1_partition` から新しいイメージを入れ替えます（swap-move）。サンプル `zephyr/samples/ble_ota` は、MCUmgr SMP で BLE 経由でイメージをアップロードします。V2.3.0 の Zephyr には IPRO7 EVB と IPRO7AI EVK のボード定義しかなく、Reef のボード定義はありません。ビルドと書き込みについては [Zephyr RTOS](zephyr.md) を参照してください。
+Zephyr のイメージは、boot2 のパッケージではなく MCUboot で更新します。boot2 が MCUboot を起動し、MCUboot が `slot1_partition` から新しいイメージを入れ替えます（swap-move）。サンプル `zephyr/samples/ble_ota` は、MCUmgr SMP で BLE 経由でイメージをアップロードします。V2.4.0 の Zephyr には IPRO7 EVB と IPRO7AI EVK のボード定義しかなく、Reef のボード定義はありません。ビルドと書き込みについては [Zephyr RTOS](zephyr.md) を参照してください。
 
 ## 本リリースの制限事項 { #limitations }
 
-- 署名付き OTA パッケージ（`create_ota.py --sign-key`）に必要な `tools/ota_products.py` は V2.3.0 に含まれていません。
+- 署名付き OTA パッケージ（`create_ota.py --sign-key`）に必要な `tools/ota_products.py` は V2.4.0 に含まれていません。
 - BLE OTA のリファレンスフローは `ipro_ble_remote` の `defconfig_reef` です。`ipro_ble_remote` のデフォルトのビルドには OTA がありません。
-- コンソール UART での OTA は IPRO7 の boot2 パッケージ（IPRO7、IPRO7AI）専用です。IPRO6S には `ota_uart` がありません。
+- コンソール UART での OTA は boot2 パッケージを受け取ります。IPRO6S で `ota_uart` があるのは `ipro6_demo` の `defconfig_ipro6_lpwifi_ota` だけです。[IPRO6S](../hardware/chips/ipro6s.md#apps) を参照してください。
 - IPRO7 のファームウェアを Wi-Fi やイーサネットで更新するサンプルはありません。`ipro6s_ota` が更新するのは IPRO6S FIN カードだけです。
 - `build_freertos.sh flash` では boot2 のイメージを渡せません。OTA に対応したイメージの最初の書き込みは、上記のとおり IntelProCube のコマンドラインで行ってください。
 - boot2 のイメージと標準のパーティションテーブルは、SDK パッケージではなく IntelProCube に同梱されています。

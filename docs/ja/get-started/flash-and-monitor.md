@@ -237,7 +237,7 @@ export IPRO_FLASH_TOOL=<IntelProCube>/ipro_iot_tool_macos
 
 | ボーレート | Reef 用の設定 |
 |---|---|
-| 115200 | `ipro7ai_reef_demo`（両方）、`ipro_reef_teach`、`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`（Reef 用の 2 つの設定）、`ipro_ai_link`、`ipro_agora_sentino` |
+| 115200 | `ipro7ai_reef_demo`（両方）、`ipro_reef_teach`、`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`（Reef 用の 2 つの設定）、`ipro_ai_link`、`ipro_agora_sentino`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` |
 | 921600 | `ipro7_jpeg_decode`（`defconfig_reef`） |
 
 設定ファイルを確認するには、次を実行します（何も表示されなければ未設定、つまり 115200 です）：

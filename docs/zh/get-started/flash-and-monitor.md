@@ -237,7 +237,7 @@ export IPRO_FLASH_TOOL=<IntelProCube>/ipro_iot_tool_macos
 
 | 鮑率 | Reef 設定 |
 |---|---|
-| 115200 | `ipro7ai_reef_demo`（兩個設定）、`ipro_reef_teach`、`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`（兩個 Reef 設定）、`ipro_ai_link`、`ipro_agora_sentino` |
+| 115200 | `ipro7ai_reef_demo`（兩個設定）、`ipro_reef_teach`、`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`（兩個 Reef 設定）、`ipro_ai_link`、`ipro_agora_sentino`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` |
 | 921600 | `ipro7_jpeg_decode`（`defconfig_reef`） |
 
 查詢某個設定檔的鮑率（沒有輸出表示未設定，即 115200）：

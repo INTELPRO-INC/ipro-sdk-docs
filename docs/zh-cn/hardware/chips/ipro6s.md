@@ -75,7 +75,7 @@ CONFIG_FREERTOS_SUPPORT=y
 | `ipro6s_bt_spp` | `defconfig_evk` | 经典蓝牙 Serial Port Profile 回显服务器；不含 Wi-Fi |
 | `ipro6s_bt_a2dp_sink` | `defconfig_evk` | 经典蓝牙音箱：A2DP sink，SBC 解码后经 I2S 输出，AVRCP；不含 Wi-Fi |
 
-- `ipro6_fmac/defconfig_ipro6_fmac_ap` 没有设置 `CONFIG_WIRELESS_LIB_VARIANT`，不在验证过的配置之列；使用前请联系 INTELPRO。V2.2.x 附带的 `ipro6_demo/defconfig_ipro6_lpwifi_ping` 需要 Wi-Fi 库源代码，V2.3.0 起不在软件包中。
+- V2.2.x 附带的 `ipro6_demo/defconfig_ipro6_lpwifi_ping` 需要 Wi-Fi 库源代码，V2.3.0 起不在软件包中。`ipro6_fmac/defconfig_ipro6_fmac_ap` 没有预编译的 Wi-Fi 库，无法从软件包构建，V2.4.0 起不在软件包中。
 - `ipro6_fmac` 的 Linux 主机端驱动未包含在 V2.4.0 中。
 - 这些应用都以 IPRO6S EVK 为目标（`CONFIG_BOARD="EVB"`）；在 Reef 上只有 `ipro6_if_wifi` 的 `defconfig_ipro6_sdio` 运行在 FIN 卡上。`ipro6s_thread_border_router` 另外需要一块运行 `ipro7_uart_rcp` 的 Reef V4 作为 RCP。
 
@@ -110,7 +110,7 @@ CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
 需要：
 
 - IPRO6S EVK、2.4 GHz 天线、IPRO Debug Probe 及其 UART 排线、USB-C 电源。
-- 按[准备开发环境](../../get-started/environment.md)安装的工具链，以及 SDK V2.3.0（下文写作 `<SDK>`）。
+- 按[准备开发环境](../../get-started/environment.md)安装的工具链，以及 SDK V2.4.0（下文写作 `<SDK>`）。
 - [IntelProCube](https://github.com/INTELPRO-INC/ipro-cube/releases) 0.7.0.1 及以上：按 [README](https://github.com/INTELPRO-INC/ipro-cube#readme) 下载、校验 SHA-256，解压到新的文件夹（下文写作 `<IntelProCube>`）。用 0.7.0 烧录的镜像无法启动，见[烧录成功却没有启动](#ipro6s-no-boot)。
 
 <div class="ipro-steps" markdown>
@@ -124,7 +124,7 @@ CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
     结束时链接器打印各内存区域的用量，其中 `flash` 一行约为：
 
     ```text
-               flash:     1092656 B         2 MB     52.10%
+               flash:     1102872 B         2 MB     52.59%
     ```
 
     镜像位于 `apps/platform/ipro6_demo/build_ipro6_lpwifi/build_out/ipro6_demo_IPRO6.bin`。

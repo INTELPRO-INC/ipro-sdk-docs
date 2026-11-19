@@ -27,11 +27,11 @@ IPRO7AI は [IPRO7](ipro7.md) と同じダイで、NPU を有効にし、8 MB �
 | 書き込み | `--chip-variant IPRO7AI` でこのチップの Flash ピンを選択します（ツールの設定ファイルでは `flash_pin` `0x9`） |
 | その他 | CPU、メモリマップ、ワイヤレス、周辺機能は IPRO7 と同じです。[IPRO7 の主な仕様](ipro7.md#key-specs)を参照 |
 
-Reef 用の構成のうち、`ipro_reef_teach` と `ipro_agora_sentino` の `.config`、および `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link` の `defconfig_reef` は、すでに 2 MB のレイアウトを使っています。その他の Reef 用構成は 1 MB のレイアウトです。
+Reef 用の構成のうち、`ipro_reef_teach` と `ipro_agora_sentino` の `.config`、および `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` の `defconfig_reef` は、すでに 2 MB のレイアウトを使っています。その他の Reef 用構成は 1 MB のレイアウトです。
 
 ## NPU と推論ランタイム { #architecture }
 
-推論ランタイムはビルド済みライブラリ `components/ai/lib/libai.a` として提供されます。公開ヘッダーは `components/ai/iproai_def.h` と、`components/ai/` 以下の各モジュールのヘッダーです。ランタイムのソースはパッケージに含まれていません。V2.3.0 の `components/ai` は IPRO Edge AI プラットフォーム V2.0 で、ランタイム、ツールごとに 1 スロットを持つモデルストア、入力ソース、前処理、アプリケーションフレームワークで構成されます。NPU の完了待ちには上限時間があり、タイムアウトすると NPU ブロックをリセットして安全なフォールト状態にします。CPU での推論には TensorFlow Lite Micro、NMSIS-NN、TinyMaix（`components/3rdparty/`）を使えます。
+推論ランタイムはビルド済みライブラリ `components/ai/lib/libai.a` として提供されます。公開ヘッダーは `components/ai/iproai_def.h` と、`components/ai/` 以下の各モジュールのヘッダーです。ランタイムのソースはパッケージに含まれていません。V2.4.0 の `components/ai` は IPRO Edge AI プラットフォーム V2.0 で、ランタイム、ツールごとに 1 スロットを持つモデルストア、入力ソース、前処理、アプリケーションフレームワークで構成されます。NPU の完了待ちには上限時間があり、タイムアウトすると NPU ブロックをリセットして安全なフォールト状態にします。CPU での推論には TensorFlow Lite Micro、NMSIS-NN、TinyMaix（`components/3rdparty/`）を使えます。
 
 ### AI を有効にする { #config }
 

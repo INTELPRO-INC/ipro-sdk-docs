@@ -7,7 +7,7 @@ migrate_from:
 
 # IPRO7
 
-IPRO7 是 INTELPRO 的 2.4 GHz 低功耗无线 SoC：RISC-V RV32IMAFC 192 MHz 处理器、Bluetooth 5.4 与 LE Audio、IEEE 802.15.4 无线电、ISP 图像处理与硬件 MJPEG。本版本 SDK 的 41 个应用中有 38 个以 IPRO7 为目标。启用 NPU 的型号 [IPRO7AI](ipro7ai.md) 是 IPRO7AI Reef EVK 的主芯片。
+IPRO7 是 INTELPRO 的 2.4 GHz 低功耗无线 SoC：RISC-V RV32IMAFC 192 MHz 处理器、Bluetooth 5.4 与 LE Audio、IEEE 802.15.4 无线电、ISP 图像处理与硬件 MJPEG。本版本 SDK 的 46 个应用中有 40 个以 IPRO7 为目标。启用 NPU 的型号 [IPRO7AI](ipro7ai.md) 是 IPRO7AI Reef EVK 的主芯片。
 
 <div class="ipro-facts" markdown>
 <div><strong>192 MHz</strong><span>RISC-V RV32IMAFC</span></div>
@@ -49,7 +49,7 @@ IPRO7 是 INTELPRO 的 2.4 GHz 低功耗无线 SoC：RISC-V RV32IMAFC 192 MHz �
 | Bluetooth | Bluetooth 5.4 LE；1M／2M PHY 与 Long Range（Coded PHY，500／125 kbps） |
 | LE Audio | CIS／BIS 等时通道；需使用 `bt54_iso2` 版本的 BLE 控制器 |
 | 连接数 | 本版本预编译控制器最多 4 个连接（`link1_periph`／`link1`／`link2`／`link4`） |
-| IEEE 802.15.4 | 802.15.4 无线电；SDK 在 Zephyr RTOS 下提供驱动与 OpenThread |
+| IEEE 802.15.4 | 802.15.4 无线电；SDK 在 FreeRTOS 下提供 MAC 与 OpenThread，在 Zephyr RTOS 下提供驱动与 OpenThread |
 | RF | 2.4 GHz 收发器，集成 balun 与 PA／LNA；可控制外接 PA／LNA |
 
 ### 网络连接 { #networking }
@@ -124,14 +124,14 @@ IPRO7 是 INTELPRO 的 2.4 GHz 低功耗无线 SoC：RISC-V RV32IMAFC 192 MHz �
 
 ## 本版本 SDK 支持 { #sdk-support }
 
-| 项目 | V2.3.0 |
+| 项目 | V2.4.0 |
 |---|---|
-| FreeRTOS 应用 | 41 个应用中 38 个以 IPRO7 为目标：`CONFIG_IPRO7=y`、`CONFIG_CHIP="IPRO7"`、`CONFIG_CPU_ID="intelpro_ipro7"`；镜像为 `<应用>_IPRO7.bin` |
+| FreeRTOS 应用 | 46 个应用中 40 个以 IPRO7 为目标：`CONFIG_IPRO7=y`、`CONFIG_CHIP="IPRO7"`、`CONFIG_CPU_ID="intelpro_ipro7"`；镜像为 `<应用>_IPRO7.bin` |
 | Zephyr RTOS | Zephyr v4.4.0 模块；板型 `ipro7_evb` 与 `ipro7ai_evk`，本版本没有 Reef 的 Zephyr 板型 |
 | 工具链 | RISC-V GCC（`riscv64-unknown-elf-`，`rv32imafc`／`ilp32f`），不随 SDK 提供，请向 INTELPRO 获取 |
 | BLE | Zephyr v4.4.0 Host（源代码）搭配 IPRO BLE 控制器（预编译库，16 个 IPRO7 版本：`link1_periph`／`link1`／`link2`／`link4` × `bt52`／`bt54_iso2` × 调试／`_release`） |
-| IEEE 802.15.4／Thread | 仅 Zephyr RTOS：IEEE 802.15.4 驱动与 OpenThread |
-| Matter、Zigbee | 未包含在 V2.3.0 中，请联系 INTELPRO。 |
+| IEEE 802.15.4／Thread | FreeRTOS：OpenThread（源代码）与 802.15.4 MAC（预编译库）；在 Reef V4 上有 `ipro7_uart_rcp`（IPRO6S Thread Border Router 的无线电协处理器）与 `ipro_thread_ftd_cli`（Thread 设备）。Zephyr RTOS：IEEE 802.15.4 驱动与 OpenThread |
+| Matter、Zigbee | 未包含在 V2.4.0 中，请联系 INTELPRO。 |
 | 烧录 | IntelProCube 0.7.0.1 命令行工具（[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases)）：`--chipname ipro7`；Reef 等 IPRO7AI 开发板用 `--chip-variant IPRO7AI` |
 
 ## 搭载 IPRO7 的开发板 { #boards }

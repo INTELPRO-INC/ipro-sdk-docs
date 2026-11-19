@@ -237,7 +237,7 @@ export IPRO_FLASH_TOOL=<IntelProCube>/ipro_iot_tool_macos
 
 | 波特率 | Reef 配置 |
 |---|---|
-| 115200 | `ipro7ai_reef_demo`（两个配置）、`ipro_reef_teach`、`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`（两个 Reef 配置）、`ipro_ai_link`、`ipro_agora_sentino` |
+| 115200 | `ipro7ai_reef_demo`（两个配置）、`ipro_reef_teach`、`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`（两个 Reef 配置）、`ipro_ai_link`、`ipro_agora_sentino`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` |
 | 921600 | `ipro7_jpeg_decode`（`defconfig_reef`） |
 
 查询某个配置文件的波特率（没有输出表示未设置，即 115200）：

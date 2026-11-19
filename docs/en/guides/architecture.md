@@ -12,23 +12,23 @@ migrate_from:
 
 # Architecture
 
-One source tree serves two chips and two RTOSes: 41 FreeRTOS applications under `apps/` (38 for IPRO7 and IPRO7AI, 3 for IPRO6S), and a Zephyr v4.4.0 module for IPRO7. Both paths share the HAL, the SoC drivers and the prebuilt libraries. The build flow and memory layout are in [Build System & Configuration](build-system.md).
+One source tree serves two chips and two RTOSes: 46 FreeRTOS applications under `apps/` (40 for IPRO7 and IPRO7AI, 6 for IPRO6S), and a Zephyr v4.4.0 module for IPRO7. Both paths share the HAL, the SoC drivers and the prebuilt libraries. The build flow and memory layout are in [Build System & Configuration](build-system.md).
 
 !!! abstract "At a glance"
     - Layers: applications (`apps/`) → components (`components/`) → RTOS (FreeRTOS V11.1.0 or Zephyr v4.4.0) → BSP (`bsp/`) → chip.
     - IPRO7 and IPRO7AI: RISC-V RV32IMAFC with DSP extensions, BLE 5.4 with LE Audio, IEEE 802.15.4; IPRO7AI adds the NPU and ISP. Networking is Ethernet (RMII) or Wi-Fi through an IPRO6S over SDIO; on the IPRO7AI Reef EVK the IPRO6S is the FIN card in the microSD slot.
-    - IPRO6S: the same core with on-chip Wi-Fi, FreeRTOS only.
+    - IPRO6S: the same core with on-chip Wi-Fi and Bluetooth (LE 5.4 + BR/EDR), FreeRTOS only.
     - The BLE controller, RF drivers, Wi-Fi MAC, low-power framework, AI inference runtime, ISP algorithms and LC3 codec ship as prebuilt libraries; everything else is source.
     - Every example on this site runs on the IPRO7AI Reef EVK; other INTELPRO boards are named where an application needs one.
 
 ## System overview { #overview }
 
 <div class="ipro-stack">
-  <div class="l-app"><strong>Applications apps/</strong><span>ai · bluetooth · multimedia · platform · test</span></div>
-  <div class="l-host"><strong>Components components/</strong><span>BLE host · lwIP · mbedTLS · CherryUSB · audio · ai · fs · shell</span></div>
+  <div class="l-app"><strong>Applications apps/</strong><span>ai · bluetooth · multimedia · networking · platform · test</span></div>
+  <div class="l-host"><strong>Components components/</strong><span>BLE host · OpenThread · lwIP · mbedTLS · CherryUSB · audio · ai · fs · shell</span></div>
   <div class="l-hci"><strong>RTOS</strong><span>FreeRTOS V11.1.0 · Zephyr v4.4.0 (module, IPRO7)</span></div>
   <div class="l-ctlr"><strong>BSP bsp/</strong><span>HAL · SoC drivers · board configuration · linker scripts</span></div>
-  <div style="--layer: #64748b"><strong>Chip</strong><span>IPRO7 / IPRO7AI: BLE 5.4 · 802.15.4 · ISP · NPU — IPRO6S: Wi-Fi</span></div>
+  <div style="--layer: #64748b"><strong>Chip</strong><span>IPRO7 / IPRO7AI: BLE 5.4 · 802.15.4 · ISP · NPU — IPRO6S: Wi-Fi · Bluetooth LE + BR/EDR</span></div>
 </div>
 
 | Layer | Location | Role |
@@ -51,12 +51,12 @@ flowchart TB
 
 | | FreeRTOS | Zephyr |
 |---|---|---|
-| Applications and samples | 41 applications under `apps/` | SDK samples in `zephyr/samples/` and upstream Zephyr samples; driver tests in `zephyr/tests/` |
+| Applications and samples | 46 applications under `apps/` | SDK samples in `zephyr/samples/` and upstream Zephyr samples; driver tests in `zephyr/tests/` |
 | Build | `make -C apps/<category>/<app>` or `./build_freertos.sh` | Create a workspace with `tools/zephyr/bootstrap.sh`, then `west build` |
 | Chips | IPRO7, IPRO7AI, IPRO6S | IPRO7, IPRO7AI |
-| Boards | IPRO7AI Reef EVK (11 configurations in 9 applications) and other INTELPRO boards | `ipro7_evb`, `ipro7ai_evk`; no Reef board in this release |
-| BLE | Zephyr v4.4 host running on FreeRTOS through a port layer, with the IPRO BLE controller (prebuilt library) | Zephyr's host with the same controller archives |
-| IEEE 802.15.4 / Thread | Not provided | Zephyr IEEE 802.15.4 driver and OpenThread |
+| Boards | IPRO7AI Reef EVK (13 configurations in 11 applications) and other INTELPRO boards | `ipro7_evb`, `ipro7ai_evk`; no Reef board in this release |
+| BLE | Zephyr v4.4 host running on FreeRTOS through a port layer, with the IPRO BLE controller (prebuilt library); the IPRO6S controller adds BR/EDR | Zephyr's host with the same controller archives |
+| IEEE 802.15.4 / Thread | OpenThread (source) with the IPRO7 802.15.4 MAC (prebuilt library): RCP and Thread device on IPRO7, Thread Border Router on IPRO6S | Zephyr IEEE 802.15.4 driver and OpenThread |
 | Low power, camera, audio codec, USB, SD host, Ethernet, NPU | Provided | Not yet |
 | Console | Per application, `CONFIG_PLATFORM_UART_BAUDRATE`; 115200 when unset | UART0 at 2,000,000 baud |
 
@@ -69,9 +69,10 @@ All paths below are under `components/`.
 | Area | Path | Contents |
 |---|---|---|
 | Bluetooth | `wireless/bluetooth/ipro_bt_host/` | BLE host, port of Zephyr v4.4.0 (source) |
-| | `wireless/bluetooth/ipro_ble_controller/` | IPRO7 BLE controller (prebuilt library) |
+| | `wireless/bluetooth/ipro_ble_controller/` | IPRO7 BLE controller and IPRO6S Bluetooth controller (LE + BR/EDR) (prebuilt libraries) |
 | Radio | `wireless/rf/ipro7_rf/`, `wireless/rf/ipro6_rf/` | IPRO7 and IPRO6S RF drivers (prebuilt libraries) |
-| | `wireless/ieee802154/` | IEEE 802.15.4 MAC for Zephyr (prebuilt library) |
+| | `wireless/ieee802154/` | IPRO7 IEEE 802.15.4 MAC for FreeRTOS and Zephyr (prebuilt libraries) |
+| Thread | `wireless/thread/` | OpenThread and its FreeRTOS port (source) |
 | Wi-Fi (IPRO6S) | `wireless/macsw/`, `wireless/wifi6/` | MAC, fhost API, wpa_supplicant and lwIP adapter (prebuilt libraries) |
 | Networking | `network/lwip/` | lwIP 2.1.2 |
 | | `network/ipronet_host/` | IPRO7 side of Wi-Fi through an IPRO6S over SDIO (netif `iproeth0`); used with the Reef's FIN card |
@@ -95,12 +96,14 @@ How IPRO7 reaches a network, and the IPRO6S applications on the other end of the
 ## Directory layout { #directory }
 
 ```text
-IPRO-SDK-V2.3.0/
-├── apps/                    FreeRTOS applications (40)
+IPRO-SDK-V2.4.0/
+├── apps/                    FreeRTOS applications (46)
 │   ├── ai/                  NPU and Edge AI applications
 │   ├── bluetooth/ble/       BLE examples
+│   ├── bluetooth/classic/   IPRO6S Classic Bluetooth (SPP, A2DP sink)
 │   ├── bluetooth/le_audio/  LE Audio headset
 │   ├── multimedia/          USB webcam, JPEG decoding, PDM recording, cloud voice
+│   ├── networking/thread/   Thread Border Router (IPRO6S), RCP and Thread device (IPRO7)
 │   ├── platform/            chip and board references, IPRO6S Wi-Fi; common/ holds shared OTA code
 │   ├── test/                driver tests, hardware bring-up and benchmarks (19)
 │   └── turnkey/common/      shared USB console code
@@ -123,12 +126,12 @@ Run `./build_freertos.sh -l` for the full list of applications, or see [Examples
 
 <div class="ipro-stack">
   <div class="l-app"><strong>Application</strong><span>Zephyr bt_* API</span></div>
-  <div class="l-host"><strong>BLE host (Zephyr v4.4.0)</strong><span>ipro_bt_host: GAP · GATT · L2CAP · SMP · ISO · LE Audio</span></div>
+  <div class="l-host"><strong>BLE host (Zephyr v4.4.0)</strong><span>ipro_bt_host: GAP · GATT · L2CAP · SMP · ISO · LE Audio · BR/EDR (IPRO6S)</span></div>
   <div class="l-hci"><strong>On-chip HCI</strong><span>in-memory byte stream (ipro_ble_ctlr_hcitl)</span></div>
-  <div class="l-ctlr"><strong>IPRO BLE controller (prebuilt library)</strong><span>ipro_ble_controller/lib/ · RF driver ipro7_rf</span></div>
+  <div class="l-ctlr"><strong>IPRO BLE controller (prebuilt library)</strong><span>ipro_ble_controller/lib/ · RF driver ipro7_rf / ipro6_rf</span></div>
 </div>
 
-The host ships as source and runs on FreeRTOS through the `ipro_bt_host/port/` layer; there is no UART HCI between the host and the controller. Three `.config` keys pick one of 16 IPRO7 controller archives to link. The IPRO6S Bluetooth controller is not part of this release; the IPRO6S applications are Wi-Fi only. Archive selection, bring-up order and API usage are in [BLE Development](ble.md).
+The host ships as source and runs on FreeRTOS through the `ipro_bt_host/port/` layer; there is no UART HCI between the host and the controller. Three `.config` keys pick one of 16 IPRO7 controller archives to link. The IPRO6S controller adds Classic Bluetooth (BR/EDR) to LE 5.4; `CONFIG_BTDM_*` keys pick one of its 6 archives, and `ipro6s_bt_spp` and `ipro6s_bt_a2dp_sink` use it. Archive selection, bring-up order and API usage are in [BLE Development](ble.md).
 
 ## BSP and drivers { #bsp }
 

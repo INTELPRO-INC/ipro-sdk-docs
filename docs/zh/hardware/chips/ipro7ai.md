@@ -27,11 +27,11 @@ IPRO7AI 與 [IPRO7](ipro7.md) 是同一顆晶粒：IPRO7AI 啟用 NPU，並在�
 | 燒錄 | `--chip-variant IPRO7AI`，選用這顆晶片的 Flash 腳位（工具設定檔中 `flash_pin` 為 `0x9`） |
 | 其他 | CPU、記憶體配置、無線與周邊與 IPRO7 相同，見 [IPRO7 主要規格](ipro7.md#key-specs) |
 
-Reef 的應用設定中，`ipro_reef_teach`、`ipro_agora_sentino` 的 `.config` 與 `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link` 的 `defconfig_reef` 已設定 2 MB 版面，其他 Reef 設定使用 1 MB 版面。
+Reef 的應用設定中，`ipro_reef_teach`、`ipro_agora_sentino` 的 `.config` 與 `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` 的 `defconfig_reef` 已設定 2 MB 版面，其他 Reef 設定使用 1 MB 版面。
 
 ## NPU 與推論執行庫 { #architecture }
 
-推論執行庫以預編譯函式庫 `components/ai/lib/libai.a` 提供，公開標頭為 `components/ai/iproai_def.h` 與 `components/ai/` 下各模組的標頭；套件不含推論執行庫原始碼。V2.3.0 的 `components/ai` 是 IPRO Edge AI 平台 V2.0：執行庫、每個工具一個槽位的模型儲存區、輸入來源、前處理與應用框架。等待 NPU 有時間上限，逾時會重置 NPU 區塊並進入安全的故障狀態。CPU 端推論另有 TensorFlow Lite Micro、NMSIS-NN 與 TinyMaix（`components/3rdparty/`）。
+推論執行庫以預編譯函式庫 `components/ai/lib/libai.a` 提供，公開標頭為 `components/ai/iproai_def.h` 與 `components/ai/` 下各模組的標頭；套件不含推論執行庫原始碼。V2.4.0 的 `components/ai` 是 IPRO Edge AI 平台 V2.0：執行庫、每個工具一個槽位的模型儲存區、輸入來源、前處理與應用框架。等待 NPU 有時間上限，逾時會重置 NPU 區塊並進入安全的故障狀態。CPU 端推論另有 TensorFlow Lite Micro、NMSIS-NN 與 TinyMaix（`components/3rdparty/`）。
 
 ### 啟用 AI { #config }
 

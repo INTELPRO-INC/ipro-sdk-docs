@@ -85,6 +85,8 @@ These configurations target the Reef. Where the table shows `DEFCONFIG=`, a plai
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef` | `build_reef/` | 921600 |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` | `build_reef/` | 115200 |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` | `build/` | 115200 |
+| `ipro7_uart_rcp` | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` | `build_reef/` | 115200 |
+| `ipro_thread_ftd_cli` | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` | `build_reef/` | 115200 |
 
 Which partition table each application flashes with, and which need boot2 or `mfg` data: [Flashing & Serial Console: Partition tables](flash-and-monitor.md#partition-tables).
 

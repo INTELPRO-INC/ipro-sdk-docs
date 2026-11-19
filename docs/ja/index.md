@@ -19,26 +19,26 @@ arch:
   chip_link_text: チップの仕様
   default: ipro7ai
   chips:
-    - { id: ipro7, name: IPRO7, sdk: V2.3.0, link: hardware/chips/ipro7/, desc: "BLE 5.4 と LE Audio、802.15.4、ISP、MJPEG を備えた RISC-V ワイヤレス SoC です。" }
-    - { id: ipro7ai, name: IPRO7AI, sdk: V2.3.0, link: hardware/chips/ipro7ai/, desc: "IPRO7 に NPU とパッケージ内 PSRAM を加えた SoC で、IPRO7AI Reef EVK V4.0 に搭載されています。" }
-    - { id: ipro6s, name: IPRO6S, sdk: V2.3.0, link: hardware/chips/ipro6s/, desc: "Wi-Fi を内蔵した RISC-V SoC です。Reef では microSD スロットに挿す FIN Wi-Fi カードとして使います。" }
+    - { id: ipro7, name: IPRO7, sdk: V2.4.0, link: hardware/chips/ipro7/, desc: "BLE 5.4 と LE Audio、802.15.4、ISP、MJPEG を備えた RISC-V ワイヤレス SoC です。" }
+    - { id: ipro7ai, name: IPRO7AI, sdk: V2.4.0, link: hardware/chips/ipro7ai/, desc: "IPRO7 に NPU とパッケージ内 PSRAM を加えた SoC で、IPRO7AI Reef EVK V4.0 に搭載されています。" }
+    - { id: ipro6s, name: IPRO6S, sdk: V2.4.0, link: hardware/chips/ipro6s/, desc: "Wi-Fi と Bluetooth（LE 5.4 + BR/EDR）を内蔵した RISC-V SoC です。Reef では microSD スロットに挿す FIN Wi-Fi カードとして使います。" }
   layers:
     - name: アプリ
       items:
-        - { title: サンプル, link: examples/, chips: [ipro7, ipro7ai, ipro6s], desc: "同梱の 41 個のアプリケーションです。Reef で動作する 9 個には手順ページがあります。" }
+        - { title: サンプル, link: examples/, chips: [ipro7, ipro7ai, ipro6s], desc: "同梱の 46 個のアプリケーションです。Reef で動作する 9 個には手順ページがあり、Thread と Bluetooth Classic の 5 個には README から作成したページがあります。" }
         - { title: IPRO AI Teach, link: teach/, chips: [ipro7ai], desc: "Reef の Edge AI ファームウェアです。IPRO AI Studio を使って、ボードに画像、声紋、センサー信号を学習させます。" }
         - { title: 独自のアプリケーション, wide: true, link: tutorials/first-own-app/, chips: [ipro7, ipro7ai, ipro6s], desc: "Reef の .config のコピーから始め、その中でコンポーネントを選びます。" }
     - name: コンポーネント
       items:
-        - { title: BLE ホスト, link: guides/ble/, chips: [ipro7, ipro7ai], desc: "Zephyr v4.4 の Bluetooth ホストで、bt_* API でプログラミングします。" }
-        - { title: BLE コントローラー, link: guides/ble/, chips: [ipro7, ipro7ai], desc: "IPRO BLE コントローラーのビルド済みライブラリで、接続数と機能に応じて選びます。" }
+        - { title: BLE ホスト, link: guides/ble/, chips: [ipro7, ipro7ai, ipro6s], desc: "Zephyr v4.4 の Bluetooth ホストで、bt_* API でプログラミングします。IPRO6S では Bluetooth Classic（SPP、A2DP、AVRCP）にも対応します。" }
+        - { title: BLE コントローラー, link: guides/ble/, chips: [ipro7, ipro7ai, ipro6s], desc: "IPRO Bluetooth コントローラーのビルド済みライブラリで、接続数と機能に応じて選びます。IPRO7 は LE 5.4、IPRO6S は LE 5.4 + BR/EDR です。" }
         - { title: LE Audio / LC3, link: guides/audio/, chips: [ipro7, ipro7ai], desc: "ユニキャストとブロードキャストのオーディオに対応する BAP、CAP と LC3 コーデックです。" }
         - { title: AI ランタイム, link: guides/ai-npu/, chips: [ipro7ai], desc: "NPU 推論ランタイムと Edge AI プラットフォーム（モデルストア、入力ソース、前処理）です。" }
         - { title: カメラと ISP, link: guides/camera/, chips: [ipro7, ipro7ai], desc: "DVP カメラ、ISP、ハードウェア MJPEG で、USB ウェブカメラを構成できます。" }
         - { title: lwIP / mbedTLS, link: guides/networking/, chips: [ipro7, ipro7ai, ipro6s], desc: "TCP/IP スタックと TLS です。" }
         - { title: Wi-Fi, link: hardware/chips/ipro6s/, chips: [ipro6s], desc: "IPRO6S 内蔵の Wi-Fi です。MAC、wpa_supplicant、RF はビルド済みライブラリとして提供します。" }
         - { title: SDIO Wi-Fi ホスト, link: guides/networking/, chips: [ipro7, ipro7ai], desc: "SDIO で接続した IPRO6S（Reef では FIN カード）を通じて、IPRO7 ファミリーに Wi-Fi を提供します。" }
-        - { title: Thread, link: guides/thread-matter/, chips: [ipro7, ipro7ai], desc: "802.15.4 と OpenThread で、Zephyr で利用できます。" }
+        - { title: Thread, link: guides/thread-matter/, chips: [ipro7, ipro7ai, ipro6s], desc: "FreeRTOS 上の OpenThread です。IPRO6S の Thread Border Router が IPRO7 を 802.15.4 の無線コプロセッサーとして使い、IPRO7 は Thread デバイスにもなります。Zephyr でも利用できます。" }
     - name: RTOS
       items:
         - { title: FreeRTOS, link: guides/architecture/, chips: [ipro7, ipro7ai, ipro6s], desc: "主な開発プラットフォームです。すべてのサンプルアプリケーションは FreeRTOS 上でビルドします。" }
@@ -96,7 +96,7 @@ SDK には IPRO7 EVB、IPRO7AI EVK、IPRO6S EVK 向けのアプリケーショ�
 
 <div class="ipro-steps" markdown>
 
-1. **ホストの準備**：RISC-V ツールチェーンを INTELPRO から入手し、IntelProCube 0.7.0.1 を GitHub からダウンロードし、CMake 3.15 以降、GNU make、Python 3.8 以降をインストールしてから、リリースページから SDK V2.3.0 をダウンロードします。[インストール](get-started/index.md)
+1. **ホストの準備**：RISC-V ツールチェーンを INTELPRO から入手し、IntelProCube 0.7.0.1 を GitHub からダウンロードし、CMake 3.15 以降、GNU make、Python 3.8 以降をインストールしてから、リリースページから SDK V2.4.0 をダウンロードします。[インストール](get-started/index.md)
 2. **出荷時ファームウェアのビルド**：SDK ルートで `make -C apps/platform/ipro7ai_reef_demo` を実行します。イメージは `build/build_out/ipro7ai_reef_demo_IPRO7.bin` です。
 3. **書き込みとセルフテスト**：SW1 を押したまま SW2 を押してダウンロードモードに入り、IntelProCube で書き込んで `[All Success]` を確認します。U6 のコンソール（115200 baud）で `reef selftest` と入力し、LED、スピーカー、SD カード、カメラが順にチェックを通過することを確認します。[詳しい手順](get-started/first-app-freertos.md)
 
@@ -129,17 +129,17 @@ SDK には IPRO7 EVB、IPRO7AI EVK、IPRO6S EVK 向けのアプリケーショ�
 - [:material-monitor-dashboard: **IPRO Workbench**](workbench/index.md)<br>IPRO の開発環境。ツールのセットアップ、ビルド、書き込み、モニター、デバッグをひとつのウィンドウで行えます
 - [:material-brain: **IPRO AI Teach**](teach/index.md)<br>IPRO AI Studio をインストールし、Edge AI ファームウェアを書き込んで、Reef に画像、声紋、センサー信号を学習させます
 - [:material-school-outline: **チュートリアル**](tutorials/index.md)<br>ビルドと書き込み、最初のアプリケーション、テスト、BLE、LE Audio、ウェブカメラ、Wi-Fi
-- [:material-view-grid-outline: **サンプル**](examples/index.md)<br>同梱の 41 個のアプリケーション。Reef で動作する 9 個には手順があります
+- [:material-view-grid-outline: **サンプル**](examples/index.md)<br>同梱の 46 個のアプリケーション。Reef で動作する 9 個には手順があります
 - [:material-code-tags: **API リファレンス**](reference/api/index.md)<br>プラットフォーム、HAL、BLE コントローラー、AI ランタイムのインターフェース
 - [:material-console: **ツールのコマンドライン**](reference/tools.md)<br>ビルドスクリプト、書き込み、シリアルコンソール、OTA、Teach ツール
 - [:material-help-circle-outline: **よくある質問**](reference/faq.md)<br>ビルド、書き込み、BLE、ネットワークに関するよくある質問
 
 </div>
 
-## V2.3 の新機能 { #whats-new }
+## V2.4 の新機能 { #whats-new }
 
-- **V2.3.0**（2026-11-13）：OTA コンポーネント `components/sys/ipro_ota`。BLE OTA サービス（0xFF60）とコンソール UART の `ota_uart` コマンドが同じパッケージ検査を使い、パーティションテーブルを切り替える前に、フラッシュに書き込んだパッケージのヘッダーと SHA-256 を確認します。[OTA アップデート](guides/ota.md)を参照してください。
-- **IPRO7AI Sensor Tag のサンプル `ipro7ai_sensor_tag_demo`**：IMU、燃料ゲージ、ボタンを読み取り、LED とブザーを制御し、ボード自身の USB から毎秒 20 行の値を出力して IPRO Workbench 0.2.1 のセンサーダッシュボードに表示します。書き込みは新しいツール `tools/ipro_dl.py` でボードの USB から行い、プローブは不要です。
-- **IPRO6S**：起動時に `Build:` 行（ビルド時刻）を表示するため、IPRO Workbench がボード上のファームウェアを判別できます。`wifi_ap_start -b 1 -o 1` で、近隣のネットワークと重なっても 2.4 GHz アクセスポイントが 40 MHz 幅を保ちます。DTIM 省電力時に、アクセスポイントのビーコンがときどき遅れても受信漏れしなくなりました。
-- **[IPRO Workbench 0.2.1](workbench/index.md) と組み合わせて**：別構成、センサーダッシュボード、OTA パッケージのボードへの送信、Wi-Fi ページ、新しい開始用アプリケーション、ボード自身の USB からの書き込み（macOS、Windows 11）、簡体字中国語と日本語の UI。
-- **41 個のアプリケーション**。その他の内容は[リリースノート](reference/release-notes.md#v2-3-0)にあります。V2.2 の新機能もそちらにまとめています。
+- **V2.4.0：FreeRTOS で Thread**。OpenThread をソースコードで同梱しました。`ipro6s_thread_border_router` が IPRO6S EVK で Thread 1.4 ネットワークを Wi-Fi に接続します。1 台の Reef V4 がその無線コプロセッサー `ipro7_uart_rcp` を、もう 1 台が Thread デバイス `ipro_thread_ftd_cli` を実行します。[Thread Border Router](guides/thread-matter.md#border-router) を参照してください。
+- **IPRO6S の Bluetooth Classic**：IPRO6S の Bluetooth コントローラー（LE 5.4 + BR/EDR）をビルド済みライブラリで提供し、IPRO7 と同じ Zephyr v4.4 ホストで使います。サンプルは `ipro6s_bt_spp`（Serial Port Profile）と `ipro6s_bt_a2dp_sink`（AVRCP 対応の A2DP スピーカー）です。[IPRO6S の Bluetooth Classic](guides/ble.md#ipro6s-btdm) を参照してください。
+- **IPRO6S の Wi-Fi と iperf の修正**：Wi-Fi MAC のアソシエーション、送信、リンク断の修正と、iperf の TCP と UDP の修正。IPRO6S アプリケーションはビルドし直してください。
+- 新しい Thread と Bluetooth Classic のサンプルはビルドのみで確認しており、このリリースではボードで動かしていません。
+- **46 個のアプリケーション**：IPRO7 用 40 個、IPRO6S 用 6 個。その他の内容は[リリースノート](reference/release-notes.md#v2-4-0)にあります。V2.3 の新機能もそちらにまとめています。

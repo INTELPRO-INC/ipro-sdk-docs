@@ -366,4 +366,4 @@ Reef 只透過 IPRO6S FIN 卡連 Wi-Fi。套件中其他 SDIO Wi-Fi 模組的驅
 - [Wi-Fi 與 RTSP 教學](../tutorials/wifi-rtsp.md)：搭配電腦端播放器的 Reef 完整步驟。
 - [IPRO7AI Reef EVK](../hardware/boards/reef-evk.md)：microSD 插槽、JP3 與 FIN 卡。
 - [OTA 更新](ota.md)：以 `ipro6s_ota` 更新 FIN 卡。
-- [Thread 與 Matter](thread-matter.md)：Zephyr 下的 IEEE 802.15.4 與 OpenThread。
+- [Thread 與 Matter](thread-matter.md)：以 Wi-Fi 為骨幹網路的 IPRO6S Thread Border Router，以及 FreeRTOS 與 Zephyr 下的 OpenThread。

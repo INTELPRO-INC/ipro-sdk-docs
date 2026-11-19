@@ -113,9 +113,12 @@ GitHub Pages serves `/<page>` from `<page>.html`, so both URL forms keep working
   get a one-line mention ("needs the IPRO7AI EVK"), never their own steps or pages.
 - **Hands-on task pages.** Every step is action → exact command or code → what
   the user sees; every task page ends with Verify and Troubleshooting.
-- **IPRO6S** is part of SDK V2.2.0 with Wi-Fi applications only (`ipro6_demo`,
-  `ipro6_if_wifi`, `ipro6_fmac`; no IPRO6S Bluetooth). On the Reef it appears as
-  the FIN Wi-Fi card in the microSD slot, running `ipro6_if_wifi` with
+- **IPRO6S** is part of the SDK. V2.4.0 ships six IPRO6S applications: Wi-Fi
+  (`ipro6_demo`, `ipro6_if_wifi`, `ipro6_fmac`), the Thread Border Router
+  (`ipro6s_thread_border_router`) and Classic Bluetooth (`ipro6s_bt_spp`,
+  `ipro6s_bt_a2dp_sink`; the IPRO6S controller is LE 5.4 + BR/EDR). Call its
+  Wi-Fi just "Wi-Fi", without a generation. On the Reef it appears as the FIN
+  Wi-Fi card in the microSD slot, running `ipro6_if_wifi` with
   `defconfig_ipro6_sdio`. Its chip page holds the details; other pages link to it.
 - **No internal or customer names.** Reference designs are described generically
   ("contact INTELPRO for availability").

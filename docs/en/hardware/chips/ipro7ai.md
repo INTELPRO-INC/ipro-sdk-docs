@@ -27,11 +27,11 @@ IPRO7AI is the same die as [IPRO7](ipro7.md) with the NPU enabled and 8 MB of PS
 | Flashing | `--chip-variant IPRO7AI` selects this chip's flash pins (`flash_pin` `0x9` in the tool's configuration file) |
 | Everything else | CPU, memory map, wireless and peripherals as on IPRO7, see [IPRO7 key specifications](ipro7.md#key-specs) |
 
-Among the Reef configurations, the `.config` of `ipro_reef_teach` and `ipro_agora_sentino` and the `defconfig_reef` of `ipro_ble_remote`, `ipro_le_audio_headset` and `ipro_ai_link` already use the 2 MB layout; the other Reef configurations use the 1 MB layout.
+Among the Reef configurations, the `.config` of `ipro_reef_teach` and `ipro_agora_sentino` and the `defconfig_reef` of `ipro_ble_remote`, `ipro_le_audio_headset`, `ipro_ai_link`, `ipro7_uart_rcp` and `ipro_thread_ftd_cli` already use the 2 MB layout; the other Reef configurations use the 1 MB layout.
 
 ## NPU and inference runtime { #architecture }
 
-The inference runtime ships as the prebuilt library `components/ai/lib/libai.a`; its public headers are `components/ai/iproai_def.h` and the headers of the modules under `components/ai/`. The runtime source is not in the package. In V2.3.0 `components/ai` is the IPRO Edge AI platform V2.0: runtime, a model store with one slot per tool, input sources, preprocessing and an application framework. Waits on the NPU are bounded; a timeout resets the NPU block and leaves it in a safe fault state. For inference on the CPU there are TensorFlow Lite Micro, NMSIS-NN and TinyMaix (`components/3rdparty/`).
+The inference runtime ships as the prebuilt library `components/ai/lib/libai.a`; its public headers are `components/ai/iproai_def.h` and the headers of the modules under `components/ai/`. The runtime source is not in the package. In V2.4.0 `components/ai` is the IPRO Edge AI platform V2.0: runtime, a model store with one slot per tool, input sources, preprocessing and an application framework. Waits on the NPU are bounded; a timeout resets the NPU block and leaves it in a safe fault state. For inference on the CPU there are TensorFlow Lite Micro, NMSIS-NN and TinyMaix (`components/3rdparty/`).
 
 ### Enable AI { #config }
 

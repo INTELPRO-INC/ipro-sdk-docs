@@ -19,26 +19,26 @@ arch:
   chip_link_text: Chip specifications
   default: ipro7ai
   chips:
-    - { id: ipro7, name: IPRO7, sdk: V2.3.0, link: hardware/chips/ipro7/, desc: "RISC-V wireless SoC with BLE 5.4 and LE Audio, 802.15.4, ISP and MJPEG." }
-    - { id: ipro7ai, name: IPRO7AI, sdk: V2.3.0, link: hardware/chips/ipro7ai/, desc: "IPRO7 plus an NPU and in-package PSRAM; the SoC on the IPRO7AI Reef EVK V4.0." }
-    - { id: ipro6s, name: IPRO6S, sdk: V2.3.0, link: hardware/chips/ipro6s/, desc: "RISC-V SoC with on-chip Wi-Fi; on the Reef it is the FIN Wi-Fi card in the microSD slot." }
+    - { id: ipro7, name: IPRO7, sdk: V2.4.0, link: hardware/chips/ipro7/, desc: "RISC-V wireless SoC with BLE 5.4 and LE Audio, 802.15.4, ISP and MJPEG." }
+    - { id: ipro7ai, name: IPRO7AI, sdk: V2.4.0, link: hardware/chips/ipro7ai/, desc: "IPRO7 plus an NPU and in-package PSRAM; the SoC on the IPRO7AI Reef EVK V4.0." }
+    - { id: ipro6s, name: IPRO6S, sdk: V2.4.0, link: hardware/chips/ipro6s/, desc: "RISC-V SoC with on-chip Wi-Fi and Bluetooth (LE 5.4 + BR/EDR); on the Reef it is the FIN Wi-Fi card in the microSD slot." }
   layers:
     - name: Applications
       items:
-        - { title: Examples, link: examples/, chips: [ipro7, ipro7ai, ipro6s], desc: "The 41 shipped applications; the 9 that run on the Reef come with step-by-step pages." }
+        - { title: Examples, link: examples/, chips: [ipro7, ipro7ai, ipro6s], desc: "The 46 shipped applications; the 9 that run on the Reef come with step-by-step pages, the 5 Thread and Classic Bluetooth applications with pages from their READMEs." }
         - { title: IPRO AI Teach, link: teach/, chips: [ipro7ai], desc: "The Reef's Edge AI firmware: teach the board images, voices and sensor signals with IPRO AI Studio." }
         - { title: Your application, wide: true, link: tutorials/first-own-app/, chips: [ipro7, ipro7ai, ipro6s], desc: "Start from a copy of the Reef's .config and pick components in it." }
     - name: Components
       items:
-        - { title: BLE Host, link: guides/ble/, chips: [ipro7, ipro7ai], desc: "Zephyr v4.4 Bluetooth host, programmed through the bt_* API." }
-        - { title: BLE controller, link: guides/ble/, chips: [ipro7, ipro7ai], desc: "IPRO BLE controller prebuilt libraries, chosen by connection count and features." }
+        - { title: BLE Host, link: guides/ble/, chips: [ipro7, ipro7ai, ipro6s], desc: "Zephyr v4.4 Bluetooth host, programmed through the bt_* API; on the IPRO6S also Classic Bluetooth (SPP, A2DP, AVRCP)." }
+        - { title: BLE controller, link: guides/ble/, chips: [ipro7, ipro7ai, ipro6s], desc: "IPRO Bluetooth controller prebuilt libraries, chosen by connection count and features: LE 5.4 on IPRO7, LE 5.4 + BR/EDR on IPRO6S." }
         - { title: LE Audio / LC3, link: guides/audio/, chips: [ipro7, ipro7ai], desc: "BAP, CAP and the LC3 codec for unicast and broadcast audio." }
         - { title: AI runtime, link: guides/ai-npu/, chips: [ipro7ai], desc: "NPU inference runtime and the Edge AI platform: model store, input sources and preprocessing." }
         - { title: Camera & ISP, link: guides/camera/, chips: [ipro7, ipro7ai], desc: "DVP camera, ISP and hardware MJPEG, enough for a USB webcam." }
         - { title: lwIP / mbedTLS, link: guides/networking/, chips: [ipro7, ipro7ai, ipro6s], desc: "TCP/IP stack and TLS." }
         - { title: Wi-Fi, link: hardware/chips/ipro6s/, chips: [ipro6s], desc: "The IPRO6S built-in Wi-Fi; MAC, wpa_supplicant and RF ship as prebuilt libraries." }
         - { title: SDIO Wi-Fi host, link: guides/networking/, chips: [ipro7, ipro7ai], desc: "Wi-Fi for the IPRO7 family through an IPRO6S over SDIO (the FIN card on the Reef)." }
-        - { title: Thread, link: guides/thread-matter/, chips: [ipro7, ipro7ai], desc: "802.15.4 and OpenThread, available under Zephyr." }
+        - { title: Thread, link: guides/thread-matter/, chips: [ipro7, ipro7ai, ipro6s], desc: "OpenThread on FreeRTOS: a Thread Border Router on the IPRO6S with an IPRO7 as its 802.15.4 radio co-processor, and Thread devices on IPRO7; also under Zephyr." }
     - name: RTOS
       items:
         - { title: FreeRTOS, link: guides/architecture/, chips: [ipro7, ipro7ai, ipro6s], desc: "The main development path; every example application builds on FreeRTOS." }
@@ -96,7 +96,7 @@ The SDK also carries applications for the IPRO7 EVB, the IPRO7AI EVK and the IPR
 
 <div class="ipro-steps" markdown>
 
-1. **Set up your host**: get the RISC-V toolchain from INTELPRO and IntelProCube 0.7.0.1 from GitHub, install CMake 3.15 or later, GNU make and Python 3.8 or later, then download SDK V2.3.0 from the release page. [Installation](get-started/index.md)
+1. **Set up your host**: get the RISC-V toolchain from INTELPRO and IntelProCube 0.7.0.1 from GitHub, install CMake 3.15 or later, GNU make and Python 3.8 or later, then download SDK V2.4.0 from the release page. [Installation](get-started/index.md)
 2. **Build the out-of-box firmware**: from the SDK root run `make -C apps/platform/ipro7ai_reef_demo`; the image is `build/build_out/ipro7ai_reef_demo_IPRO7.bin`.
 3. **Flash and self-test**: hold SW1 and press SW2 for download mode, flash with IntelProCube and check for `[All Success]`; on the U6 console (115200 baud) type `reef selftest` and watch the LED, speaker, SD card and camera pass in turn. [Full walkthrough](get-started/first-app-freertos.md)
 
@@ -129,17 +129,17 @@ The SDK also carries applications for the IPRO7 EVB, the IPRO7AI EVK and the IPR
 - [:material-monitor-dashboard: **IPRO Workbench**](workbench/index.md)<br>The IPRO development environment: set up the tools, build, flash, monitor and debug in one window
 - [:material-brain: **IPRO AI Teach**](teach/index.md)<br>Install IPRO AI Studio, flash the Edge AI firmware and teach the Reef images, voices and sensor signals
 - [:material-school-outline: **Tutorials**](tutorials/index.md)<br>Build and flash, your first application, testing, BLE, LE Audio, the webcam and Wi-Fi
-- [:material-view-grid-outline: **Examples**](examples/index.md)<br>The 41 shipped applications; the 9 that run on the Reef come with steps
+- [:material-view-grid-outline: **Examples**](examples/index.md)<br>The 46 shipped applications; the 9 that run on the Reef come with steps
 - [:material-code-tags: **API Reference**](reference/api/index.md)<br>Platform, HAL, BLE controller and AI runtime interfaces
 - [:material-console: **Tool Command Lines**](reference/tools.md)<br>Build script, flashing, serial console, OTA and Teach tools
 - [:material-help-circle-outline: **FAQ**](reference/faq.md)<br>Common questions about building, flashing, BLE and networking
 
 </div>
 
-## What's new in V2.3 { #whats-new }
+## What's new in V2.4 { #whats-new }
 
-- **V2.3.0** (2026-11-13): the OTA component `components/sys/ipro_ota`. The BLE OTA service (0xFF60) and the console UART command `ota_uart` share one package check, which verifies the header and SHA-256 of the package written to flash before the partition table is switched. See [OTA Updates](guides/ota.md).
-- **IPRO7AI Sensor Tag example `ipro7ai_sensor_tag_demo`**: reads the IMU, fuel gauge and button, drives the LEDs and buzzer, and sends 20 lines of values a second over the board's own USB for the Sensor Dashboard of IPRO Workbench 0.2.1. It is flashed over the board's USB with the new tool `tools/ipro_dl.py`, without a probe.
-- **IPRO6S**: the boot prints a `Build:` line (the build time), so IPRO Workbench can tell which firmware the board runs; `wifi_ap_start -b 1 -o 1` keeps a 2.4 GHz access point on its 40 MHz channel when neighbouring networks overlap it; with DTIM power save, beacons that an access point sometimes sends late are no longer missed.
-- **Use it with [IPRO Workbench 0.2.1](workbench/index.md)**: configurations, the Sensor Dashboard, sending OTA packages to the board, the Wi-Fi page, new starting applications, flashing over the board's own USB (macOS, Windows 11), and Simplified Chinese and Japanese.
-- **41 applications**. Everything else is in the [Release Notes](reference/release-notes.md#v2-3-0), along with what was new in V2.2.
+- **V2.4.0: Thread on FreeRTOS.** OpenThread ships as source. `ipro6s_thread_border_router` connects a Thread 1.4 network to Wi-Fi on the IPRO6S EVK; one Reef V4 runs its radio co-processor `ipro7_uart_rcp`, another the Thread device `ipro_thread_ftd_cli`. See [Thread Border Router](guides/thread-matter.md#border-router).
+- **Classic Bluetooth on the IPRO6S**: the IPRO6S Bluetooth controller (LE 5.4 + BR/EDR) ships as prebuilt libraries under the same Zephyr v4.4 host as IPRO7, with the examples `ipro6s_bt_spp` (Serial Port Profile) and `ipro6s_bt_a2dp_sink` (A2DP speaker with AVRCP). See [IPRO6S Classic Bluetooth](guides/ble.md#ipro6s-btdm).
+- **IPRO6S Wi-Fi and iperf fixes**: association, transmit and link-loss fixes in the Wi-Fi MAC, and iperf TCP and UDP fixes. Rebuild your IPRO6S applications.
+- The new Thread and Classic Bluetooth examples are checked by building only; they have not been run on a board for this release.
+- **46 applications**: 40 for IPRO7, 6 for IPRO6S. Everything else is in the [Release Notes](reference/release-notes.md#v2-4-0), along with what was new in V2.3.

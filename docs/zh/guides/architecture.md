@@ -12,23 +12,23 @@ migrate_from:
 
 # 系統架構
 
-同一份原始碼樹涵蓋兩款晶片與兩種 RTOS：`apps/` 下 41 個 FreeRTOS 應用（IPRO7 與 IPRO7AI 38 個、IPRO6S 3 個），以及給 IPRO7 用的 Zephyr v4.4.0 模組。兩條路徑共用 HAL、SoC 驅動與預編譯函式庫。建置流程與記憶體配置見[建置系統與設定](build-system.md)。
+同一份原始碼樹涵蓋兩款晶片與兩種 RTOS：`apps/` 下 46 個 FreeRTOS 應用（IPRO7 與 IPRO7AI 40 個、IPRO6S 6 個），以及給 IPRO7 用的 Zephyr v4.4.0 模組。兩條路徑共用 HAL、SoC 驅動與預編譯函式庫。建置流程與記憶體配置見[建置系統與設定](build-system.md)。
 
 !!! abstract "重點"
     - 分層：應用（`apps/`）→ 元件（`components/`）→ RTOS（FreeRTOS V11.1.0 或 Zephyr v4.4.0）→ BSP（`bsp/`）→ 晶片。
     - IPRO7 與 IPRO7AI：RISC-V RV32IMAFC（含 DSP 擴充）、BLE 5.4 與 LE Audio、IEEE 802.15.4；IPRO7AI 另有 NPU 與 ISP。連網方式為乙太網路（RMII），或經 SDIO 接 IPRO6S 使用 Wi-Fi；在 IPRO7AI Reef EVK 上，這顆 IPRO6S 就是插在 microSD 插槽的 FIN 卡。
-    - IPRO6S：相同核心、晶片內建 Wi-Fi，僅支援 FreeRTOS。
+    - IPRO6S：相同核心、晶片內建 Wi-Fi 與藍牙（LE 5.4 + BR/EDR），僅支援 FreeRTOS。
     - BLE 控制器、RF 驅動、Wi-Fi MAC、低功耗框架、AI 推論執行庫、ISP 演算法與 LC3 編解碼器以預編譯函式庫提供，其餘為原始碼。
     - 本站所有範例都在 IPRO7AI Reef EVK 上執行；需要其他 INTELPRO 板卡的應用會另外註明。
 
 ## 系統總覽 { #overview }
 
 <div class="ipro-stack">
-  <div class="l-app"><strong>應用 apps/</strong><span>ai · bluetooth · multimedia · platform · test</span></div>
-  <div class="l-host"><strong>元件 components/</strong><span>BLE Host · lwIP · mbedTLS · CherryUSB · audio · ai · fs · shell</span></div>
+  <div class="l-app"><strong>應用 apps/</strong><span>ai · bluetooth · multimedia · networking · platform · test</span></div>
+  <div class="l-host"><strong>元件 components/</strong><span>BLE Host · OpenThread · lwIP · mbedTLS · CherryUSB · audio · ai · fs · shell</span></div>
   <div class="l-hci"><strong>RTOS</strong><span>FreeRTOS V11.1.0 · Zephyr v4.4.0（模組，IPRO7）</span></div>
   <div class="l-ctlr"><strong>BSP bsp/</strong><span>HAL · SoC 驅動 · 板級設定 · 連結腳本</span></div>
-  <div style="--layer: #64748b"><strong>晶片</strong><span>IPRO7／IPRO7AI：BLE 5.4 · 802.15.4 · ISP · NPU；IPRO6S：Wi-Fi</span></div>
+  <div style="--layer: #64748b"><strong>晶片</strong><span>IPRO7／IPRO7AI：BLE 5.4 · 802.15.4 · ISP · NPU；IPRO6S：Wi-Fi · 藍牙 LE + BR/EDR</span></div>
 </div>
 
 | 層 | 位置 | 職責 |
@@ -51,12 +51,12 @@ flowchart TB
 
 | 項目 | FreeRTOS | Zephyr |
 |---|---|---|
-| 應用與範例 | `apps/` 下 41 個應用 | `zephyr/samples/` 的 SDK 範例與 Zephyr 上游範例；驅動測試在 `zephyr/tests/` |
+| 應用與範例 | `apps/` 下 46 個應用 | `zephyr/samples/` 的 SDK 範例與 Zephyr 上游範例；驅動測試在 `zephyr/tests/` |
 | 建置 | `make -C apps/<分類>/<應用>` 或 `./build_freertos.sh` | `tools/zephyr/bootstrap.sh` 建立工作區後以 `west build` 建置 |
 | 晶片 | IPRO7、IPRO7AI、IPRO6S | IPRO7、IPRO7AI |
-| 板卡 | IPRO7AI Reef EVK（9 個應用、11 組設定）與其他 INTELPRO 板卡 | `ipro7_evb`、`ipro7ai_evk`；本版沒有 Reef 板卡定義 |
-| BLE | Zephyr v4.4 Host 經移植層執行於 FreeRTOS，搭配 IPRO BLE 控制器（預編譯函式庫） | Zephyr Host 搭配同一組控制器函式庫 |
-| IEEE 802.15.4／Thread | 未提供 | Zephyr IEEE 802.15.4 驅動與 OpenThread |
+| 板卡 | IPRO7AI Reef EVK（11 個應用、13 組設定）與其他 INTELPRO 板卡 | `ipro7_evb`、`ipro7ai_evk`；本版沒有 Reef 板卡定義 |
+| BLE | Zephyr v4.4 Host 經移植層執行於 FreeRTOS，搭配 IPRO BLE 控制器（預編譯函式庫）；IPRO6S 的控制器另支援 BR/EDR | Zephyr Host 搭配同一組控制器函式庫 |
+| IEEE 802.15.4／Thread | OpenThread（原始碼）搭配 IPRO7 的 802.15.4 MAC（預編譯函式庫）：IPRO7 上為 RCP 與 Thread 裝置，IPRO6S 上為 Thread Border Router | Zephyr IEEE 802.15.4 驅動與 OpenThread |
 | 低功耗、相機、音訊 codec、USB、SD Host、乙太網路、NPU | 提供 | 尚未提供 |
 | 主控台 | 依應用 `CONFIG_PLATFORM_UART_BAUDRATE`，未設定時 115200 | UART0，2,000,000 baud |
 
@@ -69,9 +69,10 @@ flowchart TB
 | 類別 | 路徑 | 內容 |
 |---|---|---|
 | 藍牙 | `wireless/bluetooth/ipro_bt_host/` | BLE Host，移植自 Zephyr v4.4.0（原始碼） |
-| | `wireless/bluetooth/ipro_ble_controller/` | IPRO7 BLE 控制器（預編譯函式庫） |
+| | `wireless/bluetooth/ipro_ble_controller/` | IPRO7 BLE 控制器與 IPRO6S 藍牙控制器（LE + BR/EDR）（預編譯函式庫） |
 | 射頻 | `wireless/rf/ipro7_rf/`、`wireless/rf/ipro6_rf/` | IPRO7 與 IPRO6S 的 RF 驅動（預編譯函式庫） |
-| | `wireless/ieee802154/` | Zephyr 用的 IEEE 802.15.4 MAC（預編譯函式庫） |
+| | `wireless/ieee802154/` | IPRO7 的 IEEE 802.15.4 MAC，FreeRTOS 與 Zephyr 用（預編譯函式庫） |
+| Thread | `wireless/thread/` | OpenThread 與其 FreeRTOS 移植層（原始碼） |
 | Wi-Fi（IPRO6S） | `wireless/macsw/`、`wireless/wifi6/` | MAC、fhost API、wpa_supplicant 與 lwIP 轉接層（預編譯函式庫） |
 | 網路 | `network/lwip/` | lwIP 2.1.2 |
 | | `network/ipronet_host/` | 經 SDIO 透過 IPRO6S 使用 Wi-Fi 的 IPRO7 端（netif `iproeth0`）；Reef 的 FIN 卡就是用它 |
@@ -95,12 +96,14 @@ IPRO7 如何連上網路，以及 SDIO 另一端的 IPRO6S 應用，見[網路](
 ## 目錄結構 { #directory }
 
 ```text
-IPRO-SDK-V2.3.0/
-├── apps/                    FreeRTOS 應用（41 個）
+IPRO-SDK-V2.4.0/
+├── apps/                    FreeRTOS 應用（46 個）
 │   ├── ai/                  NPU 與 Edge AI 應用
 │   ├── bluetooth/ble/       BLE 範例
+│   ├── bluetooth/classic/   IPRO6S 經典藍牙（SPP、A2DP sink）
 │   ├── bluetooth/le_audio/  LE Audio 耳機
 │   ├── multimedia/          USB 攝影機、JPEG 解碼、PDM 錄音、雲端語音
+│   ├── networking/thread/   Thread Border Router（IPRO6S）、RCP 與 Thread 裝置（IPRO7）
 │   ├── platform/            晶片與板卡參考、IPRO6S Wi-Fi；common/ 為共用 OTA 程式碼
 │   ├── test/                驅動測試、硬體驗證與效能量測（19 個）
 │   └── turnkey/common/      共用 USB 主控台程式碼
@@ -123,12 +126,12 @@ IPRO-SDK-V2.3.0/
 
 <div class="ipro-stack">
   <div class="l-app"><strong>應用</strong><span>Zephyr bt_* API</span></div>
-  <div class="l-host"><strong>BLE Host（Zephyr v4.4.0）</strong><span>ipro_bt_host：GAP · GATT · L2CAP · SMP · ISO · LE Audio</span></div>
+  <div class="l-host"><strong>BLE Host（Zephyr v4.4.0）</strong><span>ipro_bt_host：GAP · GATT · L2CAP · SMP · ISO · LE Audio · BR/EDR（IPRO6S）</span></div>
   <div class="l-hci"><strong>晶片內 HCI</strong><span>記憶體內位元組串流（ipro_ble_ctlr_hcitl）</span></div>
-  <div class="l-ctlr"><strong>IPRO BLE 控制器（預編譯函式庫）</strong><span>ipro_ble_controller/lib/ · RF 驅動 ipro7_rf</span></div>
+  <div class="l-ctlr"><strong>IPRO BLE 控制器（預編譯函式庫）</strong><span>ipro_ble_controller/lib/ · RF 驅動 ipro7_rf／ipro6_rf</span></div>
 </div>
 
-Host 以原始碼提供，經 `ipro_bt_host/port/` 移植層執行於 FreeRTOS；Host 與控制器之間沒有 UART HCI。控制器依 `.config` 的三個設定值，從 16 個 IPRO7 控制器封存檔中選一個連結。本版不含 IPRO6S 的藍牙控制器，IPRO6S 應用只有 Wi-Fi。控制器選擇、初始化順序與 API 用法見 [BLE 開發](ble.md)。
+Host 以原始碼提供，經 `ipro_bt_host/port/` 移植層執行於 FreeRTOS；Host 與控制器之間沒有 UART HCI。控制器依 `.config` 的三個設定值，從 16 個 IPRO7 控制器封存檔中選一個連結。IPRO6S 的控制器在 LE 5.4 之外加上經典藍牙（BR/EDR），由 `CONFIG_BTDM_*` 從它的 6 個封存檔中選一個，`ipro6s_bt_spp` 與 `ipro6s_bt_a2dp_sink` 使用它。控制器選擇、初始化順序與 API 用法見 [BLE 開發](ble.md)。
 
 ## BSP 與驅動 { #bsp }
 

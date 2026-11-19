@@ -74,7 +74,7 @@ In `build/build_out/` (or `build_<name>/build_out/` for an alternate configurati
 | `<app>_<CHIP>.map` | Linker map |
 | `<app>_<CHIP>.asm` | Disassembly, only with `CONFIG_GENERATE_ASM=y` |
 
-`<CHIP>` is the value of `CONFIG_CHIP`: `IPRO7` for every IPRO7 and IPRO7AI configuration (the Reef included), `IPRO6` for `ipro6_demo`, `ipro6_if_wifi` and `ipro6_fmac`. Other `build_freertos.sh` actions and options are in [Tool Command Lines](../reference/tools.md).
+`<CHIP>` is the value of `CONFIG_CHIP`: `IPRO7` for every IPRO7 and IPRO7AI configuration (the Reef included), `IPRO6` for the six IPRO6S applications (`ipro6_demo`, `ipro6_if_wifi`, `ipro6_fmac`, `ipro6s_thread_border_router`, `ipro6s_bt_spp`, `ipro6s_bt_a2dp_sink`). Other `build_freertos.sh` actions and options are in [Tool Command Lines](../reference/tools.md).
 
 ## The .config file { #configuration }
 
@@ -164,7 +164,7 @@ Applications that support several boards or features ship more than one configur
 - `DEFCONFIG=` copies the file to `build_<name>/.config` and builds there. `<name>` is the file name without the `defconfig_` prefix and without an extension: `defconfig_reef_ov5640` builds into `build_reef_ov5640/`, `config_evk` into `build_config_evk/`.
 - The output file name does not change: it is still `<app>_IPRO7.bin`, in `build_<name>/build_out/`.
 - `BOARD=` is implemented by two Makefiles only: `ipro_agora_sentino` (default `reef`, `.config`; `BOARD=evk` selects `config_evk`) and `ipro_pdm_mic_demo` (an IPRO7 EVB / IPRO7AI EVK application). Elsewhere it is ignored. `build_freertos.sh` has no `BOARD` option; pass the file with `-d`.
-- `make clean` depends on the application's Makefile. Where `clean` is handed to `project.build` (`ipro_ble_remote`, `ipro_throughput_test`, `ipro_le_audio_headset`, `ipro7_uvc_cam`, `ipro_agora_sentino`), `make clean DEFCONFIG=<file>` removes `build_<name>/`. `ipro7ai_reef_demo`, `ipro_reef_teach` and `ipro_ai_link` remove only `build/`, and `ipro7_jpeg_decode` removes `build/` and every `build_*/`; delete other build directories by hand.
+- `make clean` depends on the application's Makefile. Where `clean` is handed to `project.build` (`ipro_ble_remote`, `ipro_throughput_test`, `ipro_le_audio_headset`, `ipro7_uvc_cam`, `ipro_agora_sentino`, `ipro_thread_ftd_cli`), `make clean DEFCONFIG=<file>` removes `build_<name>/`. `ipro7ai_reef_demo`, `ipro_reef_teach`, `ipro_ai_link` and `ipro7_uart_rcp` remove only `build/`, and `ipro7_jpeg_decode` removes `build/` and every `build_*/`; delete other build directories by hand.
 - `-j N` on the command line, or `build_freertos.sh -j N`, applies to the outer make only; the compile step always runs with `-j4`.
 
 The Reef configurations in this release:
@@ -182,8 +182,10 @@ The Reef configurations in this release:
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef` | 1 MB | **921600** |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` | 2 MB | 115200 |
+| `ipro7_uart_rcp` | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
+| `ipro_thread_ftd_cli` | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
 
-A plain `make` of `ipro_ble_remote`, `ipro_throughput_test`, `ipro_le_audio_headset`, `ipro7_uvc_cam`, `ipro_ai_link` or `ipro7_jpeg_decode` builds for another board; on the Reef always pass the Reef file. Every Reef configuration sets `CONFIG_USE_PSRAM=y` except `ipro_throughput_test/defconfig_reef`. Flashing each of them, including partition tables, boot2 and the `mfg` payload, is in [Examples](../examples/index.md) and the application's README.
+A plain `make` of `ipro_ble_remote`, `ipro_throughput_test`, `ipro_le_audio_headset`, `ipro7_uvc_cam`, `ipro_ai_link`, `ipro7_jpeg_decode`, `ipro7_uart_rcp` or `ipro_thread_ftd_cli` builds for another board; on the Reef always pass the Reef file. Every Reef configuration sets `CONFIG_USE_PSRAM=y` except the `defconfig_reef` of `ipro_throughput_test`, `ipro7_uart_rcp` and `ipro_thread_ftd_cli`. Flashing each of them, including partition tables, boot2 and the `mfg` payload, is in [Examples](../examples/index.md) and the application's README.
 
 ## Memory layout { #memory-layout }
 

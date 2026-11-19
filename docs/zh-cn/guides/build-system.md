@@ -74,7 +74,7 @@ CMake 开始前，构建会打印 `[INFO] Build Path: <目录>` 与 `CPU: intelp
 | `<应用>_<CHIP>.map` | 链接 map |
 | `<应用>_<CHIP>.asm` | 反汇编，仅在 `CONFIG_GENERATE_ASM=y` 时生成 |
 
-`<CHIP>` 是 `CONFIG_CHIP` 的值：所有 IPRO7 与 IPRO7AI 配置（包括 Reef）为 `IPRO7`，`ipro6_demo`、`ipro6_if_wifi` 与 `ipro6_fmac` 为 `IPRO6`。`build_freertos.sh` 的其他操作与选项见[工具命令行](../reference/tools.md)。
+`<CHIP>` 是 `CONFIG_CHIP` 的值：所有 IPRO7 与 IPRO7AI 配置（包括 Reef）为 `IPRO7`，6 个 IPRO6S 应用（`ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac`、`ipro6s_thread_border_router`、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`）为 `IPRO6`。`build_freertos.sh` 的其他操作与选项见[工具命令行](../reference/tools.md)。
 
 ## 配置文件 .config { #configuration }
 
@@ -164,7 +164,7 @@ CMake 开始前，构建会打印 `[INFO] Build Path: <目录>` 与 `CPU: intelp
 - `DEFCONFIG=` 把指定文件复制成 `build_<名称>/.config` 再构建。`<名称>` 是文件名去掉 `defconfig_` 前缀与扩展名：`defconfig_reef_ov5640` 输出到 `build_reef_ov5640/`，`config_evk` 输出到 `build_config_evk/`。
 - 输出文件名不变，同样是 `<应用>_IPRO7.bin`，位于 `build_<名称>/build_out/`。
 - `BOARD=` 只有两个 Makefile 实现：`ipro_agora_sentino`（默认 `reef`，即 `.config`；`BOARD=evk` 选用 `config_evk`）与 `ipro_pdm_mic_demo`（IPRO7 EVB／IPRO7AI EVK 的应用），其他应用会忽略它。`build_freertos.sh` 没有 `BOARD` 选项，请用 `-d` 指定配置文件。
-- `make clean` 的行为取决于应用的 Makefile。把 `clean` 交给 `project.build` 的应用（`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_agora_sentino`），`make clean DEFCONFIG=<文件名>` 会删除 `build_<名称>/`；`ipro7ai_reef_demo`、`ipro_reef_teach` 与 `ipro_ai_link` 只删除 `build/`，`ipro7_jpeg_decode` 删除 `build/` 与所有 `build_*/`。其他构建目录请自行删除。
+- `make clean` 的行为取决于应用的 Makefile。把 `clean` 交给 `project.build` 的应用（`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_agora_sentino`、`ipro_thread_ftd_cli`），`make clean DEFCONFIG=<文件名>` 会删除 `build_<名称>/`；`ipro7ai_reef_demo`、`ipro_reef_teach`、`ipro_ai_link` 与 `ipro7_uart_rcp` 只删除 `build/`，`ipro7_jpeg_decode` 删除 `build/` 与所有 `build_*/`。其他构建目录请自行删除。
 - 命令行中的 `-j N` 或 `build_freertos.sh -j N` 只作用于外层 make；实际编译固定以 `-j4` 执行。
 
 本版本的 Reef 配置：
@@ -182,8 +182,10 @@ CMake 开始前，构建会打印 `[INFO] Build Path: <目录>` 与 `CPU: intelp
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef` | 1 MB | **921600** |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` | 2 MB | 115200 |
+| `ipro7_uart_rcp` | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
+| `ipro_thread_ftd_cli` | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` | 2 MB | 115200 |
 
-`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_ai_link` 与 `ipro7_jpeg_decode` 直接 `make` 会构建成其他开发板的版本；在 Reef 上一律指定 Reef 的配置文件。除了 `ipro_throughput_test/defconfig_reef`，所有 Reef 配置都设置了 `CONFIG_USE_PSRAM=y`。各配置的烧录方式（包括分区表、boot2 与 `mfg` 数据）见[示例](../examples/index.md)与应用的 README。
+`ipro_ble_remote`、`ipro_throughput_test`、`ipro_le_audio_headset`、`ipro7_uvc_cam`、`ipro_ai_link`、`ipro7_jpeg_decode`、`ipro7_uart_rcp` 与 `ipro_thread_ftd_cli` 直接 `make` 会构建成其他开发板的版本；在 Reef 上一律指定 Reef 的配置文件。除了 `ipro_throughput_test`、`ipro7_uart_rcp` 与 `ipro_thread_ftd_cli` 的 `defconfig_reef`，所有 Reef 配置都设置了 `CONFIG_USE_PSRAM=y`。各配置的烧录方式（包括分区表、boot2 与 `mfg` 数据）见[示例](../examples/index.md)与应用的 README。
 
 ## 内存布局 { #memory-layout }
 

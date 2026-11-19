@@ -68,7 +68,7 @@ What the SDK provides in each feature area, the `CONFIG_*` keys that turn it on,
 
     ---
 
-    IEEE 802.15.4 and OpenThread under Zephyr, and the status of Matter.
+    OpenThread on FreeRTOS (the IPRO6S Thread Border Router, Reef V4 Thread devices) and under Zephyr, and the status of Matter.
 
 -   :material-battery-charging:{ .lg } **[Low Power](low-power.md)**
 

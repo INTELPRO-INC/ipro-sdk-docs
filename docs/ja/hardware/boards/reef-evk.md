@@ -236,6 +236,8 @@ IPRO6S FIN カードを microSD ソケットに挿すと、Reef は SDIO 経由�
 
 `DEFCONFIG=` を指定したビルドは `build_<name>/build_out/` に出力されます。name はファイル名から `defconfig_` を除いたものです。たとえば `defconfig_reef` は `build_reef/` にビルドされます。
 
+2 つの Thread アプリケーションにも Reef V4 用の構成 `defconfig_reef` があります。IPRO6S の Thread Border Router の無線コプロセッサーである `ipro7_uart_rcp` と、Thread デバイスの `ipro_thread_ftd_cli` です。V2.4.0 ではビルドのみで確認しています。[Thread](../../examples/index.md#thread) を参照してください。
+
 ## USB 識別情報 { #usb-ids }
 
 Reef の USB-C には IPRO7AI の USB 2.0 Full-Speed デバイスが接続されており、ホストからの見え方はファームウェアによって異なります。すべてのアプリケーションが VID `0x3896`（INTELPRO INC.）を使います。
@@ -322,10 +324,10 @@ IPRO Debug Probe の CN_UART コネクターと U6 は、両端でピン順が�
 ## SDK のボードサポート { #bsp }
 
 - **ボードの選択**：`.config` で `CONFIG_IPRO7AI_REEF=y` と `CONFIG_BOARD="IPRO7AI_REEF"` を設定します。ピン定義は `bsp/board/ipro7/ipro7ai_reef_board_config.h` にあります。同じ構成で `CONFIG_EVB=y` も設定しないでください。両方を設定すると、IPRO7 EVB 向けにビルドされます。
-- **PSRAM**：ビルドは Kconfig の `select` を適用しないため、すべての Reef 用構成で `CONFIG_USE_PSRAM=y` を明示的に記述しています（PSRAM をオフのままにしている `ipro_throughput_test` の `defconfig_reef` を除く）。新しいアプリケーションは `apps/platform/ipro7ai_reef_demo/.config` のコピーから始めてください。
+- **PSRAM**：ビルドは Kconfig の `select` を適用しないため、すべての Reef 用構成で `CONFIG_USE_PSRAM=y` を明示的に記述しています（PSRAM をオフのままにしている `ipro_throughput_test`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` の `defconfig_reef` を除く）。新しいアプリケーションは `apps/platform/ipro7ai_reef_demo/.config` のコピーから始めてください。
 - **ピン定義**：コンソール、USB、カメラ、スピーカー、マイク、LED、キー、SD カードの `BOARD_*` ピンはこのページの内容と一致しています。同ファイル内の拡張ヘッダーとジャンパーに関するコメントは、以前の（V3.0）キャリアボードについての記述です。V4.0 についてはこのページを正としてください。
 - **水晶振動子のトリミング**：`.config` で `CONFIG_IPRO7_XTAL_CAPCODE` を設定しない場合、ビルドは Reef 用に 95 を適用します。上書きするには `.config` に別の値を設定します（0 を指定すると起動時の値をそのまま使います）。ブートログの `[XTAL] capcode` 行に使用中の値が表示されます。
-- **Flash レイアウト**：`ipro7ai_reef_demo`、`ipro7_uvc_cam`、`ipro7_jpeg_decode`、`ipro_throughput_test` の Reef 用構成は、どちらのパッケージ内蔵 Flash にも収まる 1 MB のレイアウトをリンクします。`ipro_reef_teach` と `ipro_agora_sentino` の `.config`、および `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link` の `defconfig_reef` は `CONFIG_IPRO7_FLASH_2M=y` を設定しています。1 MB レイアウトのアプリケーションで 2 MB の Flash 全体を使うには、その構成に `CONFIG_IPRO7_FLASH_2M=y` を追加します。
+- **Flash レイアウト**：`ipro7ai_reef_demo`、`ipro7_uvc_cam`、`ipro7_jpeg_decode`、`ipro_throughput_test` の Reef 用構成は、どちらのパッケージ内蔵 Flash にも収まる 1 MB のレイアウトをリンクします。`ipro_reef_teach` と `ipro_agora_sentino` の `.config`、および `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` の `defconfig_reef` は `CONFIG_IPRO7_FLASH_2M=y` を設定しています。1 MB レイアウトのアプリケーションで 2 MB の Flash 全体を使うには、その構成に `CONFIG_IPRO7_FLASH_2M=y` を追加します。
 - **Zephyr RTOS**：本リリースには Reef 用の Zephyr ボードはありません。SoC の Kconfig には、Reef で `CONFIG_SOC_IPRO7_XTAL_CAPCODE=95` を指定すれば `ipro7_evb` のイメージを実行できると記載されていますが、この使い方は検証されていません。
 
 ## 関連ドキュメント { #documents }

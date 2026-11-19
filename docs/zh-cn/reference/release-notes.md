@@ -38,6 +38,7 @@ IPRO7／IPRO7AI 与 IPRO6S 版本：FreeRTOS 的 OpenThread 与 IPRO6S 的 Threa
 **应用**
 
 - 共 46 个：40 个 IPRO7、6 个 IPRO6S。相较 V2.3.1，新增 `ipro6s_thread_border_router`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli`、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`。
+- `ipro6_fmac` 不再附带 `defconfig_ipro6_fmac_ap`：软件包中没有它的 Wi-Fi 库，V2.2.x 到 V2.3.1 也无法构建。
 - 从 V2.3.x 升级：解压新软件包，重新构建应用。IPRO6S 应用必须重新构建，因为 Wi-Fi 库已变更。
 
 发布前的验证：套件自身的构建检查（39 个 FreeRTOS 应用、11 组 IPRO6S defconfig、Zephyr 示例矩阵与 `twister --build-only`）全部通过；从全新解压的套件逐一重新构建每个应用附带的所有配置，45 个应用、70 组配置全部构建成功（`ipro_agora_sentino` 需先获取 AOSL，未计入）；红线扫描 0 个错误。新增的 Thread 与经典蓝牙示例，以及重新编译的 IPRO6S 蓝牙控制器库，本版只经过构建验证，尚未在开发板上运行。

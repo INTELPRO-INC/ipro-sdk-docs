@@ -13,17 +13,17 @@ migrate_from:
 
 ### SDK、燒錄工具與工具鏈從哪裡取得？ { #get-tools }
 
-- **SDK V2.3.0**：從 [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0) 下載 `IPRO-SDK-V2.3.0.tar.gz`，核對頁面上的 SHA-256 後解開：
+- **SDK V2.4.0**：從 [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) 下載 `IPRO-SDK-V2.4.0.tar.gz`，核對頁面上的 SHA-256 後解開：
 
     ```bash
-    shasum -a 256 IPRO-SDK-V2.3.0.tar.gz      # Linux：sha256sum；與 Release 頁面上的值相同
-    tar xzf IPRO-SDK-V2.3.0.tar.gz
-    cat IPRO-SDK-V2.3.0/VERSION.txt
+    shasum -a 256 IPRO-SDK-V2.4.0.tar.gz      # Linux：sha256sum；與 Release 頁面上的值相同
+    tar xzf IPRO-SDK-V2.4.0.tar.gz
+    cat IPRO-SDK-V2.4.0/VERSION.txt
     ```
 
-    `VERSION.txt` 印出 `IPRO7: IPRO-SDK-V2.3.0`、`IPRO6: IPRO-SDK-V2.3.0` 與 `Release Date: 2026-11-13`。
-- **RISC-V 工具鏈**：未包含於 V2.3.0，請洽 INTELPRO。預設安裝於 `/opt/toolchain/riscv_ipro7/`。
-- **IntelProCube 命令列燒錄工具**（`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe`）：未包含於 V2.3.0，從 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下載 0.7.0.1，見[準備開發環境](../get-started/environment.md#intelprocube)。
+    `VERSION.txt` 印出 `IPRO7: IPRO-SDK-V2.4.0`、`IPRO6: IPRO-SDK-V2.4.0` 與 `Release Date: 2026-11-18`。
+- **RISC-V 工具鏈**：未包含於 V2.4.0，請洽 INTELPRO。預設安裝於 `/opt/toolchain/riscv_ipro7/`。
+- **IntelProCube 命令列燒錄工具**（`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe`）：未包含於 V2.4.0，從 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下載 0.7.0.1，見[準備開發環境](../get-started/environment.md#intelprocube)。
 - **Windows 線上安裝程式 3.6.0 與 VS Code Extension 3.3.0**：目前版本，從 [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) 下載；安裝程式會直接安裝 SDK V2.2.0 與 Windows 版工具鏈，見 [Windows 安裝與 VS Code](../get-started/windows.md)。
 - **IPRO AI Studio**：不在 SDK 內，從 [GitHub](https://github.com/INTELPRO-INC/ipro-ai-studio/releases/latest) 下載。
 
@@ -40,7 +40,7 @@ make -C apps/platform/ipro7ai_reef_demo
 
 ### 哪些應用能在 Reef 上執行？要選哪個設定檔？ { #reef-apps }
 
-41 個應用中有 9 個附 Reef 設定。只有 `ipro7ai_reef_demo`、`ipro_reef_teach` 與 `ipro_agora_sentino` 直接 `make` 就是 Reef 版本；其他應用的 `.config` 是 IPRO7 EVB 或 IPRO7AI EVK 的設定，要以 `DEFCONFIG=` 選 Reef 設定：
+46 個應用中有 11 個附 Reef 設定。只有 `ipro7ai_reef_demo`、`ipro_reef_teach` 與 `ipro_agora_sentino` 直接 `make` 就是 Reef 版本；其他應用的 `.config` 是 IPRO7 EVB 或 IPRO7AI EVK 的設定，要以 `DEFCONFIG=` 選 Reef 設定：
 
 | 應用 | 建置命令（在 SDK 根目錄） |
 |---|---|
@@ -55,6 +55,8 @@ make -C apps/platform/ipro7ai_reef_demo
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef`（主控台 921600） |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` |
+| `ipro7_uart_rcp`（Thread RCP） | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` |
+| `ipro_thread_ftd_cli`（Thread 裝置） | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` |
 
 `DEFCONFIG=defconfig_<名稱>` 的輸出放在 `build_<名稱>/build_out/`，例如 `defconfig_reef` 在 `build_reef/build_out/`，`.config` 不會被改動。要確認一個設定檔是不是 Reef 版本：
 
@@ -72,7 +74,7 @@ grep CONFIG_IPRO7AI_REEF apps/bluetooth/ble/ipro_ble_remote/defconfig_reef
 
 ### 找不到工具鏈，或工具鏈不在預設路徑？ { #toolchain }
 
-工具鏈前綴依序取自：環境或命令列的 `CROSS_COMPILE`、設定檔的 `CONFIG_CROSS_COMPILE`、`project.build` 的預設路徑 `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-`（Windows 沒有預設值）。41 個 `.config` 中有 30 個寫了 `CONFIG_CROSS_COMPILE`。工具鏈放在其他位置時：
+工具鏈前綴依序取自：環境或命令列的 `CROSS_COMPILE`、設定檔的 `CONFIG_CROSS_COMPILE`、`project.build` 的預設路徑 `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-`（Windows 沒有預設值）。46 個 `.config` 中有 33 個寫了 `CONFIG_CROSS_COMPILE`。工具鏈放在其他位置時：
 
 ```bash
 export CROSS_COMPILE=<工具鏈路徑>/bin/riscv64-unknown-elf-
@@ -135,7 +137,7 @@ python3 tools/serial_monitor.py /dev/cu.usbserial-XXXX --baud 921600 --timeout 0
 
 ### 有 BLE 控制器原始碼嗎？ { #ble-prebuilt }
 
-沒有。IPRO BLE 控制器只以預編譯函式庫提供，位於 `components/wireless/bluetooth/ipro_ble_controller/lib/`，共 16 個 IPRO7 函式庫：4 種連線配置 × 2 種功能配置 × debug／release。本版沒有 IPRO6S 的 BLE 控制器函式庫，IPRO6S 應用只有 Wi-Fi。
+沒有。IPRO BLE 控制器只以預編譯函式庫提供，位於 `components/wireless/bluetooth/ipro_ble_controller/lib/`，共 16 個 IPRO7 函式庫：4 種連線配置 × 2 種功能配置 × debug／release；另有 6 個 IPRO6S 函式庫（LE 5.4 + BR/EDR）：`link1`／`link2`／`link4` × debug／release。
 
 下列設定會改為從原始碼建置控制器，在本套件中無法建置：`CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`、`CONFIG_IPRO_BLE_CTLR_SUBRATING`、`CONFIG_IPRO_BLE_CTLR_CSSA`、`CONFIG_IPRO_PM_BLE`、`CONFIG_IPRO_PM_PDS_CONNECTED`。需要其他函式庫組合或這些功能時，請洽 INTELPRO。
 
@@ -169,9 +171,9 @@ CONFIG_EASYFLASH4=y
 
 ## 平台與連網 { #platform }
 
-### V2.3.0 支援 IPRO6S 嗎？ { #ipro6s }
+### V2.4.0 支援 IPRO6S 嗎？ { #ipro6s }
 
-支援 Wi-Fi。V2.3.0 隨附 3 個 IPRO6S 應用：`ipro6_demo`（Wi-Fi station／soft-AP）、`ipro6_if_wifi`（經 SDIO 或 USB 給主機用的 Wi-Fi 橋接）與 `ipro6_fmac`（Linux 主機用的 FullMAC 韌體）。本版沒有 IPRO6S 的 BLE 控制器函式庫與 BLE／BR/EDR 應用。
+支援 Wi-Fi、Thread Border Router 與經典藍牙。V2.4.0 隨附 6 個 IPRO6S 應用：`ipro6_demo`（Wi-Fi station／soft-AP）、`ipro6_if_wifi`（經 SDIO 或 USB 給主機用的 Wi-Fi 橋接）、`ipro6_fmac`（Linux 主機用的 FullMAC 韌體）、`ipro6s_thread_border_router`（以 Wi-Fi 為骨幹網路的 Thread Border Router），以及 `ipro6s_bt_spp` 與 `ipro6s_bt_a2dp_sink`（經典藍牙的 SPP 與 A2DP sink）。IPRO6S 的藍牙控制器（LE 5.4 + BR/EDR）以預編譯函式庫提供，見 [IPRO6S 經典藍牙](../guides/ble.md#ipro6s-btdm)。
 
 在 Reef 上，IPRO6S 是插在 microSD 卡座的 FIN Wi-Fi 卡，卡上韌體是 `ipro6_if_wifi` 的 SDIO 設定：
 
@@ -193,13 +195,13 @@ IPRO7 以外接無線電連上 Wi-Fi，Reef 上是經 SDIO 連接的 IPRO6S FIN 
 
 ### SDK 支援哪些 RTOS？BLE Host 是 Zephyr 嗎？ { #rtos }
 
-41 個應用全部是 FreeRTOS（核心 V11.1.0）：38 個 IPRO7、3 個 IPRO6S。BLE Host 來自 Zephyr v4.4.0，透過 SDK 的移植層在 FreeRTOS 上執行，應用使用 Zephyr 的 `bt_*` API，但不需要安裝 Zephyr。
+46 個應用全部是 FreeRTOS（核心 V11.1.0）：40 個 IPRO7、6 個 IPRO6S。BLE Host 來自 Zephyr v4.4.0，透過 SDK 的移植層在 FreeRTOS 上執行，應用使用 Zephyr 的 `bt_*` API，但不需要安裝 Zephyr。
 
 SDK 也是 Zephyr v4.4.0 模組，板型為 `ipro7_evb` 與 `ipro7ai_evk`，沒有 Reef 的板型；SoC 的 Kconfig 說明指出 Reef 執行 `ipro7_evb` 映像時要設 `CONFIG_SOC_IPRO7_XTAL_CAPCODE=95`。詳見 [Zephyr RTOS](../guides/zephyr.md)。
 
 ### 可以使用 Thread 或 Matter 嗎？ { #thread-matter }
 
-Thread 只在 Zephyr 下提供：Zephyr 的 IEEE 802.15.4 驅動加上 OpenThread，以 Zephyr 的 `samples/net/openthread/shell` 搭配 SDK 的 `zephyr/samples/ieee802154_shell/ot.conf` 與 `app.overlay` 建置。FreeRTOS 應用不含 Thread，本版也不含 Matter。詳見 [Thread 與 Matter](../guides/thread-matter.md)。
+Thread 可以，Matter 不行。FreeRTOS 下，V2.4.0 隨附 OpenThread，IPRO6S 上有 Thread Border Router（`ipro6s_thread_border_router`），Reef V4 上有它的無線電協同處理器 `ipro7_uart_rcp` 與 Thread 裝置 `ipro_thread_ftd_cli`。Zephyr 下則是 Zephyr 的 IEEE 802.15.4 驅動加上 OpenThread，以 Zephyr 的 `samples/net/openthread/shell` 搭配 SDK 的 `zephyr/samples/ieee802154_shell/ot.conf` 與 `app.overlay` 建置。本版不含 Matter。詳見 [Thread 與 Matter](../guides/thread-matter.md)。
 
 ### 如何調整晶體頻率偏移（CFO）？ { #xtal-capcode }
 

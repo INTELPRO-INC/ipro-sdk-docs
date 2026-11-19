@@ -236,6 +236,8 @@ cam snap         拍到實際畫面
 
 以 `DEFCONFIG=` 建置的輸出放在 `build_<名稱>/build_out/`，名稱為檔名去掉 `defconfig_` 的部分，例如 `defconfig_reef` → `build_reef/`。
 
+另有兩個 Thread 應用附 Reef V4 設定 `defconfig_reef`：IPRO6S Thread Border Router 的無線電協同處理器 `ipro7_uart_rcp`，以及 Thread 裝置 `ipro_thread_ftd_cli`。V2.4.0 中它們只經過建置檢查，見 [Thread](../../examples/index.md#thread)。
+
 ## USB 識別碼 { #usb-ids }
 
 Reef 的 USB-C 由 IPRO7AI 的 USB 2.0 Full-Speed 裝置提供，識別碼依執行的韌體而定。所有應用的 VID 都是 `0x3896`（INTELPRO INC.）。
@@ -322,10 +324,10 @@ IPRO Debug Probe 的 CN_UART 以兩端腳序對調的排線接到 U6：探針第
 ## SDK 板級支援 { #bsp }
 
 - **板級設定**：`.config` 寫入 `CONFIG_IPRO7AI_REEF=y` 與 `CONFIG_BOARD="IPRO7AI_REEF"`，腳位定義在 `bsp/board/ipro7/ipro7ai_reef_board_config.h`。同一個設定不要再寫入 `CONFIG_EVB=y`：兩者都有時會以 IPRO7 EVB 建置。
-- **PSRAM**：建置不套用 Kconfig 的 `select`，Reef 設定都明確寫入 `CONFIG_USE_PSRAM=y`（`ipro_throughput_test` 的 `defconfig_reef` 例外，它沒有開啟 PSRAM）。從零開始的新應用請複製 `apps/platform/ipro7ai_reef_demo/.config`。
+- **PSRAM**：建置不套用 Kconfig 的 `select`，Reef 設定都明確寫入 `CONFIG_USE_PSRAM=y`（`ipro_throughput_test`、`ipro7_uart_rcp` 與 `ipro_thread_ftd_cli` 的 `defconfig_reef` 例外，它們沒有開啟 PSRAM）。從零開始的新應用請複製 `apps/platform/ipro7ai_reef_demo/.config`。
 - **腳位定義**：設定檔中主控台、USB、相機、喇叭、麥克風、LED、按鍵與 SD 卡的 `BOARD_*` 腳位與本頁相同。檔內註解描述的擴充排針與跳線屬於前一版（V3.0）載板，V4.0 以本頁為準。
 - **晶體微調**：`.config` 沒有設定 `CONFIG_IPRO7_XTAL_CAPCODE` 時，建置會替 Reef 套用 95；在 `.config` 寫入其他值即可覆寫（0 = 保留開機時的值）。開機訊息的 `[XTAL] capcode` 一行顯示實際的值。
-- **Flash 版面**：`ipro7ai_reef_demo`、`ipro7_uvc_cam`、`ipro7_jpeg_decode` 與 `ipro_throughput_test` 的 Reef 設定使用 1 MB 版面，兩種封裝內 Flash 都放得下；`ipro_reef_teach`、`ipro_agora_sentino` 的 `.config` 與 `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link` 的 `defconfig_reef` 設定 `CONFIG_IPRO7_FLASH_2M=y`。要讓 1 MB 版面的應用使用整顆 2 MB Flash，在其設定加入 `CONFIG_IPRO7_FLASH_2M=y`。
+- **Flash 版面**：`ipro7ai_reef_demo`、`ipro7_uvc_cam`、`ipro7_jpeg_decode` 與 `ipro_throughput_test` 的 Reef 設定使用 1 MB 版面，兩種封裝內 Flash 都放得下；`ipro_reef_teach`、`ipro_agora_sentino` 的 `.config` 與 `ipro_ble_remote`、`ipro_le_audio_headset`、`ipro_ai_link`、`ipro7_uart_rcp`、`ipro_thread_ftd_cli` 的 `defconfig_reef` 設定 `CONFIG_IPRO7_FLASH_2M=y`。要讓 1 MB 版面的應用使用整顆 2 MB Flash，在其設定加入 `CONFIG_IPRO7_FLASH_2M=y`。
 - **Zephyr RTOS**：本版沒有 Reef 的 Zephyr 板型。SoC 的 Kconfig 說明 Reef 可執行 `ipro7_evb` 映像並需設定 `CONFIG_SOC_IPRO7_XTAL_CAPCODE=95`，這個用法未經驗證。
 
 ## 相關文件 { #documents }

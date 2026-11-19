@@ -237,7 +237,7 @@ The console is UART0 (GPIO20 TX / GPIO21 RX, U6 pins 3 / 4), 8N1, no flow contro
 
 | Baud rate | Reef configurations |
 |---|---|
-| 115200 | `ipro7ai_reef_demo` (both), `ipro_reef_teach`, `ipro_ble_remote`, `ipro_throughput_test`, `ipro_le_audio_headset`, `ipro7_uvc_cam` (both Reef configurations), `ipro_ai_link`, `ipro_agora_sentino` |
+| 115200 | `ipro7ai_reef_demo` (both), `ipro_reef_teach`, `ipro_ble_remote`, `ipro_throughput_test`, `ipro_le_audio_headset`, `ipro7_uvc_cam` (both Reef configurations), `ipro_ai_link`, `ipro_agora_sentino`, `ipro7_uart_rcp`, `ipro_thread_ftd_cli` |
 | 921600 | `ipro7_jpeg_decode` (`defconfig_reef`) |
 
 To check a configuration file (no output means unset, so 115200):

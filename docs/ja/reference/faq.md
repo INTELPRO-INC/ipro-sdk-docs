@@ -13,17 +13,17 @@ migrate_from:
 
 ### SDK、書き込みツール、ツールチェーンはどこで入手できますか？ { #get-tools }
 
-- **SDK V2.3.0**：[GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0) から `IPRO-SDK-V2.3.0.tar.gz` をダウンロードし、同じページの SHA-256 と照合してから展開します。
+- **SDK V2.4.0**：[GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) から `IPRO-SDK-V2.4.0.tar.gz` をダウンロードし、同じページの SHA-256 と照合してから展開します。
 
     ```bash
-    shasum -a 256 IPRO-SDK-V2.3.0.tar.gz      # Linux では sha256sum。リリースページの値と一致すること
-    tar xzf IPRO-SDK-V2.3.0.tar.gz
-    cat IPRO-SDK-V2.3.0/VERSION.txt
+    shasum -a 256 IPRO-SDK-V2.4.0.tar.gz      # Linux では sha256sum。リリースページの値と一致すること
+    tar xzf IPRO-SDK-V2.4.0.tar.gz
+    cat IPRO-SDK-V2.4.0/VERSION.txt
     ```
 
-    `VERSION.txt` には `IPRO7: IPRO-SDK-V2.3.0`、`IPRO6: IPRO-SDK-V2.3.0`、`Release Date: 2026-11-13` と表示されます。
-- **RISC-V ツールチェーン**：V2.3.0 には含まれていません。INTELPRO にお問い合わせください。デフォルトで `/opt/toolchain/riscv_ipro7/` にインストールされます。
-- **IntelProCube コマンドライン書き込みツール**（`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe`）：V2.3.0 には含まれていません。[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) から 0.7.0.1 をダウンロードしてください。[開発環境の準備](../get-started/environment.md#intelprocube)を参照してください。
+    `VERSION.txt` には `IPRO7: IPRO-SDK-V2.4.0`、`IPRO6: IPRO-SDK-V2.4.0`、`Release Date: 2026-11-18` と表示されます。
+- **RISC-V ツールチェーン**：V2.4.0 には含まれていません。INTELPRO にお問い合わせください。デフォルトで `/opt/toolchain/riscv_ipro7/` にインストールされます。
+- **IntelProCube コマンドライン書き込みツール**（`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe`）：V2.4.0 には含まれていません。[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) から 0.7.0.1 をダウンロードしてください。[開発環境の準備](../get-started/environment.md#intelprocube)を参照してください。
 - **Windows オンラインインストーラー 3.6.0 と VS Code 拡張機能 3.3.0**：最新版です。インストーラーは [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) からダウンロードします。SDK V2.2.0 と Windows 用ツールチェーンを直接インストールします。[Windows のセットアップと VS Code](../get-started/windows.md) を参照してください。
 - **IPRO AI Studio**：SDK には含まれていません。[GitHub](https://github.com/INTELPRO-INC/ipro-ai-studio/releases/latest) からダウンロードしてください。
 
@@ -40,7 +40,7 @@ make -C apps/platform/ipro7ai_reef_demo
 
 ### Reef で動くアプリケーションと、選ぶべき設定は？ { #reef-apps }
 
-41 個のアプリケーションのうち 9 個に Reef 用の設定があります。単純な `make` で Reef 向けにビルドされるのは `ipro7ai_reef_demo`、`ipro_reef_teach`、`ipro_agora_sentino` だけです。それ以外のアプリケーションの `.config` は IPRO7 EVB または IPRO7AI EVK を対象にしているため、`DEFCONFIG=` で Reef 用の設定を選択します。
+46 個のアプリケーションのうち 11 個に Reef 用の設定があります。単純な `make` で Reef 向けにビルドされるのは `ipro7ai_reef_demo`、`ipro_reef_teach`、`ipro_agora_sentino` だけです。それ以外のアプリケーションの `.config` は IPRO7 EVB または IPRO7AI EVK を対象にしているため、`DEFCONFIG=` で Reef 用の設定を選択します。
 
 | アプリケーション | ビルドコマンド（SDK ルートで実行） |
 |---|---|
@@ -55,6 +55,8 @@ make -C apps/platform/ipro7ai_reef_demo
 | `ipro7_jpeg_decode` | `make -C apps/multimedia/ipro7_jpeg_decode DEFCONFIG=defconfig_reef`（コンソール 921600） |
 | `ipro_ai_link` | `make -C apps/test/ipro_ai_link DEFCONFIG=defconfig_reef` |
 | `ipro_agora_sentino` | `make -C apps/multimedia/ipro_agora_sentino` |
+| `ipro7_uart_rcp`（Thread の RCP） | `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` |
+| `ipro_thread_ftd_cli`（Thread デバイス） | `make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` |
 
 `DEFCONFIG=defconfig_<name>` は `build_<name>/build_out/` にビルドし（例：`defconfig_reef` なら `build_reef/build_out/`）、`.config` は変更しません。設定ファイルが Reef 用かどうかを確認するには：
 
@@ -72,7 +74,7 @@ Reef 用の設定であれば `CONFIG_IPRO7AI_REEF=y` と表示されます。�
 
 ### ツールチェーンが見つからない、またはデフォルトのパスにない { #toolchain }
 
-ツールチェーンのプレフィックスは、次の順で決まります：環境変数またはコマンドラインの `CROSS_COMPILE`、設定ファイルの `CONFIG_CROSS_COMPILE`、`project.build` のデフォルト `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-`（Windows にはデフォルトはありません）。41 個の `.config` のうち 30 個が `CONFIG_CROSS_COMPILE` を設定しています。ツールチェーンが別の場所にある場合：
+ツールチェーンのプレフィックスは、次の順で決まります：環境変数またはコマンドラインの `CROSS_COMPILE`、設定ファイルの `CONFIG_CROSS_COMPILE`、`project.build` のデフォルト `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-`（Windows にはデフォルトはありません）。46 個の `.config` のうち 33 個が `CONFIG_CROSS_COMPILE` を設定しています。ツールチェーンが別の場所にある場合：
 
 ```bash
 export CROSS_COMPILE=<toolchain dir>/bin/riscv64-unknown-elf-
@@ -135,7 +137,7 @@ macOS は同じシリアルデバイスに対して 2 つのノードを作成�
 
 ### BLE コントローラーのソースは入手できますか？ { #ble-prebuilt }
 
-いいえ。IPRO BLE コントローラーは `components/wireless/bluetooth/ipro_ble_controller/lib/` のビルド済みライブラリとしてのみ提供されます。IPRO7 用のライブラリは 16 個で、4 つのリンク構成 × 2 つの機能プロファイル × debug / release です。本リリースには IPRO6S 用の BLE コントローラーライブラリはなく、IPRO6S アプリケーションは Wi-Fi のみです。
+いいえ。IPRO BLE コントローラーは `components/wireless/bluetooth/ipro_ble_controller/lib/` のビルド済みライブラリとしてのみ提供されます。IPRO7 用のライブラリは 16 個で、4 つのリンク構成 × 2 つの機能プロファイル × debug / release です。IPRO6S 用（LE 5.4 + BR/EDR）は 6 個で、`link1` / `link2` / `link4` × debug / release です。
 
 次の設定はコントローラーをソースからビルドするため、このパッケージではビルドできません：`CONFIG_IPRO_BLE_CTLR_FORCE_SOURCE_BUILD`、`CONFIG_IPRO_BLE_CTLR_SUBRATING`、`CONFIG_IPRO_BLE_CTLR_CSSA`、`CONFIG_IPRO_PM_BLE`、`CONFIG_IPRO_PM_PDS_CONNECTED`。別のライブラリの組み合わせやこれらの機能が必要な場合は、INTELPRO にお問い合わせください。
 
@@ -169,9 +171,9 @@ Reef では、`ipro_ble_remote` の `defconfig_reef` が BLE OTA（GATT サー�
 
 ## プラットフォームとネットワーク { #platform }
 
-### V2.3.0 は IPRO6S に対応していますか？ { #ipro6s }
+### V2.4.0 は IPRO6S に対応していますか？ { #ipro6s }
 
-はい、Wi-Fi について対応しています。V2.3.0 には IPRO6S 用のアプリケーションが 3 つあります：`ipro6_demo`（Wi-Fi ステーション / ソフト AP）、`ipro6_if_wifi`（SDIO または USB 経由でホストに接続する Wi-Fi ブリッジ）、`ipro6_fmac`（Linux ホスト用の FullMAC ファームウェア）。本リリースには IPRO6S 用の BLE コントローラーライブラリはなく、IPRO6S 用の BLE や BR/EDR のアプリケーションもありません。
+はい。Wi-Fi、Thread Border Router、Bluetooth Classic に対応しています。V2.4.0 には IPRO6S 用のアプリケーションが 6 つあります：`ipro6_demo`（Wi-Fi ステーション / ソフト AP）、`ipro6_if_wifi`（SDIO または USB 経由でホストに接続する Wi-Fi ブリッジ）、`ipro6_fmac`（Linux ホスト用の FullMAC ファームウェア）、`ipro6s_thread_border_router`（Wi-Fi をバックボーンに使う Thread Border Router）、`ipro6s_bt_spp` と `ipro6s_bt_a2dp_sink`（Bluetooth Classic の SPP と A2DP シンク）。IPRO6S の Bluetooth コントローラー（LE 5.4 + BR/EDR）はビルド済みライブラリで提供します。[IPRO6S の Bluetooth Classic](../guides/ble.md#ipro6s-btdm) を参照してください。
 
 Reef では、IPRO6S は microSD スロットに挿す FIN Wi-Fi カードで、そのファームウェアは `ipro6_if_wifi` の SDIO 用設定です。
 
@@ -193,13 +195,13 @@ IPRO7 は外部の無線チップを介して Wi-Fi に接続します。Reef �
 
 ### SDK が対応している RTOS は？ BLE ホストは Zephyr ですか？ { #rtos }
 
-41 個のアプリケーションはすべて FreeRTOS（カーネル V11.1.0）です：IPRO7 用 38 個、IPRO6S 用 3 個。BLE ホストは Zephyr v4.4.0 のもので、SDK の移植レイヤーを介して FreeRTOS 上で動作します。アプリケーションは Zephyr をインストールせずに Zephyr の `bt_*` API を使います。
+46 個のアプリケーションはすべて FreeRTOS（カーネル V11.1.0）です：IPRO7 用 40 個、IPRO6S 用 6 個。BLE ホストは Zephyr v4.4.0 のもので、SDK の移植レイヤーを介して FreeRTOS 上で動作します。アプリケーションは Zephyr をインストールせずに Zephyr の `bt_*` API を使います。
 
 SDK は `ipro7_evb` と `ipro7ai_evk` のボードを持つ Zephyr v4.4.0 モジュールでもあり、Reef のボード定義はありません。SoC の Kconfig ヘルプには、`ipro7_evb` のイメージを Reef で実行する場合は `CONFIG_SOC_IPRO7_XTAL_CAPCODE=95` が必要と記載されています。[Zephyr RTOS](../guides/zephyr.md) を参照してください。
 
 ### Thread や Matter は使えますか？ { #thread-matter }
 
-Thread は Zephyr でのみ使えます。Zephyr の IEEE 802.15.4 ドライバーと OpenThread を組み合わせ、Zephyr の `samples/net/openthread/shell` を SDK の `zephyr/samples/ieee802154_shell/ot.conf` と `app.overlay` でビルドします。FreeRTOS アプリケーションには Thread はなく、本リリースには Matter もありません。[Thread と Matter](../guides/thread-matter.md) を参照してください。
+Thread は使えます。Matter は使えません。FreeRTOS では、V2.4.0 は OpenThread と IPRO6S の Thread Border Router（`ipro6s_thread_border_router`）、Reef V4 用のその無線コプロセッサー `ipro7_uart_rcp` と Thread デバイス `ipro_thread_ftd_cli` を提供します。Zephyr では、Zephyr の IEEE 802.15.4 ドライバーと OpenThread を組み合わせ、Zephyr の `samples/net/openthread/shell` を SDK の `zephyr/samples/ieee802154_shell/ot.conf` と `app.overlay` でビルドします。本リリースには Matter はありません。[Thread と Matter](../guides/thread-matter.md) を参照してください。
 
 ### 水晶発振子の周波数オフセット（CFO）を調整するには？ { #xtal-capcode }
 

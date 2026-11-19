@@ -366,4 +366,4 @@ Reef が Wi-Fi に接続する手段は IPRO6S FIN カードだけです。パ�
 - [Wi-Fi と RTSP のチュートリアル](../tutorials/wifi-rtsp.md)：ビデオプレーヤーを使った Reef での手順。
 - [IPRO7AI Reef EVK](../hardware/boards/reef-evk.md)：microSD ソケット、JP3、FIN カード。
 - [OTA アップデート](ota.md)：`ipro6s_ota` による FIN カードの更新。
-- [Thread と Matter](thread-matter.md)：Zephyr での IEEE 802.15.4 と OpenThread。
+- [Thread と Matter](thread-matter.md)：Wi-Fi をバックボーンに使う IPRO6S の Thread Border Router と、FreeRTOS および Zephyr での OpenThread。

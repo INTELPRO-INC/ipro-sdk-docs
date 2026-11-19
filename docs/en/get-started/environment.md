@@ -25,32 +25,32 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
 
 <div class="ipro-steps" markdown>
 
-1. **Download** `IPRO-SDK-V2.3.0.tar.gz` from the [IPRO-SDK-V2.3.0 release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.3.0) and note the SHA-256 published on that page.
+1. **Download** `IPRO-SDK-V2.4.0.tar.gz` from the [IPRO-SDK-V2.4.0 release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) and note the SHA-256 published on that page.
 
 2. **Verify** the download:
 
     === "macOS"
 
         ```bash
-        shasum -a 256 IPRO-SDK-V2.3.0.tar.gz
+        shasum -a 256 IPRO-SDK-V2.4.0.tar.gz
         ```
 
     === "Linux"
 
         ```bash
-        sha256sum IPRO-SDK-V2.3.0.tar.gz
+        sha256sum IPRO-SDK-V2.4.0.tar.gz
         ```
 
     === "Windows"
 
         ```powershell
-        Get-FileHash .\IPRO-SDK-V2.3.0.tar.gz -Algorithm SHA256
+        Get-FileHash .\IPRO-SDK-V2.4.0.tar.gz -Algorithm SHA256
         ```
 
-    The 64 hexadecimal characters printed must match the value on the release page (case does not matter). For V2.3.0 it is:
+    The 64 hexadecimal characters printed must match the value on the release page (case does not matter). For V2.4.0 it is:
 
     ```text
-    0f39c1d2551be0aa748bfee6613ec3c8cb5cfa6b1cea310780f9d58ce216574b  IPRO-SDK-V2.3.0.tar.gz
+    7077cfcdeec4a6e8a4d0b1fb7167669f7b8d7a110917b92e9ee993824e6d3996  IPRO-SDK-V2.4.0.tar.gz
     ```
 
     If they differ, download again.
@@ -60,16 +60,16 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
     === "macOS / Linux"
 
         ```bash
-        tar xzf IPRO-SDK-V2.3.0.tar.gz
-        cd IPRO-SDK-V2.3.0
+        tar xzf IPRO-SDK-V2.4.0.tar.gz
+        cd IPRO-SDK-V2.4.0
         cat VERSION.txt
         ```
 
     === "Windows"
 
         ```powershell
-        tar -xzf .\IPRO-SDK-V2.3.0.tar.gz
-        Get-Content .\IPRO-SDK-V2.3.0\VERSION.txt
+        tar -xzf .\IPRO-SDK-V2.4.0.tar.gz
+        Get-Content .\IPRO-SDK-V2.4.0\VERSION.txt
         ```
 
     `VERSION.txt` reads:
@@ -77,14 +77,14 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
     ```text
     IPRO SDK Release
     ========================================
-    IPRO7: IPRO-SDK-V2.3.0
-    IPRO6: IPRO-SDK-V2.3.0
+    IPRO7: IPRO-SDK-V2.4.0
+    IPRO6: IPRO-SDK-V2.4.0
 
-    Release Date: 2026-11-13
+    Release Date: 2026-11-18
     Base Commit: …
     ```
 
-    `IPRO-SDK-V2.3.0/` is the SDK root (`<SDK>` on this site); it holds `apps/`, `bsp/`, `components/`, `build_freertos.sh` and `VERSION.txt`.
+    `IPRO-SDK-V2.4.0/` is the SDK root (`<SDK>` on this site); it holds `apps/`, `bsp/`, `components/`, `build_freertos.sh` and `VERSION.txt`.
 
 </div>
 
