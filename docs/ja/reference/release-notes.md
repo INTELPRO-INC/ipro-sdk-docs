@@ -11,7 +11,7 @@ IPRO SDK の正式リリースを新しい順に掲載しています。現在�
 
 ## IPRO-SDK-V2.4.0 { #v2-4-0 }
 
-<span class="ipro-badge">最新版</span> リリース日：未定
+<span class="ipro-badge">最新版</span> リリース日：2026-11-19 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
 
 IPRO7 / IPRO7AI と IPRO6S のリリースです。FreeRTOS 用の OpenThread と IPRO6S の Thread Border Router、IPRO6S の Bluetooth Classic（BR/EDR）を追加し、IPRO6S の Wi-Fi と iperf を修正しました。FreeRTOS アプリケーションは 46 個（IPRO7 用 40 個、IPRO6S 用 6 個）です。書き込みには IntelProCube 0.7.0.1 以降を使ってください。
 

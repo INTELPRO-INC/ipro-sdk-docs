@@ -11,7 +11,7 @@ IPRO SDK 的正式發行紀錄，新版在前；目前版本為 V2.4.0。各版�
 
 ## IPRO-SDK-V2.4.0 { #v2-4-0 }
 
-<span class="ipro-badge">最新版本</span> 發行日期：待定
+<span class="ipro-badge">最新版本</span> 發行日期：2026-11-19 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
 
 IPRO7／IPRO7AI 與 IPRO6S 版本：FreeRTOS 的 OpenThread 與 IPRO6S 的 Thread Border Router、IPRO6S 的經典藍牙（BR/EDR），以及 IPRO6S Wi-Fi 與 iperf 的修正。共 46 個 FreeRTOS 應用：40 個 IPRO7、6 個 IPRO6S。燒錄請使用 IntelProCube 0.7.0.1 以上。
 

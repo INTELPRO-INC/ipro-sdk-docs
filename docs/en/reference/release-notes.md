@@ -11,7 +11,7 @@ Official IPRO SDK releases, newest first; the current release is V2.4.0. Downloa
 
 ## IPRO-SDK-V2.4.0 { #v2-4-0 }
 
-<span class="ipro-badge">Latest</span> Release date: TBD
+<span class="ipro-badge">Latest</span> Released 2026-11-19 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
 
 IPRO7 / IPRO7AI and IPRO6S release: OpenThread for FreeRTOS with a Thread Border Router on the IPRO6S, Classic Bluetooth (BR/EDR) on the IPRO6S, and IPRO6S Wi-Fi and iperf fixes. 46 FreeRTOS applications: 40 for IPRO7, 6 for IPRO6S. Flash with IntelProCube 0.7.0.1 or later.
 
