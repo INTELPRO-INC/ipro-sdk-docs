@@ -8,6 +8,9 @@ migrate_from: []
 
 Work through these pages in order to go from a fresh computer to the out-of-box firmware `ipro7ai_reef_demo` running on an IPRO7AI Reef EVK V4.0, checked with `reef selftest`. Every procedure on this site is written for this board; applications for the IPRO7 EVB, IPRO7AI EVK, IPRO6S EVK and IPRO7 Arduino board need those boards — contact INTELPRO.
 
+!!! tip "Just want to follow one path?"
+    [Start from Zero](from-zero.md) boils the essential steps of the pages below down to one page: install IPRO Workbench, set up the SDK, flash the out-of-box firmware and run the self-test, then create, change and run your own first application.
+
 ## What you need { #what-you-need }
 
 | Item | Notes | Where to get it |
@@ -16,9 +19,9 @@ Work through these pages in order to go from a fresh computer to the out-of-box 
 | USB-C cable | the board's only power input; use a data cable (some applications use the board's USB device port) | your own |
 | Console cable (one of) | a 3.3 V USB-to-UART adapter with an SH1.0 6-pin plug for U6, or the IPRO Debug Probe with a pin-reversed cable to U6 | adapter: your own; Debug Probe: INTELPRO |
 | Host | macOS or Linux (bash) runs every SDK command-line tool; Windows works through the installer, the VS Code Extension and `build_freertos.ps1` | — |
-| RISC-V toolchain | GCC 14 (GCC 13.1.1 on Windows), `riscv64-unknown-elf-gcc` | macOS / Linux: INTELPRO; Windows: installed by Online Setup |
+| RISC-V toolchain | GCC 14 (Online Setup installs GCC 13.1.1 on Windows), `riscv64-unknown-elf-gcc` | [GitHub Release](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816) (14.2.1; the macOS build needs macOS 26 or later); on Windows Online Setup also installs it |
 | IntelProCube 0.7.0.1 | the flash tool: `ipro_iot_tool_macos`, `ipro_iot_tool_linux`, `ipro_iot_tool.exe` | [GitHub Release](https://github.com/INTELPRO-INC/ipro-cube/releases); on Windows Online Setup also installs it |
-| SDK | `IPRO-SDK-V2.4.0.tar.gz` | [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) |
+| SDK | `IPRO-SDK-V2.4.1.tar.gz` | [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1) |
 | Optional | OV5640 FLEX-24 camera module, microSD card, 8 Ω speaker (on J_SPK), headphones | your own; they complete the camera, slot and speaker steps of the self-test |
 
 How to wire the console cable: [IPRO7AI Reef EVK: Debug connector U6](../hardware/boards/reef-evk.md#debug-connector).

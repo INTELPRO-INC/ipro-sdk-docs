@@ -11,7 +11,7 @@ IPRO6S Classic Bluetooth (BR/EDR) Serial Port Profile: a phone or computer pairs
 
 | Item | Details |
 |---|---|
-| Source | [`apps/bluetooth/classic/ipro6s_bt_spp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/bluetooth/classic/ipro6s_bt_spp) |
+| Source | [`apps/bluetooth/classic/ipro6s_bt_spp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/bluetooth/classic/ipro6s_bt_spp) |
 | Boards and configs | IPRO6S EVK (`defconfig_evk`) |
 | Console | UART 115200 |
 | Build | `make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ IPRO6S Classic Bluetooth (BR/EDR) Serial Port Profile: a phone or computer pairs
 ## README { #readme }
 
 !!! note "The README as shipped"
-    Below is the README that ships with the application (SDK V2.4.0), as written; only content unfit for publication was replaced.
+    Below is the README that ships with the application (SDK V2.4.1), as written; only content unfit for publication was replaced.
 
 <!-- verbatim:start -->
 

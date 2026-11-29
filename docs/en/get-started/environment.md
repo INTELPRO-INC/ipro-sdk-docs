@@ -17,7 +17,7 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
 | Host | macOS or Linux with bash, or Windows x64 |
 | Rights | installing packages and writing `/opt/toolchain/` need administrator rights |
 | Network | to download the SDK; Windows Online Setup needs access to GitHub |
-| Obtained separately | the RISC-V toolchain: from INTELPRO for macOS / Linux, installed by Online Setup on Windows |
+| Obtained separately | the RISC-V toolchain: downloaded from GitHub for macOS / Linux, installed by Online Setup on Windows |
 | Flash tool | IntelProCube 0.7.0.1: download it from [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases), see [Install IntelProCube](#intelprocube); installed by Online Setup on Windows |
 | Hardware | IPRO7AI Reef EVK, USB-C cable, console cable; see [What you need](index.md#what-you-need) |
 
@@ -25,32 +25,32 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
 
 <div class="ipro-steps" markdown>
 
-1. **Download** `IPRO-SDK-V2.4.0.tar.gz` from the [IPRO-SDK-V2.4.0 release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) and note the SHA-256 published on that page.
+1. **Download** `IPRO-SDK-V2.4.1.tar.gz` from the [IPRO-SDK-V2.4.1 release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1) and note the SHA-256 published on that page.
 
 2. **Verify** the download:
 
     === "macOS"
 
         ```bash
-        shasum -a 256 IPRO-SDK-V2.4.0.tar.gz
+        shasum -a 256 IPRO-SDK-V2.4.1.tar.gz
         ```
 
     === "Linux"
 
         ```bash
-        sha256sum IPRO-SDK-V2.4.0.tar.gz
+        sha256sum IPRO-SDK-V2.4.1.tar.gz
         ```
 
     === "Windows"
 
         ```powershell
-        Get-FileHash .\IPRO-SDK-V2.4.0.tar.gz -Algorithm SHA256
+        Get-FileHash .\IPRO-SDK-V2.4.1.tar.gz -Algorithm SHA256
         ```
 
-    The 64 hexadecimal characters printed must match the value on the release page (case does not matter). For V2.4.0 it is:
+    The 64 hexadecimal characters printed must match the value on the release page (case does not matter). For V2.4.1 it is:
 
     ```text
-    4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982  IPRO-SDK-V2.4.0.tar.gz
+    c491e0c80599eaaf2d256a2d20a397ced11410472e5fc2f2eb08b7fc0c027df9  IPRO-SDK-V2.4.1.tar.gz
     ```
 
     If they differ, download again.
@@ -60,16 +60,16 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
     === "macOS / Linux"
 
         ```bash
-        tar xzf IPRO-SDK-V2.4.0.tar.gz
-        cd IPRO-SDK-V2.4.0
+        tar xzf IPRO-SDK-V2.4.1.tar.gz
+        cd IPRO-SDK-V2.4.1
         cat VERSION.txt
         ```
 
     === "Windows"
 
         ```powershell
-        tar -xzf .\IPRO-SDK-V2.4.0.tar.gz
-        Get-Content .\IPRO-SDK-V2.4.0\VERSION.txt
+        tar -xzf .\IPRO-SDK-V2.4.1.tar.gz
+        Get-Content .\IPRO-SDK-V2.4.1\VERSION.txt
         ```
 
     `VERSION.txt` reads:
@@ -77,14 +77,14 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
     ```text
     IPRO SDK Release
     ========================================
-    IPRO7: IPRO-SDK-V2.4.0
-    IPRO6: IPRO-SDK-V2.4.0
+    IPRO7: IPRO-SDK-V2.4.1
+    IPRO6: IPRO-SDK-V2.4.1
 
-    Release Date: 2026-11-19
+    Release Date: 2026-11-29
     Base Commit: …
     ```
 
-    `IPRO-SDK-V2.4.0/` is the SDK root (`<SDK>` on this site); it holds `apps/`, `bsp/`, `components/`, `build_freertos.sh` and `VERSION.txt`.
+    `IPRO-SDK-V2.4.1/` is the SDK root (`<SDK>` on this site); it holds `apps/`, `bsp/`, `components/`, `build_freertos.sh` and `VERSION.txt`.
 
 </div>
 
@@ -128,15 +128,33 @@ At the end of this page your computer has the SDK, the build tools, the RISC-V t
 
 <div class="ipro-steps" markdown>
 
-1. **Put it at the default path.**
+1. **Download it and put it at the default path.** The toolchain is on the [ipro-toolchain GitHub release](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816) (14.2.1).
 
-    === "macOS / Linux"
+    === "macOS"
 
-        Unpack the archive from INTELPRO so that this file exists:
+        Needs Apple silicon and macOS 26 or later.
 
-        ```text
-        /opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc
+        ```bash
+        curl -LO https://github.com/INTELPRO-INC/ipro-toolchain/releases/download/v14.2.1-20240816/IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz
+        shasum -a 256 IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz
+        sudo mkdir -p /opt/toolchain
+        sudo tar xzf IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz -C /opt/toolchain
         ```
+
+        `shasum` must print `f0ec4296eab0db543eb0589c7b0de8e929115afc65e13d7019c47aa7c5fdd03e`. If you downloaded the archive with a browser, run `xattr -d com.apple.quarantine IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz` before unpacking it. After unpacking, `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` exists.
+
+    === "Linux"
+
+        For x86-64; needs `libgmp10`, `libmpfr6` and `libmpc3`.
+
+        ```bash
+        curl -LO https://github.com/INTELPRO-INC/ipro-toolchain/releases/download/v14.2.1-20240816/IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz
+        sha256sum IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz
+        sudo mkdir -p /opt/toolchain
+        sudo tar xzf IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz -C /opt/toolchain
+        ```
+
+        `sha256sum` must print `358484fd764a4398c16c0096a93a04d16145c31aba7d8607592ea123b54caaf9`. After unpacking, `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` exists.
 
     === "Windows"
 
@@ -321,7 +339,7 @@ Build time and image size vary slightly with the host and toolchain. On Windows,
 
 | Task | macOS / Linux | Windows |
 |---|---|---|
-| Install the tools | system package manager, plus the toolchain from INTELPRO and IntelProCube from GitHub | Online Setup (toolchain, CMake / Ninja / Python, IntelProCube, OpenOCD, VS Code Extension) |
+| Install the tools | system package manager, plus the toolchain and IntelProCube from GitHub | Online Setup (toolchain, CMake / Ninja / Python, IntelProCube, OpenOCD, VS Code Extension) |
 | Build | `make -C apps/<category>/<app>` or `./build_freertos.sh` | `IPRO: Build` in the VS Code Extension |
 | Flash | the IntelProCube command-line tool, or `./build_freertos.sh … flash` | `ipro_iot_tool.exe` |
 | Console | a terminal program such as `screen` or `picocom`; `tools/serial_monitor.py` | a terminal program such as PuTTY, or the Extension's Serial Monitor |

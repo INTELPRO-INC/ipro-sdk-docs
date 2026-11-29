@@ -1561,6 +1561,29 @@ categories:
           ja: "Reef：`make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef`"
         readme:
           redline_ignore: [commit-hash]   # the public demo extended PAN ID and network key in the README's table
+      - name: ipro7_154_sniffer
+        path: apps/networking/thread/ipro7_154_sniffer
+        purpose:
+          zh: "802.15.4 封包擷取：只收不發，把一個頻道（11–26）上的每個幀連同 RSSI、LQI 與時間送到電腦；IPRO Workbench 0.4.0（在本版之後發行）把它存成 pcapng 並以 Wireshark 開啟。串流格式見應用的 README"
+          en: "802.15.4 packet capture: receives only, and sends every frame on one channel (11–26) with its RSSI, LQI and time to the computer; IPRO Workbench 0.4.0 (released after this SDK) saves it as pcapng and opens it in Wireshark. The stream format is in the app's README"
+          zh-cn: "802.15.4 抓包：只收不发，把一个信道（11–26）上的每一帧连同 RSSI、LQI 与时间发送到电脑；IPRO Workbench 0.4.0（在本版之后发布）将其保存为 pcapng 并用 Wireshark 打开。数据流格式见应用的 README"
+          ja: "802.15.4 パケットキャプチャ：受信のみを行い、1 つのチャネル（11–26）のすべてのフレームを RSSI、LQI、時刻とともにコンピューターへ送ります。IPRO Workbench 0.4.0（本 SDK の後にリリース）が pcapng に保存し、Wireshark で開きます。ストリーム形式はアプリの README を参照"
+        boards:
+          zh: "Reef V4（預設設定）"
+          en: "Reef V4 (default configuration)"
+          zh-cn: "Reef V4（默认配置）"
+          ja: "Reef V4（デフォルト構成）"
+        console:
+          zh: "UART 2,000,000（二進位串流與 shell 共用）"
+          en: "UART 2,000,000 (binary stream and shell share it)"
+          zh-cn: "UART 2,000,000（二进制数据流与 shell 共用）"
+          ja: "UART 2,000,000（バイナリストリームとシェルで共用）"
+        build:
+          zh: "Reef：`make -C apps/networking/thread/ipro7_154_sniffer`"
+          en: "Reef: `make -C apps/networking/thread/ipro7_154_sniffer`"
+          zh-cn: "Reef：`make -C apps/networking/thread/ipro7_154_sniffer`"
+          ja: "Reef：`make -C apps/networking/thread/ipro7_154_sniffer`"
+        readme: {exclude: true}   # catalog only: the capture view comes with IPRO Workbench 0.4.0
   - id: bt-classic
     title: {zh: "經典藍牙", en: "Classic Bluetooth", zh-cn: "经典蓝牙", ja: "Bluetooth Classic"}
     apps:
@@ -1762,7 +1785,7 @@ categories:
           ja: "UART 921600"
         readme: {exclude: true}   # catalog only: other boards
   - id: networking
-    title: {zh: "網路與 IPRO6S", en: "Networking and IPRO6S", zh-cn: "网络与 IPRO6S", ja: "ネットワークと IPRO6S"}
+    title: {zh: "網路與 IPRO6 系列", en: "Networking and the IPRO6 series", zh-cn: "网络与 IPRO6 系列", ja: "ネットワークと IPRO6 シリーズ"}
     apps:
       - name: ipro7_sdio_wifi
         path: apps/platform/ipro7_sdio_wifi
@@ -1785,15 +1808,15 @@ categories:
       - name: ipro6_demo
         path: apps/platform/ipro6_demo
         purpose:
-          zh: "IPRO6S Wi-Fi station／soft-AP 與 shell；`defconfig_ipro6_lpwifi` 加上 DTIM 省電，`defconfig_ipro6_lp` 為低功耗示範"
-          en: "IPRO6S Wi-Fi station / soft-AP with a shell; `defconfig_ipro6_lpwifi` adds DTIM power save, `defconfig_ipro6_lp` is the low-power demo"
-          zh-cn: "IPRO6S Wi-Fi station／soft-AP 与 shell；`defconfig_ipro6_lpwifi` 加上 DTIM 省电，`defconfig_ipro6_lp` 为低功耗演示"
-          ja: "シェル付きの IPRO6S Wi-Fi station／soft-AP。`defconfig_ipro6_lpwifi` で DTIM 省電力が加わり、`defconfig_ipro6_lp` は低消費電力のデモです"
+          zh: "IPRO6S Wi-Fi station／soft-AP 與 shell；`defconfig_ipro6_lpwifi` 加上 DTIM 省電，`defconfig_ipro6_lp` 為低功耗示範；`defconfig_ipro6m_evk_lcd` 是 IPRO6M EVK 的 LCD、相機與 UVC"
+          en: "IPRO6S Wi-Fi station / soft-AP with a shell; `defconfig_ipro6_lpwifi` adds DTIM power save, `defconfig_ipro6_lp` is the low-power demo; `defconfig_ipro6m_evk_lcd` is the IPRO6M EVK's LCD, camera and UVC"
+          zh-cn: "IPRO6S Wi-Fi station／soft-AP 与 shell；`defconfig_ipro6_lpwifi` 加上 DTIM 省电，`defconfig_ipro6_lp` 为低功耗演示；`defconfig_ipro6m_evk_lcd` 是 IPRO6M EVK 的 LCD、摄像头与 UVC"
+          ja: "シェル付きの IPRO6S Wi-Fi station／soft-AP。`defconfig_ipro6_lpwifi` で DTIM 省電力が加わり、`defconfig_ipro6_lp` は低消費電力のデモです。`defconfig_ipro6m_evk_lcd` は IPRO6M EVK の LCD、カメラ、UVC です"
         boards:
-          zh: "需要 IPRO6S EVK（見 [IPRO6S](../hardware/chips/ipro6s.md)）"
-          en: "Needs the IPRO6S EVK (see [IPRO6S](../hardware/chips/ipro6s.md))"
-          zh-cn: "需要 IPRO6S EVK（见 [IPRO6S](../hardware/chips/ipro6s.md)）"
-          ja: "IPRO6S EVK が必要（[IPRO6S](../hardware/chips/ipro6s.md) を参照）"
+          zh: "需要 IPRO6S EVK（見 [IPRO6S](../hardware/chips/ipro6s.md)）；`defconfig_ipro6m_evk_lcd` 需要 IPRO6M EVK"
+          en: "Needs the IPRO6S EVK (see [IPRO6S](../hardware/chips/ipro6s.md)); `defconfig_ipro6m_evk_lcd` needs the IPRO6M EVK"
+          zh-cn: "需要 IPRO6S EVK（见 [IPRO6S](../hardware/chips/ipro6s.md)）；`defconfig_ipro6m_evk_lcd` 需要 IPRO6M EVK"
+          ja: "IPRO6S EVK が必要（[IPRO6S](../hardware/chips/ipro6s.md) を参照）。`defconfig_ipro6m_evk_lcd` には IPRO6M EVK が必要"
         console:
           zh: "UART 115200"
           en: "UART 115200"
@@ -1836,6 +1859,42 @@ categories:
           zh-cn: "UART 115200"
           ja: "UART 115200"
         readme: {exclude: true}   # no README in the release
+      - name: ipro6m_evk_imagelink
+        path: apps/platform/ipro6m_evk_imagelink
+        purpose:
+          zh: "IPRO6M EVK 影像傳輸：一塊以 OV5640 拍攝、壓成 320×176 MJPEG，經 IPRO NOW（不需基地台）送到另一塊，直接解碼到它的 ILI9341 LCD。兩塊燒同一份韌體，接收端自動配對最近的相機，重開機後仍記得；`tools/wifi/imagelink` 可在電腦上代替任一塊"
+          en: "IPRO6M EVK image link: one board films with its OV5640, encodes 320x176 MJPEG and sends it over IPRO NOW (no access point) to another, which decodes it straight to its ILI9341 LCD. Both run the same firmware; the receiver pairs with the nearest camera and remembers it across power cycles. `tools/wifi/imagelink` stands in for either board on a computer"
+          zh-cn: "IPRO6M EVK 图传：一块用 OV5640 拍摄、压缩成 320×176 MJPEG，经 IPRO NOW（无需接入点）发送到另一块，直接解码到它的 ILI9341 LCD。两块烧录同一份固件，接收端自动配对最近的摄像头，重启后仍记得；`tools/wifi/imagelink` 可在电脑上代替任意一块"
+          ja: "IPRO6M EVK の画像伝送：1 枚が OV5640 で撮影して 320×176 の MJPEG に圧縮し、IPRO NOW（アクセスポイント不要）でもう 1 枚に送り、受信側は ILI9341 LCD へ直接デコードします。2 枚とも同じファームウェアで、受信側は最も近いカメラと自動でペアリングし、電源を入れ直しても覚えています。`tools/wifi/imagelink` はコンピューター上でどちらのボードの代わりにもなります"
+        boards:
+          zh: "需要兩塊 IPRO6M EVK（`defconfig_ipro6m_evk`）"
+          en: "Needs two IPRO6M EVKs (`defconfig_ipro6m_evk`)"
+          zh-cn: "需要两块 IPRO6M EVK（`defconfig_ipro6m_evk`）"
+          ja: "IPRO6M EVK が 2 枚必要（`defconfig_ipro6m_evk`）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        readme: {exclude: true}   # catalog only: other boards
+      - name: ipro6m_evk_bench
+        path: apps/platform/ipro6m_evk_bench
+        purpose:
+          zh: "IPRO6M EVK 量測套件：以 iperf 2 量 Wi-Fi 傳輸速率（TCP／UDP、雙向），並能保持在七種電源狀態之一；電腦端工具 `tools/ipro6m_evk_bench` 跑四項 iperf 測試與 PPK2 功耗量測並產生報告"
+          en: "IPRO6M EVK Bench Kit: Wi-Fi throughput with iperf 2 (TCP / UDP, both directions) and seven held power states; the PC tool `tools/ipro6m_evk_bench` runs the four iperf tests and PPK2 power runs and writes a report"
+          zh-cn: "IPRO6M EVK 测量套件：用 iperf 2 测 Wi-Fi 吞吐量（TCP／UDP、双向），并可保持在七种电源状态之一；电脑端工具 `tools/ipro6m_evk_bench` 运行四项 iperf 测试与 PPK2 功耗测量并生成报告"
+          ja: "IPRO6M EVK ベンチキット：iperf 2 による Wi-Fi スループット（TCP / UDP、双方向）と、7 種類の電源状態の保持。PC 側ツール `tools/ipro6m_evk_bench` が 4 つの iperf テストと PPK2 による消費電力測定を行い、レポートを作成します"
+        boards:
+          zh: "需要 IPRO6M EVK（`defconfig_ipro6m_evk`）"
+          en: "Needs the IPRO6M EVK (`defconfig_ipro6m_evk`)"
+          zh-cn: "需要 IPRO6M EVK（`defconfig_ipro6m_evk`）"
+          ja: "IPRO6M EVK が必要（`defconfig_ipro6m_evk`）"
+        console:
+          zh: "UART 115200"
+          en: "UART 115200"
+          zh-cn: "UART 115200"
+          ja: "UART 115200"
+        readme: {exclude: true}   # catalog only: other boards
   - id: test-apps
     title: {zh: "測試與 bring-up 程式", en: "Test and bring-up programs", zh-cn: "测试与 bring-up 程序", ja: "テストとブリングアップ用のプログラム"}
     apps:
@@ -2153,10 +2212,10 @@ categories:
           zh-cn: "PDS31 进入／退出与 RTC 唤醒测试（`lp` 命令）"
           ja: "PDS31 への移行と復帰、RTC ウェイクアップのテスト（`lp` コマンド）"
         boards:
-          zh: "需要 IPRO7 EVB"
-          en: "Needs the IPRO7 EVB"
-          zh-cn: "需要 IPRO7 EVB"
-          ja: "IPRO7 EVB が必要"
+          zh: "IPRO7 EVB；Reef V4（`defconfig_reef`，V2.4.1 起）"
+          en: "IPRO7 EVB; Reef V4 (`defconfig_reef`, from V2.4.1)"
+          zh-cn: "IPRO7 EVB；Reef V4（`defconfig_reef`，V2.4.1 起）"
+          ja: "IPRO7 EVB。Reef V4（`defconfig_reef`、V2.4.1 以降）"
         console:
           zh: "UART 115200"
           en: "UART 115200"

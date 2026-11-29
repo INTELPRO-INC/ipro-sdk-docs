@@ -16,7 +16,7 @@ migrate_from: []
 
     ---
 
-    RISC-V RV32IMAFC、LE Audio 対応の BLE 5.4、IEEE 802.15.4、ISP、ハードウェア MJPEG を備えます。本リリースでは 40 個のアプリケーションの対象チップです。
+    RISC-V RV32IMAFC、LE Audio 対応の BLE 5.4、IEEE 802.15.4、ISP、ハードウェア MJPEG を備えます。本リリースでは 41 個のアプリケーションの対象チップです。
 
 -   :material-brain:{ .lg } **[IPRO7AI](chips/ipro7ai.md)**
 

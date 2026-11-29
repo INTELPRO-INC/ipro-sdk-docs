@@ -28,6 +28,7 @@ nav:
   - "Home": index.md
   - "Get Started":
       - get-started/index.md
+      - "Start from Zero": get-started/from-zero.md
       - "Set Up Your Host": get-started/environment.md
       - "Windows Setup & VS Code": get-started/windows.md
       - "macOS / Linux Command Line": get-started/command-line.md

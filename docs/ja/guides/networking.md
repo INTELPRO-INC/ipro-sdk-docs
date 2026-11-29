@@ -345,6 +345,68 @@ Reef が Wi-Fi に接続する手段は IPRO6S FIN カードだけです。パ�
 
 チップ、ボード、書き込みについては [IPRO6S](../hardware/chips/ipro6s.md) を参照してください。
 
+## IPRO NOW：IPRO6 ボード間の直接通信 { #ipro-now }
+
+V2.4.1 から、`components/wireless/ipro_now` を使うと、IPRO6 シリーズのボード同士が**アクセスポイントを介さず、接続もせずに**データを送れます。各ボードの station インターフェースは未接続のまま同じチャネルにとどまり、データはユニキャストの 802.11 vendor action フレームで送られます。受信側の MAC が確認応答し、送信側の MAC が再送するため、通信範囲内の送信は確実に届きます。IPRO6M EVK の画像伝送 `apps/platform/ipro6m_evk_imagelink` はこれを使っており、カメラから LCD まで 30 fps、フレーム落ち 0 です。
+
+| 帯域幅 | スループット（IPRO6M EVK 2 枚、HT MCS7、1400 バイトのフレーム、同時送信 4 フレーム） |
+|---|---|
+| 20 MHz | 約 1950 フレーム／秒、21.8 Mbit/s |
+| 10 MHz | 約 1210 フレーム／秒、13.6 Mbit/s |
+| 5 MHz（デフォルト） | 約 650 フレーム／秒、7.3 Mbit/s。チャネルが狭くノイズが少ないため、到達距離が長くなります |
+
+**アプリケーションへの追加**：アプリケーションの `.config` に次の行を書きます（個々のアプリケーションの `.config` には Kconfig の `depends on` やデフォルト値が適用されないため、すべての行が必要です）。`CONFIG_IPRO6=y`、`CONFIG_WIFI6=y` と FreeRTOS が必要です。
+
+```ini
+CONFIG_COMPONENTS_IPRO_NOW_ENABLE=y
+CONFIG_WIFI_RAW_LONG_CNT=4        # 同時に送信中にできるフレーム数
+CONFIG_WIFI_RAW_TXFRAME_CNT=6     # フレームディスクリプター：同時送信数 + 2
+CONFIG_IPRO_NOW_SHELL=y           # inow コマンド
+```
+
+**コンソールコマンド**（`CONFIG_IPRO_NOW_SHELL=y`。`ipro6m_evk_imagelink` では有効になっています）：
+
+| コマンド | 動作 |
+|---|---|
+| `inow init <チャネル> <レート> <同時送信数> auto [帯域幅]` | 起動します。例：`inow init 1 mcs7 4 auto`。`inow: up on channel 1, 5 MHz, rate mcs7, mac …` と表示されるので、各ボードのアドレスを控えておきます |
+| `inow peer add <アドレス>` | もう 1 枚のボードを通信相手として追加します。両方のボードで追加が必要です |
+| `inow send <アドレス> <個数> <バイト数>` | テスト送信。終了時にフレーム数、レート、確認応答の数を表示します |
+| `inow stat` | 受信側の統計：受信、損失、順序入れ替わりのフレーム数 |
+| `inow seek <アドレス>` | チャネルを 1 つずつ調べて、相手のいるチャネルを見つけます。`inow send` が `acked 0` と表示する場合、たいてい 2 枚が同じチャネルにいません |
+| `inow survey` | チャネル 1–11 の混雑度を測定します |
+| `inow bw 20\|10\|5` | 動作中に帯域幅を切り替えます（両方のボードで切り替えが必要です） |
+
+2 枚のボードを使った実際の操作手順と期待される出力は、パッケージの `components/wireless/ipro_now/README.md` を参照してください。
+
+**プログラムの書き方**：
+
+```c
+#include "ipro_now.h"
+
+static void on_recv(const ipro_now_recv_info_t *info, const uint8_t *data, size_t len, void *arg)
+{
+    /* Wi-Fi の受信タスクで実行される：データをコピーしてすぐに戻る */
+}
+
+void start(const uint8_t peer[6])
+{
+    ipro_now_config_t cfg = IPRO_NOW_CONFIG_DEFAULT();   /* チャネル 1、5 MHz、MCS7、自動ゲイン */
+
+    ipro_now_register_recv_cb(on_recv, NULL);
+    ipro_now_init(&cfg);
+    ipro_now_add_peer(peer);
+}
+```
+
+送信には `ipro_now_send(peer, buf, len, timeout_ms)` を使います。ペイロードは最大 1480 バイトで、Wi-Fi タスクより優先度の低いタスクから呼び出す必要があります。
+
+!!! warning "使う前に知っておくこと"
+    - **両端の帯域幅を同じにする必要があります**：5 MHz と 10 MHz は IPRO6 独自の狭帯域モードで、802.11 ではありません。同じ帯域幅の IPRO6 ボード同士でなければ互いに受信できません。一般的な Wi-Fi 機器はこれらのフレームを受信できませんが、そのエネルギーの影響は受けます。
+    - **チャネルで速度が決まります**：`inow survey` はチャネル 1–11 の混雑度を測定します。チャネル 0 を設定すると、最も空いているチャネルを自動的に選びます。片方でチャネルを選び、もう片方は seek で探してください。両方がそれぞれ survey を行わないでください。
+    - **出荷前に法規を確認してください**：同じ送信電力では、5 MHz チャネルの電力密度は 20 MHz より 6 dB 高くなります。対象市場の 2.4 GHz 規格（例：EN 300 328）の電力密度の上限を先に確認してください。
+
+API、帯域幅、送信電力の詳しい説明は、パッケージの `components/wireless/ipro_now/README.md` を参照してください。
+
 ## 本リリースの制限事項 { #limitations }
 
 - ネットワーク機能は FreeRTOS アプリケーションでのみ使用できます。Zephyr にはイーサネットドライバーも `ipronet_host` もありません。`zephyr/drivers/wifi` の Zephyr Wi-Fi ドライバーは IPRO6S のオンチップドライバーであり、本リリースでは IPRO6S は Zephyr でサポートされていません。[Zephyr RTOS](zephyr.md) を参照してください。

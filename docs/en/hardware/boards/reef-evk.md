@@ -70,7 +70,7 @@ To measure the IPRO7AI's current, unplug USB-C, connect an ammeter between JP2 p
 
 ## Quick start { #quick-start }
 
-At the end the board runs the out-of-box firmware `ipro7ai_reef_demo` and answers `reef selftest` on its console. The host needs the RISC-V toolchain (from INTELPRO), IntelProCube 0.7.0.1 (from [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases)), CMake 3.15 or later, GNU make and Python 3.8 or later; see [Get Started](../../get-started/index.md).
+At the end the board runs the out-of-box firmware `ipro7ai_reef_demo` and answers `reef selftest` on its console. The host needs the RISC-V toolchain (downloaded from GitHub), IntelProCube 0.7.0.1 (from [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases)), CMake 3.15 or later, GNU make and Python 3.8 or later; see [Get Started](../../get-started/index.md).
 
 <div class="ipro-steps" markdown>
 
@@ -236,7 +236,7 @@ These 9 applications (11 configurations) build and run on the Reef; each has an 
 
 A `DEFCONFIG=` build goes to `build_<name>/build_out/`, where the name is the file name without `defconfig_`: `defconfig_reef` builds into `build_reef/`.
 
-Two Thread applications also have a Reef V4 configuration, `defconfig_reef`: `ipro7_uart_rcp`, the radio co-processor of the IPRO6S Thread Border Router, and `ipro_thread_ftd_cli`, a Thread device. In V2.4.0 they are checked by building only; see [Thread](../../examples/index.md#thread).
+Two Thread applications also have a Reef V4 configuration, `defconfig_reef`: `ipro7_uart_rcp`, the radio co-processor of the IPRO6S Thread Border Router, and `ipro_thread_ftd_cli`, a Thread device. For now they are checked by building only; see [Thread](../../examples/index.md#thread).
 
 ## USB identities { #usb-ids }
 

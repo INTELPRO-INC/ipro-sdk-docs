@@ -11,7 +11,7 @@ IPRO6S 經典藍牙（BR/EDR）Serial Port Profile：手機或電腦配對後開
 
 | 項目 | 內容 |
 |---|---|
-| 原始碼 | [`apps/bluetooth/classic/ipro6s_bt_spp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/bluetooth/classic/ipro6s_bt_spp) |
+| 原始碼 | [`apps/bluetooth/classic/ipro6s_bt_spp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/bluetooth/classic/ipro6s_bt_spp) |
 | 板卡與設定 | IPRO6S EVK（`defconfig_evk`） |
 | 主控台 | UART 115200 |
 | 建置 | `make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ IPRO6S 經典藍牙（BR/EDR）Serial Port Profile：手機或電腦配對後開
 ## README { #readme }
 
 !!! note "README 原文"
-    以下是應用隨附的 README（SDK V2.4.0），保留原文、未翻譯；只替換了不適合公開的內容。
+    以下是應用隨附的 README（SDK V2.4.1），保留原文、未翻譯；只替換了不適合公開的內容。
 
 <!-- verbatim:start -->
 

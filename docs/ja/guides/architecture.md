@@ -12,7 +12,7 @@ migrate_from:
 
 # システムアーキテクチャ
 
-1 つのソースツリーで 2 種類のチップと 2 種類の RTOS に対応します。`apps/` 以下の 46 個の FreeRTOS アプリケーション（IPRO7 と IPRO7AI 用が 40 個、IPRO6S 用が 6 個）と、IPRO7 用の Zephyr v4.4.0 モジュールです。どちらの経路も HAL、SoC ドライバー、ビルド済みライブラリを共有します。ビルドの流れとメモリレイアウトは[ビルドシステムと設定](build-system.md)を参照してください。
+1 つのソースツリーで 2 種類のチップと 2 種類の RTOS に対応します。`apps/` 以下の 49 個の FreeRTOS アプリケーション（IPRO7 と IPRO7AI 用が 41 個、IPRO6 シリーズ用が 8 個）と、IPRO7 用の Zephyr v4.4.0 モジュールです。どちらの経路も HAL、SoC ドライバー、ビルド済みライブラリを共有します。ビルドの流れとメモリレイアウトは[ビルドシステムと設定](build-system.md)を参照してください。
 
 !!! abstract "要点"
     - レイヤー：アプリケーション（`apps/`）→ コンポーネント（`components/`）→ RTOS（FreeRTOS V11.1.0 または Zephyr v4.4.0）→ BSP（`bsp/`）→ チップ。
@@ -51,10 +51,10 @@ flowchart TB
 
 | | FreeRTOS | Zephyr |
 |---|---|---|
-| アプリケーションとサンプル | `apps/` 以下の 46 個のアプリケーション | `zephyr/samples/` の SDK サンプルと Zephyr アップストリームのサンプル。ドライバーテストは `zephyr/tests/` |
+| アプリケーションとサンプル | `apps/` 以下の 49 個のアプリケーション | `zephyr/samples/` の SDK サンプルと Zephyr アップストリームのサンプル。ドライバーテストは `zephyr/tests/` |
 | ビルド | `make -C apps/<category>/<app>` または `./build_freertos.sh` | `tools/zephyr/bootstrap.sh` でワークスペースを作成し、`west build` を実行 |
 | チップ | IPRO7、IPRO7AI、IPRO6S | IPRO7、IPRO7AI |
-| ボード | IPRO7AI Reef EVK（11 個のアプリケーションで 13 構成）と他の INTELPRO ボード | `ipro7_evb`、`ipro7ai_evk`。本リリースには Reef のボード定義はありません |
+| ボード | IPRO7AI Reef EVK（12 個のアプリケーションで 14 構成）と他の INTELPRO ボード | `ipro7_evb`、`ipro7ai_evk`。本リリースには Reef のボード定義はありません |
 | BLE | Zephyr v4.4 ホストを移植レイヤー経由で FreeRTOS 上で動かし、IPRO BLE コントローラー（ビルド済みライブラリ）と組み合わせます。IPRO6S のコントローラーは BR/EDR にも対応します | Zephyr のホストと同じコントローラーアーカイブ |
 | IEEE 802.15.4／Thread | OpenThread（ソースコード）と IPRO7 の 802.15.4 MAC（ビルド済みライブラリ）。IPRO7 では RCP と Thread デバイス、IPRO6S では Thread Border Router | Zephyr の IEEE 802.15.4 ドライバーと OpenThread |
 | 低消費電力、カメラ、オーディオコーデック、USB、SD ホスト、イーサネット、NPU | 提供 | 未対応 |
@@ -96,21 +96,21 @@ IPRO7 がネットワークに接続する方法と、SDIO リンクの反対側
 ## ディレクトリ構成 { #directory }
 
 ```text
-IPRO-SDK-V2.4.0/
-├── apps/                    FreeRTOS アプリケーション（46 個）
+IPRO-SDK-V2.4.1/
+├── apps/                    FreeRTOS アプリケーション（49 個）
 │   ├── ai/                  NPU と Edge AI のアプリケーション
 │   ├── bluetooth/ble/       BLE のサンプル
 │   ├── bluetooth/classic/   IPRO6S の Bluetooth Classic（SPP、A2DP シンク）
 │   ├── bluetooth/le_audio/  LE Audio ヘッドセット
 │   ├── multimedia/          USB ウェブカメラ、JPEG デコード、PDM 録音、クラウド音声
-│   ├── networking/thread/   Thread Border Router（IPRO6S）、RCP と Thread デバイス（IPRO7）
-│   ├── platform/            チップとボードのリファレンス、IPRO6S Wi-Fi。common/ には共通の OTA コード
+│   ├── networking/thread/   Thread Border Router（IPRO6S）、RCP、Thread デバイス、802.15.4 パケットキャプチャ（IPRO7）
+│   ├── platform/            チップとボードのリファレンス、IPRO6S Wi-Fi、IPRO6M EVK。common/ には共通の OTA コード
 │   ├── test/                ドライバーテスト、ハードウェアの立ち上げ確認、ベンチマーク（19 個）
 │   └── turnkey/common/      共通の USB コンソールコード
 ├── bsp/                     HAL、SoC ドライバー（ipro7_soc、ipro6_soc）、ボード設定、リンカースクリプト
 ├── components/              ミドルウェアとライブラリ
 ├── cmake/                   ツールチェーンの検出、ビルドマクロ、autoconf.h ジェネレーター
-├── tools/                   serial_monitor.py、create_ota.py、teach_web/、zephyr/ スクリプト、同梱の CMake、Android サンプルアプリのソース
+├── tools/                   serial_monitor.py、create_ota.py、ipro_dl.py、teach_web/、wifi/imagelink/、ipro6m_evk_bench/、zephyr/ スクリプト、同梱の CMake、Android サンプルアプリのソース
 ├── zephyr/                  Zephyr モジュール：boards、soc、dts、drivers、samples、tests
 ├── build_freertos.sh        FreeRTOS のビルド、書き込み、モニターのフロントエンド
 ├── project.build            各アプリケーションの Makefile から呼ばれるビルドドライバー

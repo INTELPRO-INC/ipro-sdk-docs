@@ -11,7 +11,7 @@ OpenThread RCP: the IPRO7's 802.15.4 radio, driven by a Thread host over Spinel 
 
 | Item | Details |
 |---|---|
-| Source | [`apps/networking/thread/ipro7_uart_rcp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/networking/thread/ipro7_uart_rcp) |
+| Source | [`apps/networking/thread/ipro7_uart_rcp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/networking/thread/ipro7_uart_rcp) |
 | Boards and configs | Reef V4 (`defconfig_reef`) |
 | Console | UART 115200 |
 | Build | Reef: `make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` |
@@ -19,7 +19,7 @@ OpenThread RCP: the IPRO7's 802.15.4 radio, driven by a Thread host over Spinel 
 ## README { #readme }
 
 !!! note "The README as shipped"
-    Below is the README that ships with the application (SDK V2.4.0), as written; only content unfit for publication was replaced.
+    Below is the README that ships with the application (SDK V2.4.1), as written; only content unfit for publication was replaced.
 
 <!-- verbatim:start -->
 

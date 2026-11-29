@@ -17,7 +17,7 @@ migrate_from:
 | ホスト | bash が使える macOS または Linux、または Windows x64 |
 | 権限 | パッケージのインストールと `/opt/toolchain/` への書き込みには管理者権限が必要です |
 | ネットワーク | SDK のダウンロードに必要です。Windows の Online Setup には GitHub へのアクセスが必要です |
-| 別途入手するもの | RISC-V ツールチェーン：macOS／Linux 用は INTELPRO から入手し、Windows では Online Setup がインストールします |
+| 別途入手するもの | RISC-V ツールチェーン：macOS／Linux 用は GitHub からダウンロードし、Windows では Online Setup がインストールします |
 | 書き込みツール | IntelProCube 0.7.0.1：[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) からダウンロードします。[IntelProCube のインストール](#intelprocube)を参照してください。Windows では Online Setup がインストールします |
 | ハードウェア | IPRO7AI Reef EVK、USB-C ケーブル、コンソールケーブル。[必要なもの](index.md#what-you-need) を参照してください |
 
@@ -25,32 +25,32 @@ migrate_from:
 
 <div class="ipro-steps" markdown>
 
-1. **ダウンロードします：** [IPRO-SDK-V2.4.0 リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) から `IPRO-SDK-V2.4.0.tar.gz` をダウンロードし、そのページに掲載されている SHA-256 を控えておきます。
+1. **ダウンロードします：** [IPRO-SDK-V2.4.1 リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1) から `IPRO-SDK-V2.4.1.tar.gz` をダウンロードし、そのページに掲載されている SHA-256 を控えておきます。
 
 2. **ダウンロードしたファイルを検証します：**
 
     === "macOS"
 
         ```bash
-        shasum -a 256 IPRO-SDK-V2.4.0.tar.gz
+        shasum -a 256 IPRO-SDK-V2.4.1.tar.gz
         ```
 
     === "Linux"
 
         ```bash
-        sha256sum IPRO-SDK-V2.4.0.tar.gz
+        sha256sum IPRO-SDK-V2.4.1.tar.gz
         ```
 
     === "Windows"
 
         ```powershell
-        Get-FileHash .\IPRO-SDK-V2.4.0.tar.gz -Algorithm SHA256
+        Get-FileHash .\IPRO-SDK-V2.4.1.tar.gz -Algorithm SHA256
         ```
 
-    表示される 64 文字の 16 進数が、リリースページの値と一致する必要があります（大文字と小文字は区別しません）。V2.4.0 の値は次のとおりです。
+    表示される 64 文字の 16 進数が、リリースページの値と一致する必要があります（大文字と小文字は区別しません）。V2.4.1 の値は次のとおりです。
 
     ```text
-    4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982  IPRO-SDK-V2.4.0.tar.gz
+    c491e0c80599eaaf2d256a2d20a397ced11410472e5fc2f2eb08b7fc0c027df9  IPRO-SDK-V2.4.1.tar.gz
     ```
 
     一致しない場合は、もう一度ダウンロードしてください。
@@ -60,16 +60,16 @@ migrate_from:
     === "macOS / Linux"
 
         ```bash
-        tar xzf IPRO-SDK-V2.4.0.tar.gz
-        cd IPRO-SDK-V2.4.0
+        tar xzf IPRO-SDK-V2.4.1.tar.gz
+        cd IPRO-SDK-V2.4.1
         cat VERSION.txt
         ```
 
     === "Windows"
 
         ```powershell
-        tar -xzf .\IPRO-SDK-V2.4.0.tar.gz
-        Get-Content .\IPRO-SDK-V2.4.0\VERSION.txt
+        tar -xzf .\IPRO-SDK-V2.4.1.tar.gz
+        Get-Content .\IPRO-SDK-V2.4.1\VERSION.txt
         ```
 
     `VERSION.txt` の内容：
@@ -77,14 +77,14 @@ migrate_from:
     ```text
     IPRO SDK Release
     ========================================
-    IPRO7: IPRO-SDK-V2.4.0
-    IPRO6: IPRO-SDK-V2.4.0
+    IPRO7: IPRO-SDK-V2.4.1
+    IPRO6: IPRO-SDK-V2.4.1
 
-    Release Date: 2026-11-19
+    Release Date: 2026-11-29
     Base Commit: …
     ```
 
-    `IPRO-SDK-V2.4.0/` が SDK ルート（このサイトでは `<SDK>`）で、`apps/`、`bsp/`、`components/`、`build_freertos.sh`、`VERSION.txt` が入っています。
+    `IPRO-SDK-V2.4.1/` が SDK ルート（このサイトでは `<SDK>`）で、`apps/`、`bsp/`、`components/`、`build_freertos.sh`、`VERSION.txt` が入っています。
 
 </div>
 
@@ -128,15 +128,33 @@ migrate_from:
 
 <div class="ipro-steps" markdown>
 
-1. **デフォルトのパスに配置します。**
+1. **ダウンロードしてデフォルトのパスに配置します。** ツールチェーンは [ipro-toolchain の GitHub リリース](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816)（14.2.1）にあります。
 
-    === "macOS / Linux"
+    === "macOS"
 
-        INTELPRO から入手したアーカイブを、次のファイルが存在するように展開します：
+        Apple シリコンと macOS 26 以降が必要です。
 
-        ```text
-        /opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc
+        ```bash
+        curl -LO https://github.com/INTELPRO-INC/ipro-toolchain/releases/download/v14.2.1-20240816/IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz
+        shasum -a 256 IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz
+        sudo mkdir -p /opt/toolchain
+        sudo tar xzf IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz -C /opt/toolchain
         ```
+
+        `shasum` は `f0ec4296eab0db543eb0589c7b0de8e929115afc65e13d7019c47aa7c5fdd03e` と表示するはずです。ブラウザーでダウンロードした場合は、展開する前に `xattr -d com.apple.quarantine IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz` を実行します。展開すると `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` ができます。
+
+    === "Linux"
+
+        x86-64 用で、`libgmp10`、`libmpfr6`、`libmpc3` が必要です。
+
+        ```bash
+        curl -LO https://github.com/INTELPRO-INC/ipro-toolchain/releases/download/v14.2.1-20240816/IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz
+        sha256sum IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz
+        sudo mkdir -p /opt/toolchain
+        sudo tar xzf IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz -C /opt/toolchain
+        ```
+
+        `sha256sum` は `358484fd764a4398c16c0096a93a04d16145c31aba7d8607592ea123b54caaf9` と表示するはずです。展開すると `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` ができます。
 
     === "Windows"
 
@@ -321,7 +339,7 @@ Project: ipro7ai_reef_demo  (platform/ipro7ai_reef_demo)
 
 | 作業 | macOS／Linux | Windows |
 |---|---|---|
-| ツールのインストール | システムのパッケージマネージャーに加え、INTELPRO から入手するツールチェーンと、GitHub からダウンロードする IntelProCube | Online Setup（ツールチェーン、CMake / Ninja / Python、IntelProCube、OpenOCD、VS Code Extension） |
+| ツールのインストール | システムのパッケージマネージャーに加え、GitHub からダウンロードするツールチェーンと IntelProCube | Online Setup（ツールチェーン、CMake / Ninja / Python、IntelProCube、OpenOCD、VS Code Extension） |
 | ビルド | `make -C apps/<category>/<app>` または `./build_freertos.sh` | VS Code Extension の `IPRO: Build` |
 | 書き込み | IntelProCube のコマンドラインツール、または `./build_freertos.sh … flash` | `ipro_iot_tool.exe` |
 | コンソール | `screen` や `picocom` などのターミナルプログラム、`tools/serial_monitor.py` | PuTTY などのターミナルプログラム、または Extension の Serial Monitor |

@@ -23,7 +23,7 @@ Reef のコンソールは U6 デバッグコネクターの UART0（GPIO20 TX /
 | 3.3 V USB-UART ケーブル（U6 のピン 2、3、4 に接続） | macOS は `/dev/cu.usbserial-XXXX`、Linux は `/dev/ttyUSB0`、Windows は `COM5` などのポート |
 | IPRO Debug Probe（ピン配列を反転したケーブルで U6 に接続） | `IPRO7 CMSIS_DAP` として認識され、2 つの CDC ポートが現れます。名前が `02` で終わるポートが Reef のコンソール（例：`/dev/cu.usbmodemXXXX02`）、`04` は CCI ブリッジです |
 
-ボーレートは、アプリケーションの設定ファイルの `CONFIG_PLATFORM_UART_BAUDRATE` です。未設定の場合は 115200 です。Reef 用の設定はすべて 115200 で、例外は `ipro7_jpeg_decode` の `defconfig_reef`（921600）だけです。他のボード用の設定では、`ipro7ai_evk_demo`、`ipro7ai_evk_launcher`、`ipro7ai_evk_rps`、`ipro_speaker_recog`、`ipro7_uvc_cam`、`ipro7_jpeg_decode`、`ipro_epd_el036` の `.config` も 921600 を使います。フレーム形式は 8N1、フロー制御なしです。
+ボーレートは、アプリケーションの設定ファイルの `CONFIG_PLATFORM_UART_BAUDRATE` です。未設定の場合は 115200 です。Reef 用の設定はすべて 115200 で、例外は `ipro7_jpeg_decode` の `defconfig_reef`（921600）と、802.15.4 パケットキャプチャ `ipro7_154_sniffer`（2,000,000。[802.15.4 パケットキャプチャ](../guides/thread-matter.md#sniffer)を参照）です。他のボード用の設定では、`ipro7ai_evk_demo`、`ipro7ai_evk_launcher`、`ipro7ai_evk_rps`、`ipro_speaker_recog`、`ipro7_uvc_cam`、`ipro7_jpeg_decode`、`ipro_epd_el036` の `.config` も 921600 を使います。フレーム形式は 8N1、フロー制御なしです。
 
 <div class="ipro-steps" markdown>
 
@@ -115,10 +115,45 @@ Reef のコンソールは U6 デバッグコネクターの UART0（GPIO20 TX /
 
 **boot2 の USB ダウンロードモード**：boot2 付きで書き込んだイメージ（例：`ipro_ble_remote` の Reef OTA ビルド）は、`reboot_usb [code]` で boot2 の USB ダウンロードモードに再起動できます。`reboot to boot2 USB download (HBN_RSV3=0x555342FF)` と表示されます。`code` は boot2 の待ち時間を指定します（`0x01` で 2 秒、`0x02` で 5 秒、`0xFF` で無期限。デフォルトは `0xFF`）。OTA パッケージの検証に失敗した場合も、boot2 はこの USB レスキューモードで停止します。SDK には USB 経由で書き込むためのホストツールは含まれていません。書き直すには、上記の UART による方法のいずれかでダウンロードモードに入ってください。
 
+## 辞書式ログ { #dictionary-log }
+
+V2.4.1 から `CONFIG_IPRO_LOG_DICT`（デフォルトは無効）を有効にできます。有効にすると、`IPRO_LOGE/W/I/D/V` はテキストを送らず、短いバイナリレコード（レベル、タイムスタンプ、タスク、TAG、フォーマット文字列の ID と引数）を送ります。フォーマット文字列は、ボードに書き込まれない ELF のセクション（`.ipro_logfmt`）に残るため、フラッシュ使用量と UART の通信量が減ります。`printf` とビルド済みライブラリ内のログは、これまでどおりテキストで出力されます。
+
+| 実測（IPRO7AI Reef V4、`ipro_ble_remote` の Reef 用設定） | テキストモード | 辞書モード |
+|---|---|---|
+| flash | 574,608 B | 560,416 B（−2.5%） |
+| 起動後 12 秒間の UART バイト数 | 20,041 B | 16,387 B（−18%） |
+
+<div class="ipro-steps" markdown>
+
+1. **有効にします。** アプリケーションの `.config` に `CONFIG_IPRO_LOG_DICT=y` の 1 行を追加するか、`ipro_ble_remote` に付属する設定をそのまま使います。
+
+    ```bash
+    make -C apps/bluetooth/ble/ipro_ble_remote DEFCONFIG=defconfig_dictlog
+    ```
+
+    **期待される結果**：ビルドが成功し、`build_dictlog/build_out/` に出力されます。
+
+2. **フォーマット文字列がフラッシュに入っていないことを確認します。**
+
+    ```bash
+    /opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-readelf -S \
+        apps/bluetooth/ble/ipro_ble_remote/build_dictlog/build_out/ipro_ble_remote_IPRO7.elf | grep ipro_logfmt
+    ```
+
+    **期待される結果**：`.ipro_logfmt  PROGBITS  00000000 …` という 1 行が表示されます。アドレスが 0 で、フラグ欄に `A` がないことは、ボードに書き込まれないことを示します。
+
+3. **ログを確認します。** IPRO Workbench 0.4.0 のシリアルモニターは、今回のビルドの ELF を自動的に使い、レコードをテキストモードと同じ行に復元します。ボードがこの ELF とは別のファームウェアを実行している場合は、誤ったテキストを表示する代わりに、このビルドを書き込むよう案内します。
+
+</div>
+
+!!! note "IPRO Workbench 0.4.0 が必要です"
+    一般的なシリアルターミナルでは、辞書レコードはバイナリの文字化けとして表示されます。IPRO Workbench 0.4.0 は SDK V2.4.1 の後にリリースされます。それまではテキストモードのままにしてください。フォーマット文字列は文字列リテラルである必要があります。制限事項とレコード形式は、パッケージの `components/utils/README_LOG.md` を参照してください。
+
 ## GDB とデバッグプローブ { #gdb-debugging }
 
-!!! info "V2.4.0 には含まれていません"
-    JTAG によるオンターゲットデバッグ用の OpenOCD 設定と手順は V2.4.0 には含まれていません。INTELPRO にお問い合わせください。
+!!! info "V2.4.1 には含まれていません"
+    JTAG によるオンターゲットデバッグ用の OpenOCD 設定と手順は V2.4.1 には含まれていません。INTELPRO にお問い合わせください。
 
 - **ELF にはデバッグ情報があります**：デフォルトのビルドは `-g3 -Os` でコンパイルするため、`<build dir>/build_out/<app>_IPRO7.elf` はツールチェーンの `riscv64-unknown-elf-addr2line` や `riscv64-unknown-elf-gdb` でオフライン解析に使えます。書き込む `.bin` にはシンボルがありません。
 - **ビルド済みライブラリにはデバッグ情報がありません**：IPRO BLE コントローラー、RF、AI、ISP、LC3、低消費電力フレームワークのライブラリはデバッグ情報が削除され、シンボル名だけが残っています。そのため、これらのソースをステップ実行することはできません。
@@ -155,7 +190,7 @@ CPU 例外が発生すると、デフォルトの例外ハンドラーがコン�
 </div>
 
 !!! warning "`==DUMP_READY:2000000==` が繰り返し表示される"
-    `ipro7ai_reef_demo` と `ipro_reef_teach` の `.config` は `CONFIG_EXCEPTION_DUMP=y` を設定しています。上記の診断情報の後、ホストツールがメモリを読み出すのを待つため、コンソールには `==DUMP_READY:2000000==` が約 10 秒ごとに最大 5 分間表示されます。このホストツールは V2.4.0 には含まれていません。上に表示された診断情報を保存してから SW2 を押してリセットしてください。待機が不要な場合は、`.config` で `CONFIG_EXCEPTION_DUMP=n` を設定して再ビルドしてください。
+    `ipro7ai_reef_demo` と `ipro_reef_teach` の `.config` は `CONFIG_EXCEPTION_DUMP=y` を設定しています。上記の診断情報の後、ホストツールがメモリを読み出すのを待つため、コンソールには `==DUMP_READY:2000000==` が約 10 秒ごとに最大 5 分間表示されます。このホストツールは V2.4.1 には含まれていません。上に表示された診断情報を保存してから SW2 を押してリセットしてください。待機が不要な場合は、`.config` で `CONFIG_EXCEPTION_DUMP=n` を設定して再ビルドしてください。
 
 | 設定 | 効果 |
 |---|---|
@@ -228,7 +263,7 @@ Reef の出荷時ファームウェア `ipro7ai_reef_demo` にはセルフテス
 | 症状 | 原因 | 対処 |
 |---|---|---|
 | `No cmake found`、または macOS で `tools/cmake` が実行できない | システムに CMake がありません。同梱の `tools/cmake/` は Linux x86-64 のバイナリです | CMake 3.15 以降（Zephyr では 3.20 以降。例：`brew install cmake`）をインストールして `PATH` に追加し、`cmake --version` で確認します |
-| `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` が見つからない | ツールチェーンが未インストール、または別の場所にインストールされています | ツールチェーンは INTELPRO から入手してください。別の場所にある場合は `export CROSS_COMPILE=<path>/bin/riscv64-unknown-elf-` を実行します |
+| `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` が見つからない | ツールチェーンが未インストール、または別の場所にインストールされています | [開発環境の準備](../get-started/environment.md#toolchain)に従ってツールチェーンをインストールしてください。別の場所にある場合は `export CROSS_COMPILE=<path>/bin/riscv64-unknown-elf-` を実行します |
 | `[ipro_ble_controller] CONFIG_EM_SIZE must match …` | `.config` に `CONFIG_EM_SIZE` がありません | `CONFIG_EM_SIZE` を追加します（同梱のアプリケーションは 16 または 32 を使用） |
 | `bt54_iso2 needs at least 32 KB EM` | LE Audio の設定で EM が 16 KB になっています | `CONFIG_EM_SIZE=32` を設定します |
 | `unsupported variant` または `unsupported feature profile` | コントローラーの設定が同梱の組み合わせにありません | `CONFIG_IPRO_BLE_CTLR_LIB` には `link1_periph`、`link1`、`link2`、`link4` のいずれか、`CONFIG_IPRO_BLE_CTLR_FEATURE` には `bt52` または `bt54_iso2` を使います |

@@ -32,7 +32,7 @@ migrate_from: []
 
     ---
 
-    V2.4.0 の追加内容と修正、および過去のリリース履歴とその既知の問題。
+    V2.4.1 の追加内容と修正、および過去のリリース履歴とその既知の問題。
 
 -   :material-frequently-asked-questions:{ .lg } **[よくある質問](faq.md)**
 

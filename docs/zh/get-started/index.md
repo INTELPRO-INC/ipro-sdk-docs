@@ -8,6 +8,9 @@ migrate_from: []
 
 依下列順序完成，就能從一台新電腦開始，在 IPRO7AI Reef EVK V4.0 上建置、燒錄並執行開箱韌體 `ipro7ai_reef_demo`，再以 `reef selftest` 確認板上功能。本站的操作步驟都以這塊板子為準；IPRO7 EVB、IPRO7AI EVK、IPRO6S EVK 與 IPRO7 Arduino 板的應用需要對應的板子，請洽 INTELPRO。
 
+!!! tip "只想照著做一遍？"
+    [從 0 開始（懶人包）](from-zero.md)把下面各篇的必要步驟濃縮成一頁：安裝 IPRO Workbench、裝好 SDK、燒錄開箱韌體並自我檢查，再建立、修改並執行自己的第一個應用程式。
+
 ## 需要準備 { #what-you-need }
 
 | 項目 | 說明 | 取得方式 |
@@ -16,9 +19,9 @@ migrate_from: []
 | USB-C 線 | 板子唯一的電源輸入；要能傳資料（板上 USB 裝置功能會用到） | 自備 |
 | 主控台線（二擇一） | 3.3 V 的 USB 轉 UART 轉接器，以 SH1.0 6 pin 插頭接 U6；或 IPRO Debug Probe，以兩端腳序對調的排線接 U6 | 轉接器自備；Debug Probe 向 INTELPRO 索取 |
 | 主機 | macOS 或 Linux（bash）可使用 SDK 全部的命令列工具；Windows 以安裝程式、VS Code Extension 與 `build_freertos.ps1` 開發 | — |
-| RISC-V 工具鏈 | GCC 14（Windows 為 GCC 13.1.1），`riscv64-unknown-elf-gcc` | macOS／Linux 版向 INTELPRO 索取；Windows 版由安裝程式安裝 |
+| RISC-V 工具鏈 | GCC 14（Windows 的 Online Setup 安裝 GCC 13.1.1），`riscv64-unknown-elf-gcc` | [GitHub Release](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816)（14.2.1；macOS 版需要 macOS 26 以上）；Windows 版也由安裝程式安裝 |
 | IntelProCube 0.7.0.1 | 燒錄工具：`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe` | [GitHub Release](https://github.com/INTELPRO-INC/ipro-cube/releases)；Windows 版也由安裝程式安裝 |
-| SDK | `IPRO-SDK-V2.4.0.tar.gz` | [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) |
+| SDK | `IPRO-SDK-V2.4.1.tar.gz` | [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1) |
 | 選用 | OV5640 FLEX-24 相機模組、microSD 卡、8 Ω 喇叭（接 J_SPK）、耳機 | 自備；用來完成自我檢查的相機、卡槽與喇叭項目 |
 
 主控台線的接法見 [IPRO7AI Reef EVK：除錯排座 U6](../hardware/boards/reef-evk.md#debug-connector)。

@@ -11,7 +11,7 @@ IPRO6S を Bluetooth スピーカーにします。A2DP sink で SBC を 16 ビ�
 
 | 項目 | 内容 |
 |---|---|
-| ソースコード | [`apps/bluetooth/classic/ipro6s_bt_a2dp_sink`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/bluetooth/classic/ipro6s_bt_a2dp_sink) |
+| ソースコード | [`apps/bluetooth/classic/ipro6s_bt_a2dp_sink`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/bluetooth/classic/ipro6s_bt_a2dp_sink) |
 | ボードと設定 | IPRO6S EVK（`defconfig_evk`） |
 | コンソール | UART 115200 |
 | ビルド | `make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ IPRO6S を Bluetooth スピーカーにします。A2DP sink で SBC を 16 ビ�
 ## README { #readme }
 
 !!! note "README の原文"
-    以下はアプリケーションに付属する README（SDK V2.4.0）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
+    以下はアプリケーションに付属する README（SDK V2.4.1）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
 
 <!-- verbatim:start -->
 

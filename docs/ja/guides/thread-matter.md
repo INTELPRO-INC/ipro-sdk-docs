@@ -15,7 +15,7 @@ Thread は FreeRTOS と Zephyr RTOS の両方で使えます。FreeRTOS では�
     - **Thread（FreeRTOS）**：OpenThread（Thread 1.4）のソースコードは `components/wireless/thread` にあります。`ipro6s_thread_border_router`（IPRO6S EVK、`defconfig_evk`）、`ipro7_uart_rcp` と `ipro_thread_ftd_cli`（Reef V4、`defconfig_reef`）で Border Router の環境一式になります。
     - **Thread Border Router**：IPRO6S が OpenThread ホストを実行し、UART（Spinel）で Reef V4 上の RCP を使い、Wi-Fi で IP ネットワークに接続します。Wi-Fi と Thread はコンソールから設定します。リファレンスデザインであり、Thread 認証を取得した製品ではありません。
     - **Thread（Zephyr RTOS）**：サンプルのボードは `ipro7_evb`。Zephyr の OpenThread シェルサンプル用の設定フラグメントを `zephyr/samples/ieee802154_shell/` に同梱しています。
-    - **Matter**：V2.4.0 には含まれていません。Matter スタック、アプリケーション、ビルドコマンドはありません。INTELPRO にお問い合わせください。
+    - **Matter**：V2.4.1 には含まれていません。Matter スタック、アプリケーション、ビルドコマンドはありません。INTELPRO にお問い合わせください。
     - このページのいかなる記述も、本リリースが Thread または Matter の認証を取得していることを意味するものではありません。
 
 ## 提供状況 { #overview }
@@ -166,6 +166,30 @@ IPRO6S の UART1 を使います。1,000,000 baud、8N1、フロー制御なし�
 | Border Router からは応答があるが、コンピューターからはない | コンピューターに OMR プレフィックスへのルートがない | macOS：次のルーター広告を待つか、Wi-Fi をオフにしてからオンにします。Linux：上記の `accept_ra_rt_info_max_plen` の設定。アクセスポイントが Wi-Fi クライアント間の IPv6 マルチキャストを遮断していないか確認します |
 
 詳しい手順、コンソールコマンド、構成キーは [`ipro6s_thread_border_router`](../examples/ipro6s_thread_border_router.md)、[`ipro7_uart_rcp`](../examples/ipro7_uart_rcp.md)、[`ipro_thread_ftd_cli`](../examples/ipro_thread_ftd_cli.md) を参照してください。
+
+## 802.15.4 パケットキャプチャ { #sniffer }
+
+V2.4.1 から、`apps/networking/thread/ipro7_154_sniffer` を使うと、1 枚の IPRO7 ボードを 802.15.4 のパケットキャプチャ装置にできます。受信のみを行い送信はしない（自動 ACK を無効にしたプロミスキャスモード）ため、聞いているネットワークに影響を与えません。受信した各フレームは、チャネル、RSSI、LQI、タイムスタンプとともに、コンソール UART 経由でバイナリレコードとしてコンピューターに送られます。FCS エラーのフレームもデフォルトで保持され、Wireshark が印を付けて表示します。
+
+<div class="ipro-steps" markdown>
+
+1. **ビルドします。** `make -C apps/networking/thread/ipro7_154_sniffer` を実行します。イメージは `build/build_out/ipro7_154_sniffer_IPRO7.bin` です。
+
+2. **書き込みます。** 他のアプリケーションと同じです。Reef V4 では `--chip-variant IPRO7AI` と IntelProCube の `partition_cfg_2M.toml` で書き込みます。
+
+3. **コンソールは 2,000,000 baud です**（`CONFIG_PLATFORM_UART_BAUDRATE`）。115200 で開くと文字化けしか表示されません。
+
+4. **キャプチャします。** IPRO Workbench 0.4.0 の **IPRO → 802.15.4 Packet Capture (Wireshark)…** でプローブの UART ポートとチャネルを選び、**Start Capture**、**Stop** をクリックします。ファイルは `~/IPRO/captures/802154-ch<N>-<date>-<time>.pcapng` に保存され、Wireshark がインストールされていればそのまま開きます。IPRO Workbench 0.4.0 は SDK V2.4.1 の後にリリースされます。それまでは、アプリの README にあるキャプチャのストリーム形式（同期コード `A5 15`、CRC-16/CCITT-FALSE）をもとに、読み取りプログラムを自分で書くことができます。
+
+</div>
+
+| コンソールコマンド | 動作 |
+|---|---|
+| `sniff start [11-26]` | キャプチャを開始します（チャネルも同時に指定できます） |
+| `sniff stop` | 停止して受信機をオフにします |
+| `sniff ch <11-26>` | チャネルを変更します。キャプチャ中でも変更できます |
+| `sniff status` | 状態を表示します |
+| `sniff badfcs on\|off` | FCS エラーのフレームを保持するかどうか（デフォルトは on） |
 
 ## OpenThread（Zephyr RTOS） { #openthread }
 

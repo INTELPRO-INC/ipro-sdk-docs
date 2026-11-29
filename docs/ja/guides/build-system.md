@@ -19,7 +19,7 @@ FreeRTOS アプリケーションは、`make` が CMake を駆動してビルド
     - `.config` はそのまま読み込まれます。Kconfig ファイルはオプションの説明にすぎず、`select`、`depends on`、デフォルト値は適用されません。唯一の例外は Reef の水晶発振子トリムで、`.config` に記載がない場合はビルドが 95 を設定します。
     - Reef 向けのビルドの多くは別構成です。`DEFCONFIG=defconfig_reef` を指定すると `build_reef/` にビルドされます。単に `make` を実行して Reef 向けにビルドされるのは `ipro7ai_reef_demo`、`ipro_reef_teach`、`ipro_agora_sentino` だけです。
     - リリースパッケージでは `make menuconfig` と `make defconfig` は動作しません。`.config` または `defconfig_*` ファイルをテキストエディターで編集してください。
-    - ツールチェーン（GCC 14、`/opt/toolchain/riscv_ipro7/`）は SDK に含まれていません。INTELPRO から入手してください。
+    - ツールチェーン（GCC 14、`/opt/toolchain/riscv_ipro7/`）は SDK に含まれていません。[GitHub](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816) からダウンロードしてください。
 
 ## ビルドの流れ { #build-pipeline }
 

@@ -1,6 +1,6 @@
 ---
 title: "IPRO6S"
-description: IPRO6S 的规格、V2.4.0 附带的六个应用（Wi-Fi、Thread Border Router、经典蓝牙）及其配置、构建与烧录，以及在 IPRO7AI Reef EVK 上作为 FIN Wi-Fi 卡的用法
+description: IPRO6S 的规格、V2.4.1 附带的六个 IPRO6S 应用（Wi-Fi、Thread Border Router、经典蓝牙）与两个 IPRO6M EVK 应用、IPRO NOW，它们的配置、构建与烧录，以及在 IPRO7AI Reef EVK 上作为 FIN Wi-Fi 卡的用法
 migrate_from:
   - "hardware.html#ipro6s"
   - "architecture.html#dual-chip"
@@ -10,12 +10,12 @@ migrate_from:
 
 # IPRO6S
 
-IPRO6S 是内置 Wi-Fi 与蓝牙（LE 5.4 + BR/EDR）的 RISC-V SoC，与 IPRO7 使用同一套 SDK 源代码树和同一套工具链构建。V2.4.0 附带六个 IPRO6S 应用：三个 Wi-Fi 应用，即独立联网的 `ipro6_demo`、把 Wi-Fi 经 SDIO 或 USB 桥接给主处理器的 `ipro6_if_wifi`，以及供 Linux 主机使用的 FullMAC 固件 `ipro6_fmac`；把 Thread 网络连接到 Wi-Fi 的 `ipro6s_thread_border_router`；以及经典蓝牙示例 `ipro6s_bt_spp` 与 `ipro6s_bt_a2dp_sink`。在 IPRO7AI Reef EVK 上，IPRO6S 是插在 microSD 卡座中的 FIN Wi-Fi 卡，经 SDIO 为 IPRO7AI 提供联网能力。
+IPRO6S 是内置 Wi-Fi 与蓝牙（LE 5.4 + BR/EDR）的 RISC-V SoC，与 IPRO7 使用同一套 SDK 源代码树和同一套工具链构建。V2.4.1 附带六个 IPRO6S 应用：三个 Wi-Fi 应用，即独立联网的 `ipro6_demo`、把 Wi-Fi 经 SDIO 或 USB 桥接给主处理器的 `ipro6_if_wifi`，以及供 Linux 主机使用的 FullMAC 固件 `ipro6_fmac`；把 Thread 网络连接到 Wi-Fi 的 `ipro6s_thread_border_router`；以及经典蓝牙示例 `ipro6s_bt_spp` 与 `ipro6s_bt_a2dp_sink`。另有两个以 IPRO6M EVK 为目标的应用：图传 `ipro6m_evk_imagelink` 与测量套件 `ipro6m_evk_bench`，以及 IPRO6 系列共用、无需接入点直接传输数据的 [IPRO NOW](../../guides/networking.md#ipro-now)。在 IPRO7AI Reef EVK 上，IPRO6S 是插在 microSD 卡座中的 FIN Wi-Fi 卡，经 SDIO 为 IPRO7AI 提供联网能力。
 
 <div class="ipro-facts" markdown>
 <div><strong>Wi-Fi</strong><span>芯片内置</span></div>
 <div><strong>RV32IMAFC</strong><span>与 IPRO7 相同的工具链</span></div>
-<div><strong>6</strong><span>IPRO6S 应用</span></div>
+<div><strong>8</strong><span>IPRO6 系列应用</span></div>
 <div><strong>ipro6</strong><span>烧录时的 <code>--chipname</code></span></div>
 </div>
 
@@ -47,9 +47,11 @@ CONFIG_FREERTOS_SUPPORT=y
 
 ## 本版本 SDK 支持 { #status }
 
-| 项目 | V2.4.0 |
+| 项目 | V2.4.1 |
 |---|---|
-| 应用 | `ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac`（`apps/platform/`）；`ipro6s_thread_border_router`（`apps/networking/thread/`）；`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`（`apps/bluetooth/classic/`） |
+| 应用 | `ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac`（`apps/platform/`）；`ipro6s_thread_border_router`（`apps/networking/thread/`）；`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`（`apps/bluetooth/classic/`）；IPRO6M EVK 的 `ipro6m_evk_imagelink`、`ipro6m_evk_bench`（`apps/platform/`） |
+| IPRO NOW | `components/wireless/ipro_now`：IPRO6 开发板之间无需接入点、无需连接，以 802.11 vendor action 帧传输数据，带宽 20、10 或 5 MHz，见 [IPRO NOW](../../guides/networking.md#ipro-now) |
+| IPRO6M EVK | 板级库 `components/board/ipro6m_evk`：ILI9341 面板、OV5640（30 fps）、JPEG 编码与解码到面板、按键、LED、eFuse 信息；C API 与 IPRO7AI EVK 库相同 |
 | Wi-Fi | MAC（`components/wireless/macsw`）、fhost API、wpa_supplicant 与 lwIP 适配层（`components/wireless/wifi6`）、RF 驱动（`components/wireless/rf/ipro6_rf`），均为按应用配置预编译的库 |
 | 低功耗 | DTIM 低功耗固件镜像 `bsp/hal/lp_framework/ipro6/prebuilt/ipro6_lpfw.bin`，由低功耗配置嵌入 |
 | Bluetooth | LE 5.4 + BR/EDR 控制器，预编译库 `libipro_ble_controller_ipro6s_link<N>_br[_release].a`，配合 Zephyr v4.4.0 Host；一条 BR/EDR 连接。见 [IPRO6S 经典蓝牙](../../guides/ble.md#ipro6s-btdm) |
@@ -65,6 +67,7 @@ CONFIG_FREERTOS_SUPPORT=y
 |---|---|---|
 | `ipro6_demo` | `defconfig_ipro6_lpwifi` | Wi-Fi Station 与 soft-AP、lwIP、shell，外加 DTIM 省电 |
 | | `defconfig_ipro6_lp` | 低功耗演示，不含 Wi-Fi |
+| | `defconfig_ipro6m_evk_lcd` | IPRO6M EVK 的 LCD、摄像头与 UVC（`components/board/ipro6m_evk`） |
 | | `defconfig_ipro6_lpwifi_ota` | `defconfig_ipro6_lpwifi` 加上 OTA 组件与控制台 UART 的 `ota_uart` 命令；用 boot2 与 IntelProCube 的 `chips/ipro6/partition/partition_cfg_2M.toml` 烧录 |
 | `ipro6_if_wifi` | `defconfig_ipro6_sdio` | Wi-Fi 桥接：主处理器经 SDIO 看到类似以太网的接口；Reef 的 FIN 卡固件 |
 | | `defconfig_ipro6_usb` | 同上，经 USB |
@@ -74,10 +77,12 @@ CONFIG_FREERTOS_SUPPORT=y
 | `ipro6s_thread_border_router` | `defconfig_evk` | Thread Border Router：OpenThread 主机经 UART1 使用外接 RCP，以 Wi-Fi 为骨干网络；Wi-Fi 与 Thread 在控制台中设置 |
 | `ipro6s_bt_spp` | `defconfig_evk` | 经典蓝牙 Serial Port Profile 回显服务器；不含 Wi-Fi |
 | `ipro6s_bt_a2dp_sink` | `defconfig_evk` | 经典蓝牙音箱：A2DP sink，SBC 解码后经 I2S 输出，AVRCP；不含 Wi-Fi |
+| `ipro6m_evk_imagelink` | `defconfig_ipro6m_evk` | 两块 IPRO6M EVK 之间的图传：OV5640 → 320×176 MJPEG → IPRO NOW → ILI9341，两块烧录同一份固件 |
+| `ipro6m_evk_bench` | `defconfig_ipro6m_evk` | IPRO6M EVK 测量套件：iperf 2 的 Wi-Fi 吞吐量，以及保持在七种电源状态之一；电脑端工具 `tools/ipro6m_evk_bench` |
 
 - V2.2.x 附带的 `ipro6_demo/defconfig_ipro6_lpwifi_ping` 需要 Wi-Fi 库源代码，V2.3.0 起不在软件包中。`ipro6_fmac/defconfig_ipro6_fmac_ap` 没有预编译的 Wi-Fi 库，无法从软件包构建，V2.4.0 起不在软件包中。
-- `ipro6_fmac` 的 Linux 主机端驱动未包含在 V2.4.0 中。
-- 这些应用都以 IPRO6S EVK 为目标（`CONFIG_BOARD="EVB"`）；在 Reef 上只有 `ipro6_if_wifi` 的 `defconfig_ipro6_sdio` 运行在 FIN 卡上。`ipro6s_thread_border_router` 另外需要一块运行 `ipro7_uart_rcp` 的 Reef V4 作为 RCP。
+- `ipro6_fmac` 的 Linux 主机端驱动未包含在 V2.4.1 中。
+- 除了 IPRO6M EVK 的配置（`defconfig_ipro6m_evk`、`defconfig_ipro6m_evk_lcd`），这些应用都以 IPRO6S EVK 为目标（`CONFIG_BOARD="EVB"`）；在 Reef 上只有 `ipro6_if_wifi` 的 `defconfig_ipro6_sdio` 运行在 FIN 卡上。`ipro6s_thread_border_router` 另外需要一块运行 `ipro7_uart_rcp` 的 Reef V4 作为 RCP。
 
 ## 构建 { #build }
 
@@ -110,7 +115,7 @@ CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
 需要：
 
 - IPRO6S EVK、2.4 GHz 天线、IPRO Debug Probe 及其 UART 排线、USB-C 电源。
-- 按[准备开发环境](../../get-started/environment.md)安装的工具链，以及 SDK V2.4.0（下文写作 `<SDK>`）。
+- 按[准备开发环境](../../get-started/environment.md)安装的工具链，以及 SDK V2.4.1（下文写作 `<SDK>`）。
 - [IntelProCube](https://github.com/INTELPRO-INC/ipro-cube/releases) 0.7.0.1 及以上：按 [README](https://github.com/INTELPRO-INC/ipro-cube#readme) 下载、校验 SHA-256，解压到新的文件夹（下文写作 `<IntelProCube>`）。用 0.7.0 烧录的镜像无法启动，见[烧录成功却没有启动](#ipro6s-no-boot)。
 
 <div class="ipro-steps" markdown>

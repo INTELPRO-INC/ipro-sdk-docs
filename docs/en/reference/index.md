@@ -32,7 +32,7 @@ Look-up material for development: the exact names of APIs and tool options, what
 
     ---
 
-    What V2.4.0 adds and fixes, plus the history of earlier releases and their known issues.
+    What V2.4.1 adds and fixes, plus the history of earlier releases and their known issues.
 
 -   :material-frequently-asked-questions:{ .lg } **[FAQ](faq.md)**
 

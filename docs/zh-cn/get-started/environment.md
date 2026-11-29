@@ -17,7 +17,7 @@ migrate_from:
 | 主机 | macOS 或 Linux（有 bash）；或 Windows x64 |
 | 权限 | 安装软件包与写入 `/opt/toolchain/` 需要管理员权限 |
 | 网络 | 下载 SDK；Windows 的 Online Setup 需要能访问 GitHub |
-| 另行获取 | RISC-V 工具链：macOS／Linux 版向 INTELPRO 索取，Windows 版由 Online Setup 安装 |
+| 另行获取 | RISC-V 工具链：macOS／Linux 版从 GitHub 下载，Windows 版由 Online Setup 安装 |
 | 烧录工具 | IntelProCube 0.7.0.1：从 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下载，见[安装 IntelProCube](#intelprocube)；Windows 版由 Online Setup 安装 |
 | 硬件 | IPRO7AI Reef EVK、USB-C 线、控制台线，见[需要准备](index.md#what-you-need) |
 
@@ -25,32 +25,32 @@ migrate_from:
 
 <div class="ipro-steps" markdown>
 
-1. **下载**：从 [IPRO-SDK-V2.4.0 Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) 下载 `IPRO-SDK-V2.4.0.tar.gz`，并记下页面上公布的 SHA-256 值。
+1. **下载**：从 [IPRO-SDK-V2.4.1 Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1) 下载 `IPRO-SDK-V2.4.1.tar.gz`，并记下页面上公布的 SHA-256 值。
 
 2. **校验**：计算下载文件的 SHA-256。
 
     === "macOS"
 
         ```bash
-        shasum -a 256 IPRO-SDK-V2.4.0.tar.gz
+        shasum -a 256 IPRO-SDK-V2.4.1.tar.gz
         ```
 
     === "Linux"
 
         ```bash
-        sha256sum IPRO-SDK-V2.4.0.tar.gz
+        sha256sum IPRO-SDK-V2.4.1.tar.gz
         ```
 
     === "Windows"
 
         ```powershell
-        Get-FileHash .\IPRO-SDK-V2.4.0.tar.gz -Algorithm SHA256
+        Get-FileHash .\IPRO-SDK-V2.4.1.tar.gz -Algorithm SHA256
         ```
 
-    屏幕输出 64 个十六进制字符，应与 Release 页面公布的值完全相同（不区分大小写）。V2.4.0 的值是：
+    屏幕输出 64 个十六进制字符，应与 Release 页面公布的值完全相同（不区分大小写）。V2.4.1 的值是：
 
     ```text
-    4a848f60a9c67c3b49658672d27def40d5315cfe9bb646eaa852c360c3ffc982  IPRO-SDK-V2.4.0.tar.gz
+    c491e0c80599eaaf2d256a2d20a397ced11410472e5fc2f2eb08b7fc0c027df9  IPRO-SDK-V2.4.1.tar.gz
     ```
 
     不同时请重新下载。
@@ -60,16 +60,16 @@ migrate_from:
     === "macOS／Linux"
 
         ```bash
-        tar xzf IPRO-SDK-V2.4.0.tar.gz
-        cd IPRO-SDK-V2.4.0
+        tar xzf IPRO-SDK-V2.4.1.tar.gz
+        cd IPRO-SDK-V2.4.1
         cat VERSION.txt
         ```
 
     === "Windows"
 
         ```powershell
-        tar -xzf .\IPRO-SDK-V2.4.0.tar.gz
-        Get-Content .\IPRO-SDK-V2.4.0\VERSION.txt
+        tar -xzf .\IPRO-SDK-V2.4.1.tar.gz
+        Get-Content .\IPRO-SDK-V2.4.1\VERSION.txt
         ```
 
     `VERSION.txt` 的内容：
@@ -77,14 +77,14 @@ migrate_from:
     ```text
     IPRO SDK Release
     ========================================
-    IPRO7: IPRO-SDK-V2.4.0
-    IPRO6: IPRO-SDK-V2.4.0
+    IPRO7: IPRO-SDK-V2.4.1
+    IPRO6: IPRO-SDK-V2.4.1
 
-    Release Date: 2026-11-19
+    Release Date: 2026-11-29
     Base Commit: …
     ```
 
-    解压出的 `IPRO-SDK-V2.4.0/` 就是 SDK 根目录（本站写作 `<SDK>`），其中包含 `apps/`、`bsp/`、`components/`、`build_freertos.sh` 与 `VERSION.txt`。
+    解压出的 `IPRO-SDK-V2.4.1/` 就是 SDK 根目录（本站写作 `<SDK>`），其中包含 `apps/`、`bsp/`、`components/`、`build_freertos.sh` 与 `VERSION.txt`。
 
 </div>
 
@@ -128,15 +128,33 @@ migrate_from:
 
 <div class="ipro-steps" markdown>
 
-1. **放到默认路径**
+1. **下载并放到默认路径**：工具链在 [ipro-toolchain 的 GitHub Release](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816)（14.2.1）。
 
-    === "macOS／Linux"
+    === "macOS"
 
-        按 INTELPRO 提供的压缩包解压，使以下文件存在：
+        需要 Apple 芯片与 macOS 26 及以上版本。
 
-        ```text
-        /opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc
+        ```bash
+        curl -LO https://github.com/INTELPRO-INC/ipro-toolchain/releases/download/v14.2.1-20240816/IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz
+        shasum -a 256 IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz
+        sudo mkdir -p /opt/toolchain
+        sudo tar xzf IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz -C /opt/toolchain
         ```
+
+        `shasum` 应输出 `f0ec4296eab0db543eb0589c7b0de8e929115afc65e13d7019c47aa7c5fdd03e`。用浏览器下载时，解压前先执行 `xattr -d com.apple.quarantine IPRO-toolchain-macos-arm64-14.2.1-20240816.tar.gz`。解压后应存在 `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc`。
+
+    === "Linux"
+
+        适用于 x86-64，需要 `libgmp10`、`libmpfr6` 与 `libmpc3`。
+
+        ```bash
+        curl -LO https://github.com/INTELPRO-INC/ipro-toolchain/releases/download/v14.2.1-20240816/IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz
+        sha256sum IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz
+        sudo mkdir -p /opt/toolchain
+        sudo tar xzf IPRO-toolchain-linux-x64-14.2.1-20240816.tar.gz -C /opt/toolchain
+        ```
+
+        `sha256sum` 应输出 `358484fd764a4398c16c0096a93a04d16145c31aba7d8607592ea123b54caaf9`。解压后应存在 `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc`。
 
     === "Windows"
 
@@ -321,7 +339,7 @@ Project: ipro7ai_reef_demo  (platform/ipro7ai_reef_demo)
 
 | 任务 | macOS／Linux | Windows |
 |---|---|---|
-| 安装工具 | 系统包管理器，加上 INTELPRO 提供的工具链，以及从 GitHub 下载的 IntelProCube | Online Setup（工具链、CMake／Ninja／Python、IntelProCube、OpenOCD、VS Code Extension） |
+| 安装工具 | 系统包管理器，加上从 GitHub 下载的工具链与 IntelProCube | Online Setup（工具链、CMake／Ninja／Python、IntelProCube、OpenOCD、VS Code Extension） |
 | 构建 | `make -C apps/<分类>/<应用>` 或 `./build_freertos.sh` | VS Code Extension 的 `IPRO: Build` |
 | 烧录 | IntelProCube 命令行工具，或 `./build_freertos.sh … flash` | `ipro_iot_tool.exe` |
 | 控制台 | `screen`、`picocom` 等终端程序；`tools/serial_monitor.py` | PuTTY 等终端程序，或 Extension 的 Serial Monitor |

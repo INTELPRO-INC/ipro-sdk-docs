@@ -345,6 +345,68 @@ Reef 只透過 IPRO6S FIN 卡連 Wi-Fi。套件中其他 SDIO Wi-Fi 模組的驅
 
 晶片、板子與燒錄見 [IPRO6S](../hardware/chips/ipro6s.md)。
 
+## IPRO NOW：IPRO6 板子直連 { #ipro-now }
+
+V2.4.1 起，`components/wireless/ipro_now` 讓 IPRO6 系列的板子之間**不經基地台、不必連線**就能傳資料。每塊板子的 station 介面保持未連線、停在同一個頻道上，資料以單播的 802.11 vendor action 訊框送出，由收端的 MAC 確認、送端的 MAC 重送，所以範圍內的傳送是可靠的。IPRO6M EVK 的影像傳輸 `apps/platform/ipro6m_evk_imagelink` 就是用它：相機到 LCD 30 fps、0 掉幀。
+
+| 頻寬 | 傳輸速率（兩塊 IPRO6M EVK、HT MCS7、1400 位元組的訊框、4 個同時在途） |
+|---|---|
+| 20 MHz | 約 1950 個訊框／秒，21.8 Mbit/s |
+| 10 MHz | 約 1210 個訊框／秒，13.6 Mbit/s |
+| 5 MHz（預設） | 約 650 個訊框／秒，7.3 Mbit/s；頻道較窄、雜訊較少，距離較遠 |
+
+**加進應用**：在應用的 `.config` 寫入下列各行（個別應用的 `.config` 不會套用 Kconfig 的 `depends on` 與預設值，每一行都要寫）。需要 `CONFIG_IPRO6=y`、`CONFIG_WIFI6=y` 與 FreeRTOS。
+
+```ini
+CONFIG_COMPONENTS_IPRO_NOW_ENABLE=y
+CONFIG_WIFI_RAW_LONG_CNT=4        # 同時在途的訊框數
+CONFIG_WIFI_RAW_TXFRAME_CNT=6     # 訊框描述子：在途數加 2
+CONFIG_IPRO_NOW_SHELL=y           # inow 指令
+```
+
+**主控台指令**（`CONFIG_IPRO_NOW_SHELL=y`；`ipro6m_evk_imagelink` 已開啟）：
+
+| 指令 | 作用 |
+|---|---|
+| `inow init <頻道> <速率> <在途數> auto [寬度]` | 啟動，例如 `inow init 1 mcs7 4 auto`；印出 `inow: up on channel 1, 5 MHz, rate mcs7, mac …`，記下各板子的位址 |
+| `inow peer add <位址>` | 把另一塊板子加為對象；兩端都要加 |
+| `inow send <位址> <個數> <位元組>` | 測試傳送，結束時印出訊框數、速率與確認數 |
+| `inow stat` | 收端的統計：收到、遺失與重排的訊框數 |
+| `inow seek <位址>` | 逐一頻道找到對方所在的頻道；`inow send` 顯示 `acked 0` 時，兩端多半不在同一個頻道 |
+| `inow survey` | 量測頻道 1–11 的忙碌程度 |
+| `inow bw 20\|10\|5` | 執行中切換頻寬（兩端都要切） |
+
+兩塊板子實際操作的步驟與預期輸出，見套件的 `components/wireless/ipro_now/README.md`。
+
+**程式寫法**：
+
+```c
+#include "ipro_now.h"
+
+static void on_recv(const ipro_now_recv_info_t *info, const uint8_t *data, size_t len, void *arg)
+{
+    /* 在 Wi-Fi 接收工作中執行：複製資料後立刻返回 */
+}
+
+void start(const uint8_t peer[6])
+{
+    ipro_now_config_t cfg = IPRO_NOW_CONFIG_DEFAULT();   /* 頻道 1、5 MHz、MCS7、自動增益 */
+
+    ipro_now_register_recv_cb(on_recv, NULL);
+    ipro_now_init(&cfg);
+    ipro_now_add_peer(peer);
+}
+```
+
+傳送用 `ipro_now_send(peer, buf, len, timeout_ms)`，酬載最長 1480 位元組，要從優先權低於 Wi-Fi 工作的 task 呼叫。
+
+!!! warning "使用前要知道"
+    - **兩端的頻寬必須相同**：5 與 10 MHz 是 IPRO6 自有的窄頻模式，不是 802.11，只有同樣頻寬的 IPRO6 板子聽得到彼此；一般 Wi-Fi 裝置收不到這些訊框，但會感受到它們的能量。
+    - **頻道決定速度**：`inow survey` 量測頻道 1–11 的忙碌程度；設定頻道 0 時自動選最空的頻道。一端選頻道、另一端用 seek 找，不要兩端各自 survey。
+    - **出貨前確認法規**：同樣的發射功率下，5 MHz 頻道的功率密度比 20 MHz 高 6 dB，請先確認目標市場 2.4 GHz 規範（例如 EN 300 328）的功率密度上限。
+
+API、頻寬與功率的完整說明見套件的 `components/wireless/ipro_now/README.md`。
+
 ## 本版限制 { #limitations }
 
 - 只有 FreeRTOS 應用能連網。Zephyr 下沒有乙太網路驅動，也沒有 `ipronet_host`；`zephyr/drivers/wifi` 是 IPRO6S 晶片本身的驅動，而本版 Zephyr 不支援 IPRO6S。見 [Zephyr RTOS](zephyr.md)。

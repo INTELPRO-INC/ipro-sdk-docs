@@ -30,6 +30,7 @@ nav:
   - "首页": index.md
   - "开始使用":
       - get-started/index.md
+      - "从 0 开始（懒人包）": get-started/from-zero.md
       - "准备开发环境": get-started/environment.md
       - "Windows 安装与 VS Code": get-started/windows.md
       - "macOS／Linux 命令行": get-started/command-line.md

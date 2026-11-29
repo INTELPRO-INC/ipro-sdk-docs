@@ -15,7 +15,7 @@ Thread runs under both FreeRTOS and Zephyr RTOS. Under FreeRTOS the SDK ships Op
     - **Thread (FreeRTOS)**: OpenThread (Thread 1.4) as source in `components/wireless/thread`. `ipro6s_thread_border_router` (IPRO6S EVK, `defconfig_evk`), `ipro7_uart_rcp` and `ipro_thread_ftd_cli` (Reef V4, `defconfig_reef`) form a complete Border Router setup.
     - **Thread Border Router**: the IPRO6S runs the OpenThread host, uses an RCP on a Reef V4 over UART (Spinel) and reaches the IP network over Wi-Fi; Wi-Fi and Thread are set up from the console. It is a reference design, not a Thread-certified product.
     - **Thread (Zephyr RTOS)**: sample board `ipro7_evb`. Configuration fragments for Zephyr's OpenThread shell sample ship in `zephyr/samples/ieee802154_shell/`.
-    - **Matter**: not included in V2.4.0 — no Matter stack, applications or build commands. Contact INTELPRO.
+    - **Matter**: not included in V2.4.1 — no Matter stack, applications or build commands. Contact INTELPRO.
     - Nothing on this page implies that the release is Thread or Matter certified.
 
 ## Delivery status { #overview }
@@ -166,6 +166,30 @@ Connect each board's console as its user guide shows: the EVK's J_UART and each 
 | The Border Router gets a reply, the computer does not | The computer has no route to the OMR prefix | macOS: wait for the next router advertisement or turn Wi-Fi off and on; Linux: the `accept_ra_rt_info_max_plen` setting above; check that the access point does not block IPv6 multicast between Wi-Fi clients |
 
 The full steps, console commands and configuration keys are on [`ipro6s_thread_border_router`](../examples/ipro6s_thread_border_router.md), [`ipro7_uart_rcp`](../examples/ipro7_uart_rcp.md) and [`ipro_thread_ftd_cli`](../examples/ipro_thread_ftd_cli.md).
+
+## 802.15.4 packet capture { #sniffer }
+
+From V2.4.1, `apps/networking/thread/ipro7_154_sniffer` turns an IPRO7 board into an 802.15.4 packet capture device. It only receives and never transmits (auto-ACK off, promiscuous mode), so it does not disturb the network it listens to. It sends every frame it receives, with its channel, RSSI, LQI and timestamp, to the computer as binary records over the console UART. Frames with a bad FCS are kept by default, and Wireshark marks them.
+
+<div class="ipro-steps" markdown>
+
+1. **Build**: `make -C apps/networking/thread/ipro7_154_sniffer`; the image is `build/build_out/ipro7_154_sniffer_IPRO7.bin`.
+
+2. **Flash** it like any other application; on the Reef V4, use `--chip-variant IPRO7AI` and IntelProCube's `partition_cfg_2M.toml`.
+
+3. **The console runs at 2,000,000 baud** (`CONFIG_PLATFORM_UART_BAUDRATE`); opened at 115200 it shows only garbage.
+
+4. **Capture**: in IPRO Workbench 0.4.0, open **IPRO → 802.15.4 Packet Capture (Wireshark)…**, choose the probe's UART port and the channel, then click **Start Capture** and **Stop**. The file is saved as `~/IPRO/captures/802154-ch<N>-<date>-<time>.pcapng` and opens in Wireshark when it is installed. IPRO Workbench 0.4.0 is released after SDK V2.4.1; until then, the capture stream format (sync word `A5 15`, CRC-16/CCITT-FALSE) is in the application's README, so you can write your own reader.
+
+</div>
+
+| Console command | What it does |
+|---|---|
+| `sniff start [11-26]` | Starts capturing (optionally on the given channel) |
+| `sniff stop` | Stops and turns the receiver off |
+| `sniff ch <11-26>` | Changes the channel, also while capturing |
+| `sniff status` | Prints the status |
+| `sniff badfcs on\|off` | Whether to keep frames with a bad FCS (default on) |
 
 ## OpenThread (Zephyr RTOS) { #openthread }
 

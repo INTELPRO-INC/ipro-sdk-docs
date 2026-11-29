@@ -23,7 +23,7 @@ Reef 的控制台是 UART0（GPIO20 TX／GPIO21 RX），由调试排座 U6 引�
 | 3.3 V USB 转 UART 线（接 U6 第 2、3、4 脚） | macOS `/dev/cu.usbserial-XXXX`，Linux `/dev/ttyUSB0`，Windows `COM5` 之类 |
 | IPRO Debug Probe（用线序对调的排线接 U6） | 显示为 `IPRO7 CMSIS_DAP`，有两个 CDC 端口：名称以 `02` 结尾的是 Reef 控制台（例如 `/dev/cu.usbmodemXXXX02`），`04` 是 CCI 桥接 |
 
-波特率由应用配置文件中的 `CONFIG_PLATFORM_UART_BAUDRATE` 决定，未设置时为 115200。Reef 的应用配置都是 115200，只有 `ipro7_jpeg_decode` 的 `defconfig_reef` 是 921600。其他开发板的配置中，`ipro7ai_evk_demo`、`ipro7ai_evk_launcher`、`ipro7ai_evk_rps`、`ipro_speaker_recog`、`ipro7_uvc_cam` 的 `.config`、`ipro7_jpeg_decode` 的 `.config` 与 `ipro_epd_el036` 也是 921600。格式为 8N1、无流控。
+波特率由应用配置文件中的 `CONFIG_PLATFORM_UART_BAUDRATE` 决定，未设置时为 115200。Reef 的应用配置都是 115200，只有 `ipro7_jpeg_decode` 的 `defconfig_reef` 是 921600，802.15.4 抓包 `ipro7_154_sniffer` 是 2,000,000（见 [802.15.4 抓包](../guides/thread-matter.md#sniffer)）。其他开发板的配置中，`ipro7ai_evk_demo`、`ipro7ai_evk_launcher`、`ipro7ai_evk_rps`、`ipro_speaker_recog`、`ipro7_uvc_cam` 的 `.config`、`ipro7_jpeg_decode` 的 `.config` 与 `ipro_epd_el036` 也是 921600。格式为 8N1、无流控。
 
 <div class="ipro-steps" markdown>
 
@@ -115,10 +115,45 @@ Reef 的控制台是 UART0（GPIO20 TX／GPIO21 RX），由调试排座 U6 引�
 
 **boot2 的 USB 下载模式**：以 boot2 烧录的镜像（例如 `ipro_ble_remote` 的 Reef OTA 版本）可用 `reboot_usb [code]` 重启进入 boot2 的 USB 下载模式，打印 `reboot to boot2 USB download (HBN_RSV3=0x555342FF)`；`code` 决定等待时间（`0x01` 2 秒、`0x02` 5 秒、`0xFF` 一直等待，默认 `0xFF`）。OTA 包校验失败时，boot2 也会停在这个 USB 救援模式。SDK 没有随附通过 USB 烧录的主机端工具；要重新烧录时，请用上面的 UART 方法进入下载模式。
 
+## 字典式日志 { #dictionary-log }
+
+V2.4.1 起可以启用 `CONFIG_IPRO_LOG_DICT`（默认关闭）：`IPRO_LOGE/W/I/D/V` 不再输出文本，改为发送一条简短的二进制记录（级别、时间戳、task、TAG、格式字符串的 ID 与参数）。格式字符串留在 ELF 中一个不烧录到开发板的 section（`.ipro_logfmt`），因此 flash 用量与 UART 流量都会减少；`printf` 与预编译库中的日志仍是文本。
+
+| 实测（IPRO7AI Reef V4、`ipro_ble_remote` 的 Reef 配置） | 文本模式 | 字典模式 |
+|---|---|---|
+| flash | 574,608 B | 560,416 B（−2.5%） |
+| 启动后 12 秒的 UART 字节数 | 20,041 B | 16,387 B（−18%） |
+
+<div class="ipro-steps" markdown>
+
+1. **启用**：在应用的 `.config` 中加一行 `CONFIG_IPRO_LOG_DICT=y`，或直接使用 `ipro_ble_remote` 附带的配置：
+
+    ```bash
+    make -C apps/bluetooth/ble/ipro_ble_remote DEFCONFIG=defconfig_dictlog
+    ```
+
+    **应看到**：构建成功，输出在 `build_dictlog/build_out/`。
+
+2. **确认格式字符串不在 flash 中**：
+
+    ```bash
+    /opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-readelf -S \
+        apps/bluetooth/ble/ipro_ble_remote/build_dictlog/build_out/ipro_ble_remote_IPRO7.elf | grep ipro_logfmt
+    ```
+
+    **应看到**：一行 `.ipro_logfmt  PROGBITS  00000000 …`，地址为 0、标志列中没有 `A`，表示不会烧录到开发板。
+
+3. **查看日志**：IPRO Workbench 0.4.0 的串口监视会自动加载这次构建的 ELF，把记录还原成与文本模式相同的行。开发板运行的不是这个 ELF 时，它不会打印错误的文本，而是提示你烧录这次构建。
+
+</div>
+
+!!! note "需要 IPRO Workbench 0.4.0"
+    普通串口终端看到的字典记录是二进制乱码。IPRO Workbench 0.4.0 在 SDK V2.4.1 之后发布；在此之前请保持文本模式。格式字符串必须是字符串字面量，限制与记录格式见 SDK 包中的 `components/utils/README_LOG.md`。
+
 ## GDB 与调试器 { #gdb-debugging }
 
-!!! info "未包含在 V2.4.0 中"
-    以 JTAG 进行片上调试所需的 OpenOCD 配置与步骤未包含在 V2.4.0 中，请联系 INTELPRO。
+!!! info "未包含在 V2.4.1 中"
+    以 JTAG 进行片上调试所需的 OpenOCD 配置与步骤未包含在 V2.4.1 中，请联系 INTELPRO。
 
 - **ELF 带调试信息**：默认构建以 `-g3 -Os` 编译，`<构建目录>/build_out/<应用>_IPRO7.elf` 可直接交给工具链的 `riscv64-unknown-elf-addr2line` 或 `riscv64-unknown-elf-gdb` 做离线分析。烧录用的 `.bin` 不含符号。
 - **预编译库不含调试信息**：IPRO BLE 控制器、RF、AI、ISP、LC3 与低功耗框架等预编译库已移除调试信息，只保留符号名称，无法在其中进行源码级单步执行。
@@ -155,7 +190,7 @@ CPU 异常时，默认的异常处理程序会在控制台打印下列区块：
 </div>
 
 !!! warning "`==DUMP_READY:2000000==` 不断重复出现"
-    `ipro7ai_reef_demo` 与 `ipro_reef_teach` 的 `.config` 设置了 `CONFIG_EXCEPTION_DUMP=y`：打印完上述诊断信息后，控制台约每 10 秒打印一次 `==DUMP_READY:2000000==`，最长 5 分钟，等待主机端工具读取内存。这个主机端工具未包含在 V2.4.0 中。请先保存上述诊断信息，再按 SW2 复位；不需要这个等待时，在 `.config` 中改为 `CONFIG_EXCEPTION_DUMP=n` 后重新构建。
+    `ipro7ai_reef_demo` 与 `ipro_reef_teach` 的 `.config` 设置了 `CONFIG_EXCEPTION_DUMP=y`：打印完上述诊断信息后，控制台约每 10 秒打印一次 `==DUMP_READY:2000000==`，最长 5 分钟，等待主机端工具读取内存。这个主机端工具未包含在 V2.4.1 中。请先保存上述诊断信息，再按 SW2 复位；不需要这个等待时，在 `.config` 中改为 `CONFIG_EXCEPTION_DUMP=n` 后重新构建。
 
 | 配置 | 作用 |
 |---|---|
@@ -228,7 +263,7 @@ Reef 出厂固件 `ipro7ai_reef_demo` 内置自检，适合在收到开发板、
 | 现象 | 原因 | 处理 |
 |---|---|---|
 | `No cmake found`，或在 macOS 上执行 `tools/cmake` 时出现无法执行的错误 | 系统中没有 CMake；随附的 `tools/cmake/` 是 Linux x86-64 版 | 安装 CMake 3.15 及以上版本（Zephyr 需要 3.20 及以上；例如 `brew install cmake`）并加入 `PATH`，再执行 `cmake --version` 确认 |
-| 找不到 `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` | 工具链未安装或安装在其他路径 | 向 INTELPRO 获取工具链；安装在其他路径时 `export CROSS_COMPILE=<路径>/bin/riscv64-unknown-elf-` |
+| 找不到 `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` | 工具链未安装或安装在其他路径 | 按[准备开发环境](../get-started/environment.md#toolchain)安装工具链；安装在其他路径时 `export CROSS_COMPILE=<路径>/bin/riscv64-unknown-elf-` |
 | `[ipro_ble_controller] CONFIG_EM_SIZE must match …` | `.config` 缺少 `CONFIG_EM_SIZE` | 加上 `CONFIG_EM_SIZE`（随附应用使用 16 或 32） |
 | `bt54_iso2 needs at least 32 KB EM` | LE Audio 配置搭配了 16 KB EM | 设置 `CONFIG_EM_SIZE=32` |
 | `unsupported variant` 或 `unsupported feature profile` | 控制器配置值不在提供的组合内 | `CONFIG_IPRO_BLE_CTLR_LIB` 用 `link1_periph`、`link1`、`link2`、`link4`；`CONFIG_IPRO_BLE_CTLR_FEATURE` 用 `bt52`、`bt54_iso2` |

@@ -1,6 +1,6 @@
 ---
 title: "IPRO6S"
-description: IPRO6S の仕様、V2.4.0 に含まれる 6 個のアプリケーション（Wi-Fi、Thread Border Router、Bluetooth Classic）とその構成、ビルドと書き込み、IPRO7AI Reef EVK の FIN Wi-Fi カードとしての役割
+description: IPRO6S の仕様、V2.4.1 に含まれる 6 個の IPRO6S アプリケーション（Wi-Fi、Thread Border Router、Bluetooth Classic）と 2 個の IPRO6M EVK アプリケーション、IPRO NOW、それらの構成、ビルドと書き込み、IPRO7AI Reef EVK の FIN Wi-Fi カードとしての役割
 migrate_from:
   - "hardware.html#ipro6s"
   - "architecture.html#dual-chip"
@@ -10,12 +10,12 @@ migrate_from:
 
 # IPRO6S
 
-IPRO6S は Wi-Fi と Bluetooth（LE 5.4 + BR/EDR）を内蔵した RISC-V SoC です。IPRO7 と同じ SDK ツリー、同じツールチェーンでビルドします。V2.4.0 には IPRO6S のアプリケーションが 6 個含まれます。Wi-Fi アプリケーションは、単体でネットワークに接続する `ipro6_demo`、SDIO または USB でホストプロセッサーに Wi-Fi をブリッジする `ipro6_if_wifi`、Linux ホスト用の FullMAC ファームウェアである `ipro6_fmac` の 3 個です。さらに、Thread ネットワークを Wi-Fi に接続する `ipro6s_thread_border_router` と、Bluetooth Classic のサンプル `ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink` があります。IPRO7AI Reef EVK では、IPRO6S は microSD スロットに挿す FIN Wi-Fi カードで、SDIO を通じて IPRO7AI にネットワーク接続を提供します。
+IPRO6S は Wi-Fi と Bluetooth（LE 5.4 + BR/EDR）を内蔵した RISC-V SoC です。IPRO7 と同じ SDK ツリー、同じツールチェーンでビルドします。V2.4.1 には IPRO6S のアプリケーションが 6 個含まれます。Wi-Fi アプリケーションは、単体でネットワークに接続する `ipro6_demo`、SDIO または USB でホストプロセッサーに Wi-Fi をブリッジする `ipro6_if_wifi`、Linux ホスト用の FullMAC ファームウェアである `ipro6_fmac` の 3 個です。さらに、Thread ネットワークを Wi-Fi に接続する `ipro6s_thread_border_router` と、Bluetooth Classic のサンプル `ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink` があります。このほか、IPRO6M EVK を対象とするアプリケーションとして画像伝送の `ipro6m_evk_imagelink` とベンチキットの `ipro6m_evk_bench` があり、IPRO6 シリーズ共通の、アクセスポイントを介さずに直接データを送る [IPRO NOW](../../guides/networking.md#ipro-now) もあります。IPRO7AI Reef EVK では、IPRO6S は microSD スロットに挿す FIN Wi-Fi カードで、SDIO を通じて IPRO7AI にネットワーク接続を提供します。
 
 <div class="ipro-facts" markdown>
 <div><strong>Wi-Fi</strong><span>チップに内蔵</span></div>
 <div><strong>RV32IMAFC</strong><span>IPRO7 と同じツールチェーン</span></div>
-<div><strong>6</strong><span>IPRO6S アプリケーション</span></div>
+<div><strong>8</strong><span>IPRO6 シリーズのアプリケーション</span></div>
 <div><strong>ipro6</strong><span>書き込み時の <code>--chipname</code></span></div>
 </div>
 
@@ -47,9 +47,11 @@ CONFIG_FREERTOS_SUPPORT=y
 
 ## 本リリースでの SDK サポート { #status }
 
-| 項目 | V2.4.0 |
+| 項目 | V2.4.1 |
 |---|---|
-| アプリケーション | `ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac`（`apps/platform/`）、`ipro6s_thread_border_router`（`apps/networking/thread/`）、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`（`apps/bluetooth/classic/`） |
+| アプリケーション | `ipro6_demo`、`ipro6_if_wifi`、`ipro6_fmac`（`apps/platform/`）、`ipro6s_thread_border_router`（`apps/networking/thread/`）、`ipro6s_bt_spp`、`ipro6s_bt_a2dp_sink`（`apps/bluetooth/classic/`）、IPRO6M EVK の `ipro6m_evk_imagelink`、`ipro6m_evk_bench`（`apps/platform/`） |
+| IPRO NOW | `components/wireless/ipro_now`：IPRO6 のボード同士がアクセスポイントを介さず、接続もせずに 802.11 vendor action フレームでデータを送ります。帯域幅は 20、10、5 MHz。[IPRO NOW](../../guides/networking.md#ipro-now) を参照 |
+| IPRO6M EVK | ボードライブラリ `components/board/ipro6m_evk`：ILI9341 パネル、OV5640（30 fps）、JPEG のエンコードとパネルへのデコード、ボタン、LED、eFuse 情報。C API は IPRO7AI EVK のライブラリと同じです |
 | Wi-Fi | MAC（`components/wireless/macsw`）、fhost API、wpa_supplicant と lwIP アダプター（`components/wireless/wifi6`）、RF ドライバー（`components/wireless/rf/ipro6_rf`）。いずれもアプリケーション構成ごとにビルド済みです |
 | 低消費電力 | DTIM 低消費電力ファームウェアイメージ `bsp/hal/lp_framework/ipro6/prebuilt/ipro6_lpfw.bin`。低消費電力構成に組み込まれます |
 | Bluetooth | LE 5.4 + BR/EDR コントローラー。ビルド済みライブラリ `libipro_ble_controller_ipro6s_link<N>_br[_release].a` を Zephyr v4.4.0 ホストと組み合わせて使います。BR/EDR リンクは 1 本。[IPRO6S の Bluetooth Classic](../../guides/ble.md#ipro6s-btdm) を参照 |
@@ -65,6 +67,7 @@ CONFIG_FREERTOS_SUPPORT=y
 |---|---|---|
 | `ipro6_demo` | `defconfig_ipro6_lpwifi` | Wi-Fi ステーションとソフト AP、lwIP、シェル、DTIM 省電力 |
 | | `defconfig_ipro6_lp` | Wi-Fi を使わない低消費電力デモ |
+| | `defconfig_ipro6m_evk_lcd` | IPRO6M EVK の LCD、カメラ、UVC（`components/board/ipro6m_evk`） |
 | | `defconfig_ipro6_lpwifi_ota` | `defconfig_ipro6_lpwifi` に OTA コンポーネントとコンソール UART の `ota_uart` コマンドを追加。boot2 と IntelProCube の `chips/ipro6/partition/partition_cfg_2M.toml` で書き込みます |
 | `ipro6_if_wifi` | `defconfig_ipro6_sdio` | Wi-Fi ブリッジ。ホストプロセッサーからは SDIO 経由の Ethernet 風インターフェースとして見えます。Reef の FIN カードのファームウェアです |
 | | `defconfig_ipro6_usb` | 同じ機能を USB 経由で提供 |
@@ -74,10 +77,12 @@ CONFIG_FREERTOS_SUPPORT=y
 | `ipro6s_thread_border_router` | `defconfig_evk` | Thread Border Router：OpenThread ホストが UART1 で外付けの RCP を使い、Wi-Fi をバックボーンにします。Wi-Fi と Thread はコンソールから設定 |
 | `ipro6s_bt_spp` | `defconfig_evk` | Bluetooth Classic の Serial Port Profile エコーサーバー。Wi-Fi なし |
 | `ipro6s_bt_a2dp_sink` | `defconfig_evk` | Bluetooth Classic のスピーカー：A2DP sink、SBC をデコードして I2S に出力、AVRCP。Wi-Fi なし |
+| `ipro6m_evk_imagelink` | `defconfig_ipro6m_evk` | 2 枚の IPRO6M EVK 間の画像伝送：OV5640 → 320×176 MJPEG → IPRO NOW → ILI9341。2 枚とも同じファームウェアを書き込みます |
+| `ipro6m_evk_bench` | `defconfig_ipro6m_evk` | IPRO6M EVK のベンチキット：iperf 2 による Wi-Fi スループットと、7 種類の電源状態のいずれかの保持。PC 側ツールは `tools/ipro6m_evk_bench` |
 
 - V2.2.x に含まれていた `ipro6_demo/defconfig_ipro6_lpwifi_ping` は Wi-Fi ライブラリのソースが必要なため、V2.3.0 からパッケージに含まれません。`ipro6_fmac/defconfig_ipro6_fmac_ap` はビルド済みの Wi-Fi ライブラリがなく、パッケージからビルドできませんでした。V2.4.0 からパッケージに含まれません。
-- `ipro6_fmac` 用の Linux ホストドライバーは V2.4.0 には含まれていません。
-- これらのアプリケーションはすべて IPRO6S EVK（`CONFIG_BOARD="EVB"`）を対象としています。Reef では、`ipro6_if_wifi` の `defconfig_ipro6_sdio` だけが FIN カード上で動作します。`ipro6s_thread_border_router` には、RCP として `ipro7_uart_rcp` を実行する Reef V4 がもう 1 枚必要です。
+- `ipro6_fmac` 用の Linux ホストドライバーは V2.4.1 には含まれていません。
+- IPRO6M EVK の構成（`defconfig_ipro6m_evk`、`defconfig_ipro6m_evk_lcd`）を除き、これらのアプリケーションはすべて IPRO6S EVK（`CONFIG_BOARD="EVB"`）を対象としています。Reef では、`ipro6_if_wifi` の `defconfig_ipro6_sdio` だけが FIN カード上で動作します。`ipro6s_thread_border_router` には、RCP として `ipro7_uart_rcp` を実行する Reef V4 がもう 1 枚必要です。
 
 ## ビルド { #build }
 
@@ -110,7 +115,7 @@ CONFIG_WIRELESS_LIB_VARIANT="ipro6_if_wifi-ipro6_sdio"
 必要なもの：
 
 - IPRO6S EVK、2.4 GHz アンテナ、IPRO Debug Probe とその UART ケーブル、USB-C 電源。
-- [開発環境の準備](../../get-started/environment.md)に従ってインストールしたツールチェーンと SDK V2.4.0（以下 `<SDK>`）。
+- [開発環境の準備](../../get-started/environment.md)に従ってインストールしたツールチェーンと SDK V2.4.1（以下 `<SDK>`）。
 - [IntelProCube](https://github.com/INTELPRO-INC/ipro-cube/releases) 0.7.0.1 以降。[README](https://github.com/INTELPRO-INC/ipro-cube#readme) に従ってダウンロードし、SHA-256 を確認して新しいフォルダーに展開します（以下 `<IntelProCube>`）。0.7.0 で書き込んだイメージは起動しません。[書き込みは成功するが起動しない](#ipro6s-no-boot)を参照してください。
 
 <div class="ipro-steps" markdown>

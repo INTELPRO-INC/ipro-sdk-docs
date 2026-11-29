@@ -11,7 +11,7 @@ IPRO6S の Bluetooth Classic（BR/EDR）Serial Port Profile：スマートフォ
 
 | 項目 | 内容 |
 |---|---|
-| ソースコード | [`apps/bluetooth/classic/ipro6s_bt_spp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/bluetooth/classic/ipro6s_bt_spp) |
+| ソースコード | [`apps/bluetooth/classic/ipro6s_bt_spp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/bluetooth/classic/ipro6s_bt_spp) |
 | ボードと設定 | IPRO6S EVK（`defconfig_evk`） |
 | コンソール | UART 115200 |
 | ビルド | `make -C apps/bluetooth/classic/ipro6s_bt_spp DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ IPRO6S の Bluetooth Classic（BR/EDR）Serial Port Profile：スマートフォ
 ## README { #readme }
 
 !!! note "README の原文"
-    以下はアプリケーションに付属する README（SDK V2.4.0）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
+    以下はアプリケーションに付属する README（SDK V2.4.1）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
 
 <!-- verbatim:start -->
 

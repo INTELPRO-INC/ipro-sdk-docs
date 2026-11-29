@@ -15,7 +15,7 @@ Thread 在 FreeRTOS 與 Zephyr RTOS 下都有。FreeRTOS 下，SDK 隨附 OpenTh
     - **Thread（FreeRTOS）**：OpenThread（Thread 1.4）原始碼在 `components/wireless/thread`。`ipro6s_thread_border_router`（IPRO6S EVK，`defconfig_evk`）、`ipro7_uart_rcp` 與 `ipro_thread_ftd_cli`（Reef V4，`defconfig_reef`）組成完整的 Border Router 環境。
     - **Thread Border Router**：IPRO6S 執行 OpenThread 主機，經 UART（Spinel）使用 Reef V4 上的 RCP，經 Wi-Fi 連到 IP 網路；Wi-Fi 與 Thread 從主控台設定。這是參考設計，不是通過 Thread 認證的產品。
     - **Thread（Zephyr RTOS）**：範例板卡為 `ipro7_evb`。給 Zephyr OpenThread shell 範例用的設定片段在 `zephyr/samples/ieee802154_shell/`。
-    - **Matter**：未包含於 V2.4.0，沒有 Matter 協定堆疊、應用或建置命令。請洽 INTELPRO。
+    - **Matter**：未包含於 V2.4.1，沒有 Matter 協定堆疊、應用或建置命令。請洽 INTELPRO。
     - 本頁內容不代表此版本已通過 Thread 或 Matter 認證。
 
 ## 交付狀態 { #overview }
@@ -166,6 +166,30 @@ IPRO6S 的 UART1，1,000,000 baud、8N1、無流量控制，TX 接 RX：
 | Border Router ping 得到，電腦 ping 不到 | 電腦沒有 OMR 前綴的路由 | macOS：等下一次路由通告，或關閉再開啟 Wi-Fi；Linux：上面的 `accept_ra_rt_info_max_plen` 設定；確認基地台沒有擋掉 Wi-Fi 用戶端之間的 IPv6 multicast |
 
 完整步驟、主控台指令與設定選項見 [`ipro6s_thread_border_router`](../examples/ipro6s_thread_border_router.md)、[`ipro7_uart_rcp`](../examples/ipro7_uart_rcp.md) 與 [`ipro_thread_ftd_cli`](../examples/ipro_thread_ftd_cli.md)。
+
+## 802.15.4 封包擷取 { #sniffer }
+
+V2.4.1 起，`apps/networking/thread/ipro7_154_sniffer` 把一塊 IPRO7 板子變成 802.15.4 封包擷取器：它只收不發（關閉自動 ACK、混雜模式），所以不會干擾正在聽的網路；每個收到的幀連同頻道、RSSI、LQI 與時間戳記，經主控台 UART 以二進位紀錄送到電腦。FCS 錯誤的幀預設也保留，由 Wireshark 標示。
+
+<div class="ipro-steps" markdown>
+
+1. **建置**：`make -C apps/networking/thread/ipro7_154_sniffer`，映像在 `build/build_out/ipro7_154_sniffer_IPRO7.bin`。
+
+2. **燒錄**：和其他應用相同；在 Reef V4 上以 `--chip-variant IPRO7AI` 與 IntelProCube 的 `partition_cfg_2M.toml` 燒錄。
+
+3. **主控台是 2,000,000 baud**（`CONFIG_PLATFORM_UART_BAUDRATE`），以 115200 開啟只會看到亂碼。
+
+4. **擷取**：IPRO Workbench 0.4.0 的 **IPRO → 802.15.4 Packet Capture (Wireshark)…** 選探棒的 UART 埠與頻道，按 **Start Capture**、**Stop**；檔案存成 `~/IPRO/captures/802154-ch<N>-<日期>-<時間>.pcapng`，有安裝 Wireshark 時直接開啟。IPRO Workbench 0.4.0 在 SDK V2.4.1 之後發行；在那之前，擷取的串流格式（同步碼 `A5 15`、CRC-16/CCITT-FALSE）見應用的 README，可以自己寫讀取程式。
+
+</div>
+
+| 主控台指令 | 作用 |
+|---|---|
+| `sniff start [11-26]` | 開始擷取（可同時指定頻道） |
+| `sniff stop` | 停止，關閉接收器 |
+| `sniff ch <11-26>` | 換頻道，擷取中也可以 |
+| `sniff status` | 印出狀態 |
+| `sniff badfcs on\|off` | 是否保留 FCS 錯誤的幀（預設 on） |
 
 ## OpenThread（Zephyr RTOS） { #openthread }
 

@@ -8,6 +8,9 @@ migrate_from: []
 
 以下のページを順に進めると、まっさらなコンピューターから、IPRO7AI Reef EVK V4.0 上で出荷時ファームウェア `ipro7ai_reef_demo` を動かし、`reef selftest` で確認するところまで到達できます。このサイトの手順はすべてこのボード向けです。IPRO7 EVB、IPRO7AI EVK、IPRO6S EVK、IPRO7 Arduino ボード向けのアプリケーションにはそれぞれのボードが必要です。INTELPRO にお問い合わせください。
 
+!!! tip "手順どおりに一度通してみたい場合"
+    [ゼロから始める](from-zero.md)は、以下の各ページの必須手順を 1 ページにまとめたものです。IPRO Workbench をインストールし、SDK を用意し、出荷時ファームウェアを書き込んでセルフテストを行い、さらに最初の自分のアプリケーションを作成、変更、実行します。
+
 ## 必要なもの { #what-you-need }
 
 | 項目 | 備考 | 入手先 |
@@ -16,9 +19,9 @@ migrate_from: []
 | USB-C ケーブル | ボード唯一の電源入力です。データ通信対応のケーブルを使用してください（ボードの USB デバイスポートを使うアプリケーションがあります） | ご自身で用意 |
 | コンソールケーブル（いずれか） | U6 用の SH1.0 6 ピンプラグ付き 3.3 V USB-UART 変換アダプター、またはピン順が逆のケーブルで U6 に接続する IPRO Debug Probe | アダプター：ご自身で用意、Debug Probe：INTELPRO |
 | ホスト | macOS または Linux（bash）では SDK のすべてのコマンドラインツールが動作します。Windows ではインストーラー、VS Code Extension、`build_freertos.ps1` を使います | — |
-| RISC-V ツールチェーン | GCC 14（Windows では GCC 13.1.1）、`riscv64-unknown-elf-gcc` | macOS／Linux：INTELPRO、Windows：Online Setup がインストール |
+| RISC-V ツールチェーン | GCC 14（Windows の Online Setup は GCC 13.1.1 をインストール）、`riscv64-unknown-elf-gcc` | [GitHub Release](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816)（14.2.1。macOS 版には macOS 26 以降が必要）。Windows では Online Setup もインストールします |
 | IntelProCube 0.7.0.1 | 書き込みツール：`ipro_iot_tool_macos`、`ipro_iot_tool_linux`、`ipro_iot_tool.exe` | [GitHub Release](https://github.com/INTELPRO-INC/ipro-cube/releases)。Windows では Online Setup もインストールします |
-| SDK | `IPRO-SDK-V2.4.0.tar.gz` | [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0) |
+| SDK | `IPRO-SDK-V2.4.1.tar.gz` | [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1) |
 | オプション | OV5640 FLEX-24 カメラモジュール、microSD カード、8 Ω スピーカー（J_SPK に接続）、ヘッドホン | ご自身で用意。セルフテストのカメラ、スロット、スピーカーの項目がすべて確認できます |
 
 コンソールケーブルの接続方法：[IPRO7AI Reef EVK：デバッグコネクター U6](../hardware/boards/reef-evk.md#debug-connector)。

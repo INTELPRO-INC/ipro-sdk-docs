@@ -19,13 +19,13 @@ arch:
   chip_link_text: 晶片規格
   default: ipro7ai
   chips:
-    - { id: ipro7, name: IPRO7, sdk: V2.4.0, link: hardware/chips/ipro7/, desc: BLE 5.4 與 LE Audio、802.15.4、ISP 與 MJPEG 的 RISC-V 無線 SoC。 }
-    - { id: ipro7ai, name: IPRO7AI, sdk: V2.4.0, link: hardware/chips/ipro7ai/, desc: IPRO7 加上 NPU 與封裝內 PSRAM；IPRO7AI Reef EVK V4.0 的主晶片。 }
-    - { id: ipro6s, name: IPRO6S, sdk: V2.4.0, link: hardware/chips/ipro6s/, desc: 內建 Wi-Fi 與藍牙（LE 5.4 + BR/EDR）的 RISC-V SoC；在 Reef 上是插在 microSD 卡座的 FIN Wi-Fi 卡。 }
+    - { id: ipro7, name: IPRO7, sdk: V2.4.1, link: hardware/chips/ipro7/, desc: BLE 5.4 與 LE Audio、802.15.4、ISP 與 MJPEG 的 RISC-V 無線 SoC。 }
+    - { id: ipro7ai, name: IPRO7AI, sdk: V2.4.1, link: hardware/chips/ipro7ai/, desc: IPRO7 加上 NPU 與封裝內 PSRAM；IPRO7AI Reef EVK V4.0 的主晶片。 }
+    - { id: ipro6s, name: IPRO6S, sdk: V2.4.1, link: hardware/chips/ipro6s/, desc: 內建 Wi-Fi 與藍牙（LE 5.4 + BR/EDR）的 RISC-V SoC；在 Reef 上是插在 microSD 卡座的 FIN Wi-Fi 卡。 }
   layers:
     - name: 應用
       items:
-        - { title: 範例應用, link: examples/, chips: [ipro7, ipro7ai, ipro6s], desc: 隨附的 46 個應用；在 Reef 上執行的 9 個各有逐步說明，5 個 Thread 與經典藍牙應用各有依 README 整理的頁面。 }
+        - { title: 範例應用, link: examples/, chips: [ipro7, ipro7ai, ipro6s], desc: 隨附的 49 個應用；在 Reef 上執行的 9 個各有逐步說明，5 個 Thread 與經典藍牙應用各有依 README 整理的頁面。 }
         - { title: IPRO AI Teach, link: teach/, chips: [ipro7ai], desc: Reef 的 Edge AI 韌體，以 IPRO AI Studio 教會板子辨識影像、聲紋與感測訊號。 }
         - { title: 你的應用, wide: true, link: tutorials/first-own-app/, chips: [ipro7, ipro7ai, ipro6s], desc: 從 Reef 的 .config 複製一個開始，以 .config 選擇元件。 }
     - name: 元件
@@ -35,6 +35,7 @@ arch:
         - { title: LE Audio／LC3, link: guides/audio/, chips: [ipro7, ipro7ai], desc: BAP、CAP 與 LC3 編解碼，單播與廣播音訊。 }
         - { title: AI 執行庫, link: guides/ai-npu/, chips: [ipro7ai], desc: NPU 推論執行庫與 Edge AI 平台：模型儲存、輸入來源與前處理。 }
         - { title: 相機與 ISP, link: guides/camera/, chips: [ipro7, ipro7ai], desc: DVP 相機、ISP 與硬體 MJPEG，可做 USB 網路攝影機。 }
+        - { title: IPRO NOW, link: guides/networking/#ipro-now, chips: [ipro6s], desc: IPRO6 板子之間不經基地台、不必連線，直接以 Wi-Fi 訊框傳資料；頻寬 20、10 或 5 MHz。 }
         - { title: lwIP／mbedTLS, link: guides/networking/, chips: [ipro7, ipro7ai, ipro6s], desc: TCP/IP 協定堆疊與 TLS。 }
         - { title: Wi-Fi, link: hardware/chips/ipro6s/, chips: [ipro6s], desc: IPRO6S 內建的 Wi-Fi；MAC、wpa_supplicant 與射頻為預編譯函式庫。 }
         - { title: SDIO Wi-Fi 主機, link: guides/networking/, chips: [ipro7, ipro7ai], desc: 經 SDIO 接 IPRO6S（Reef 上為 FIN 卡），為 IPRO7 系列提供 Wi-Fi。 }
@@ -92,11 +93,13 @@ SDK 也包含 IPRO7 EVB、IPRO7AI EVK 與 IPRO6S EVK 的應用，列在[範例](
 
 ## 三步上手 { #quick-start }
 
+第一次用？照[從 0 開始（懶人包）](get-started/from-zero.md)一頁做完：用 IPRO Workbench，不必記指令。習慣命令列的話，下面三步就是全部。
+
 <div class="ipro-quickstart" markdown>
 
 <div class="ipro-steps" markdown>
 
-1. **準備開發環境**：向 INTELPRO 取得 RISC-V 工具鏈，從 GitHub 下載 IntelProCube 0.7.0.1，安裝 CMake 3.15 以上、GNU make 與 Python 3.8 以上，再從發佈頁下載 SDK V2.4.0。[安裝說明](get-started/index.md)
+1. **準備開發環境**：從 GitHub 下載 RISC-V 工具鏈 14.2.1 與 IntelProCube 0.7.0.1，安裝 CMake 3.15 以上、GNU make 與 Python 3.8 以上，再從發佈頁下載 SDK V2.4.1。[安裝說明](get-started/index.md)
 2. **建置開箱韌體**：在 SDK 根目錄執行 `make -C apps/platform/ipro7ai_reef_demo`，映像在 `build/build_out/ipro7ai_reef_demo_IPRO7.bin`。
 3. **燒錄並自我檢查**：按住 SW1、按一下 SW2 進入下載模式，以 IntelProCube 燒錄並確認 `[All Success]`；在 U6 主控台（115200 baud）輸入 `reef selftest`，LED、喇叭、SD 卡與相機依序通過。[完整步驟](get-started/first-app-freertos.md)
 
@@ -129,7 +132,7 @@ SDK 也包含 IPRO7 EVB、IPRO7AI EVK 與 IPRO6S EVK 的應用，列在[範例](
 - [:material-monitor-dashboard: **IPRO Workbench**](workbench/index.md)<br>IPRO 的整合開發環境：補齊工具、建置、燒錄、序列埠監看與除錯都在同一個視窗
 - [:material-brain: **IPRO AI Teach**](teach/index.md)<br>安裝 IPRO AI Studio、燒錄 Edge AI 韌體，教會 Reef 辨識影像、聲紋與感測訊號
 - [:material-school-outline: **教學**](tutorials/index.md)<br>建置與燒錄、第一個自己的應用、測試、BLE、LE Audio、網路攝影機與 Wi-Fi
-- [:material-view-grid-outline: **範例**](examples/index.md)<br>46 個隨附應用；Reef 上可執行的 9 個各有步驟
+- [:material-view-grid-outline: **範例**](examples/index.md)<br>49 個隨附應用；Reef 上可執行的 9 個各有步驟
 - [:material-code-tags: **API 參考**](reference/api/index.md)<br>平台、HAL、BLE 控制器與 AI 執行庫的介面
 - [:material-console: **工具命令列**](reference/tools.md)<br>建置腳本、燒錄、序列埠、OTA 與 Teach 工具
 - [:material-help-circle-outline: **常見問題**](reference/faq.md)<br>建置、燒錄、BLE 與連網的常見問題
@@ -138,8 +141,11 @@ SDK 也包含 IPRO7 EVB、IPRO7AI EVK 與 IPRO6S EVK 的應用，列在[範例](
 
 ## V2.4 重點 { #whats-new }
 
+- **V2.4.1：IPRO NOW 與 IPRO6M EVK。** IPRO6 板子之間不經基地台直接傳資料的 [IPRO NOW](guides/networking.md#ipro-now)；IPRO6M EVK 的影像傳輸 `ipro6m_evk_imagelink`（相機到 LCD 30 fps）、量測套件 `ipro6m_evk_bench` 與板級函式庫。
+- **V2.4.1：給 IPRO Workbench 的新工具。** [802.15.4 封包擷取](guides/thread-matter.md#sniffer) `ipro7_154_sniffer` 與[字典式 log](reference/debugging.md#dictionary-log)；電腦端的畫面由 IPRO Workbench 0.4.0 提供，在本版之後發行。
+- **V2.4.1 修正**：IPRO7 安全引擎（secp256k1 簽章、ECDH、TRNG、模冪、SHA、GCM）、USB、shell、低功耗喚醒，以及 IPRO6 Wi-Fi。
 - **V2.4.0：FreeRTOS 上的 Thread。** OpenThread 以原始碼提供。`ipro6s_thread_border_router` 在 IPRO6S EVK 上把 Thread 1.4 網路接到 Wi-Fi；一塊 Reef V4 執行它的無線電協同處理器 `ipro7_uart_rcp`，另一塊執行 Thread 裝置 `ipro_thread_ftd_cli`。見 [Thread Border Router](guides/thread-matter.md#border-router)。
 - **IPRO6S 經典藍牙**：IPRO6S 的藍牙控制器（LE 5.4 + BR/EDR）以預編譯函式庫提供，與 IPRO7 使用同一個 Zephyr v4.4 Host，附範例 `ipro6s_bt_spp`（Serial Port Profile）與 `ipro6s_bt_a2dp_sink`（支援 AVRCP 的 A2DP 喇叭）。見 [IPRO6S 經典藍牙](guides/ble.md#ipro6s-btdm)。
 - **IPRO6S Wi-Fi 與 iperf 修正**：Wi-Fi MAC 的連線、傳送與誤判斷線修正，以及 iperf 的 TCP 與 UDP 修正。IPRO6S 應用請重新建置。
-- 新的 Thread 與經典藍牙範例只經過建置檢查，本版未在板子上執行。
-- **共 46 個應用**：40 個 IPRO7、6 個 IPRO6S。完整內容見[版本資訊](reference/release-notes.md#v2-4-0)；V2.3 的重點也在那裡。
+- V2.4.0 新增的 Thread 與經典藍牙範例只經過建置檢查，尚未在板子上執行。
+- **共 49 個應用**：41 個 IPRO7、8 個 IPRO6 系列。完整內容見[版本資訊](reference/release-notes.md#v2-4-1)；V2.4.0 與 V2.3 的重點也在那裡。

@@ -7,11 +7,49 @@ migrate_from:
 
 # Release Notes
 
-Official IPRO SDK releases, newest first; the current release is V2.4.0. Downloads and the release notes of each version are on [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases); the SDK package itself is described in the `README.md` at its root. The Windows online installer, Online Setup, is listed here too (currently 3.6.0); it is downloaded from [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest).
+Official IPRO SDK releases, newest first; the current release is V2.4.1. Downloads and the release notes of each version are on [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases); the SDK package itself is described in the `README.md` at its root. The Windows online installer, Online Setup, is listed here too (currently 3.6.0); it is downloaded from [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest).
+
+## IPRO-SDK-V2.4.1 { #v2-4-1 }
+
+<span class="ipro-badge">Latest</span> Released 2026-11-29 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1)
+
+IPRO7 / IPRO7AI and IPRO6 series release: IPRO NOW for sending data between IPRO6 boards without an access point, the IPRO6M EVK image link and Bench Kit, the IPRO6M EVK board library, 802.15.4 packet capture and dictionary logging for IPRO Workbench, and fixes to the IPRO7 security engine, USB, the shell, low power and IPRO6 Wi-Fi. 49 FreeRTOS applications: 41 for IPRO7, 8 for the IPRO6 series. Use it with IPRO Workbench 0.3.0 and IntelProCube 0.7.0.1 or later; the 802.15.4 packet capture screen and the decoding of dictionary logs come with IPRO Workbench 0.4.0, released after this SDK.
+
+Using the SDK for the first time? [Start from Zero](../get-started/from-zero.md) takes you through it on one page.
+
+| Download | Size | SHA-256 |
+|---|---|---|
+| `IPRO-SDK-V2.4.1.tar.gz` | 184.8 MB | `c491e0c80599eaaf2d256a2d20a397ced11410472e5fc2f2eb08b7fc0c027df9` |
+
+**New and changed**
+
+- **IPRO NOW for the IPRO6 series**: `components/wireless/ipro_now` lets IPRO6 boards send data to each other without an access point and without connecting. The station interface stays unconnected on one channel; data goes out as unicast 802.11 vendor action frames, acknowledged and retried by the MAC; broadcasts are used to find other boards. The bandwidth is 20, 10 or 5 MHz (5 MHz by default, for a longer range), each frame can have its own rate, and IPRO NOW can scan the channels and find the channel the other board is on. The API is in `include/ipro_now.h`; the shell commands are `inow …`.
+- **Image link for the IPRO6M EVK**: `apps/platform/ipro6m_evk_imagelink`. One EVK films with its OV5640, encodes 320×176 MJPEG and sends it over IPRO NOW; the other decodes it piece by piece straight onto its ILI9341 LCD. Both boards run the same firmware; the receiver pairs with the nearest camera and remembers it across reboots. `tools/wifi/imagelink` stands in for either board on a computer.
+- **IPRO6M EVK board library**: `components/board/ipro6m_evk` (ILI9341 panel, OV5640 at 30 fps, JPEG encoding and decoding to the panel, keys, LED, eFuse information), with the same C API as the IPRO7AI EVK library; `ipro6_demo` gets `defconfig_ipro6m_evk_lcd` (LCD, camera and UVC).
+- **IPRO6M EVK Bench Kit**: `apps/platform/ipro6m_evk_bench` (Wi-Fi throughput with iperf 2, and holding a chosen power state) and the PC tool `tools/ipro6m_evk_bench` (four iperf tests and PPK2 power measurements, with a report).
+- **802.15.4 packet capture for IPRO Workbench**: `apps/networking/thread/ipro7_154_sniffer`. The IPRO7 board only receives, and sends every frame on one channel (11–26) with its RSSI, LQI and time to IPRO Workbench 0.4.0, which saves the capture as pcapng and opens it in Wireshark.
+- **Dictionary logging** (`CONFIG_IPRO_LOG_DICT`, off by default): the format strings of `IPRO_LOGx` stay in the ELF and the board sends only short binary records, which the monitor of IPRO Workbench 0.4.0 turns back into text with the ELF of the same build. `ipro_ble_remote` comes with `defconfig_dictlog`.
+
+**Fixed**
+
+- **IPRO7 security engine (HAL v1, the default)**: secp256k1 ECDSA signatures used the P-256 group order and were never valid signatures, and the digest length was ignored; ECDH and public-key results were reduced modulo n instead of p, and the peer's point was not checked to be on the curve (it is now, and scalars are checked to be in [1, n−1]); TRNG timeouts and all-zero blocks were returned as random data (they now report an error; `hal_rand()` and `hal_sec_get_random_word()`, which have no error return, halt the system instead); modular exponentiation hung on a full-length exponent (every RSA private key, for example) and could carry over residue from the previous operation; SHA engine errors were reported as success, and a zero-length update was rejected; GCM with an IV that is not 96 bits could lose its key through a cache write-back.
+- **IPRO7 USB**: on a receive FIFO overflow, old data was resent at line rate; the CDC-ECM receive path could overflow; detach now takes effect; the USB console no longer stops responding under continuous output.
+- **Shell**: the input buffer is now locked, so the USB console no longer replays input or starves lower-priority tasks; `shell_init_with_task()` starts the shell only once (four applications started it twice).
+- **IPRO7 low power and drivers**: PDS wake-up on GPIO20–41 never fired; HBN pin wake-up (fast boot) used the wrong pin mapping for GPIO10–17; the Reef's SW5 key no longer sticks after an HBN wake-up; the new option `CONFIG_BOARD_CLK_32K_XTAL` lets a board built from a shared board header that does carry a 32.768 kHz crystal tell the BLE controller to sleep on the crystal. The PWM interrupt callback was installed one slot off; the eFuse capcode API read and wrote different bits; `hal_auadc_amic_init()` ignored the requested gain. `ipro7_reg.svd` is regenerated from the 2026-05-15 register table.
+- **ipro_pdm_mic_demo**: the USB audio work moved out of the USB interrupt; the voiceprint model is loaded before the PSRAM recording ring buffer takes up the memory.
+- **IPRO6 / IPRO6S**: DHCP started before the 802.1X port was authorized (WPA2-Enterprise); a frame longer than one buffer leaked that buffer, until no data could be received; GPIO configuration could leave a pin in set/clear mode; the USB device reported zero-length packets the class had never queued; the camera clock divided by zero; ROM-driver builds that use the camera did not link; `GLB_Set_DBI_CLK()` and the MJPEG clock gate had no effect; the startup stack could overlap the boot2 parameter area; the eFuse MAC burned by the SLT tester could not be read; the UVC example of `ipro6_demo` builds now that it uses the IPRO6 USB path; `iperf -a` can stop a TCP server that nobody has connected to, and the UDP client numbers only the datagrams it actually sends.
+- **Windows**: the SDK builds on Windows and communicates with the board.
+
+**Applications**
+
+- 49 in all: 41 for IPRO7, 8 for the IPRO6 series. New since V2.4.0: `ipro7_154_sniffer`, `ipro6m_evk_imagelink`, `ipro6m_evk_bench`.
+- Upgrading from V2.4.0: unpack the new package and rebuild your applications. IPRO6S applications must be rebuilt: the Wi-Fi libraries changed. The output parameters `pRx` / `pRy` of `sec_ecdsa_get_public_key()`, `sec_ecdh_get_public_key()` and `sec_ecdh_get_encrypt_key()` are no longer `const`.
+
+Validation before release: the package's own build check (every FreeRTOS application, 14 IPRO6 series defconfigs including the image link, the Bench Kit and `defconfig_ipro6m_evk_lcd`, the Zephyr sample matrix and `twister --build-only`) passes; every configuration shipped with every application was rebuilt from a fresh extraction of the package, 84 configurations of 48 applications, all of them building (`ipro_agora_sentino` needs AOSL first and is not counted); the host tests of the new code pass; the red-line scan finds 0 errors. The board tests were run during development, not with this package: the 802.15.4 packet capture and dictionary logging on the IPRO7AI Reef V4, the security engine fixes with `ipro_unit_test` on the Reef V4 (189 tests, 0 failures), the image link between two IPRO6M EVKs over IPRO NOW, and the Bench Kit on the IPRO6M EVK.
 
 ## IPRO-SDK-V2.4.0 { #v2-4-0 }
 
-<span class="ipro-badge">Latest</span> Released 2026-11-19 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
+Released 2026-11-19 · [GitHub release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
 
 IPRO7 / IPRO7AI and IPRO6S release: OpenThread for FreeRTOS with a Thread Border Router on the IPRO6S, Classic Bluetooth (BR/EDR) on the IPRO6S, and IPRO6S Wi-Fi and iperf fixes. 46 FreeRTOS applications: 40 for IPRO7, 6 for IPRO6S. Flash with IntelProCube 0.7.0.1 or later.
 

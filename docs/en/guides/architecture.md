@@ -12,7 +12,7 @@ migrate_from:
 
 # Architecture
 
-One source tree serves two chips and two RTOSes: 46 FreeRTOS applications under `apps/` (40 for IPRO7 and IPRO7AI, 6 for IPRO6S), and a Zephyr v4.4.0 module for IPRO7. Both paths share the HAL, the SoC drivers and the prebuilt libraries. The build flow and memory layout are in [Build System & Configuration](build-system.md).
+One source tree serves two chips and two RTOSes: 49 FreeRTOS applications under `apps/` (41 for IPRO7 and IPRO7AI, 8 for IPRO6S), and a Zephyr v4.4.0 module for IPRO7. Both paths share the HAL, the SoC drivers and the prebuilt libraries. The build flow and memory layout are in [Build System & Configuration](build-system.md).
 
 !!! abstract "At a glance"
     - Layers: applications (`apps/`) → components (`components/`) → RTOS (FreeRTOS V11.1.0 or Zephyr v4.4.0) → BSP (`bsp/`) → chip.
@@ -51,10 +51,10 @@ flowchart TB
 
 | | FreeRTOS | Zephyr |
 |---|---|---|
-| Applications and samples | 46 applications under `apps/` | SDK samples in `zephyr/samples/` and upstream Zephyr samples; driver tests in `zephyr/tests/` |
+| Applications and samples | 49 applications under `apps/` | SDK samples in `zephyr/samples/` and upstream Zephyr samples; driver tests in `zephyr/tests/` |
 | Build | `make -C apps/<category>/<app>` or `./build_freertos.sh` | Create a workspace with `tools/zephyr/bootstrap.sh`, then `west build` |
 | Chips | IPRO7, IPRO7AI, IPRO6S | IPRO7, IPRO7AI |
-| Boards | IPRO7AI Reef EVK (13 configurations in 11 applications) and other INTELPRO boards | `ipro7_evb`, `ipro7ai_evk`; no Reef board in this release |
+| Boards | IPRO7AI Reef EVK (14 configurations in 12 applications) and other INTELPRO boards | `ipro7_evb`, `ipro7ai_evk`; no Reef board in this release |
 | BLE | Zephyr v4.4 host running on FreeRTOS through a port layer, with the IPRO BLE controller (prebuilt library); the IPRO6S controller adds BR/EDR | Zephyr's host with the same controller archives |
 | IEEE 802.15.4 / Thread | OpenThread (source) with the IPRO7 802.15.4 MAC (prebuilt library): RCP and Thread device on IPRO7, Thread Border Router on IPRO6S | Zephyr IEEE 802.15.4 driver and OpenThread |
 | Low power, camera, audio codec, USB, SD host, Ethernet, NPU | Provided | Not yet |
@@ -96,21 +96,21 @@ How IPRO7 reaches a network, and the IPRO6S applications on the other end of the
 ## Directory layout { #directory }
 
 ```text
-IPRO-SDK-V2.4.0/
-├── apps/                    FreeRTOS applications (46)
+IPRO-SDK-V2.4.1/
+├── apps/                    FreeRTOS applications (49)
 │   ├── ai/                  NPU and Edge AI applications
 │   ├── bluetooth/ble/       BLE examples
 │   ├── bluetooth/classic/   IPRO6S Classic Bluetooth (SPP, A2DP sink)
 │   ├── bluetooth/le_audio/  LE Audio headset
 │   ├── multimedia/          USB webcam, JPEG decoding, PDM recording, cloud voice
-│   ├── networking/thread/   Thread Border Router (IPRO6S), RCP and Thread device (IPRO7)
-│   ├── platform/            chip and board references, IPRO6S Wi-Fi; common/ holds shared OTA code
+│   ├── networking/thread/   Thread Border Router (IPRO6S), RCP, Thread device and 802.15.4 packet capture (IPRO7)
+│   ├── platform/            chip and board references, IPRO6S Wi-Fi, IPRO6M EVK; common/ holds shared OTA code
 │   ├── test/                driver tests, hardware bring-up and benchmarks (19)
 │   └── turnkey/common/      shared USB console code
 ├── bsp/                     HAL, SoC drivers (ipro7_soc, ipro6_soc), board configuration, linker scripts
 ├── components/              middleware and libraries
 ├── cmake/                   toolchain detection, build macros, autoconf.h generator
-├── tools/                   serial_monitor.py, create_ota.py, teach_web/, zephyr/ scripts, bundled CMake, Android example app source
+├── tools/                   serial_monitor.py, create_ota.py, ipro_dl.py, teach_web/, wifi/imagelink/, ipro6m_evk_bench/, zephyr/ scripts, bundled CMake, Android example app source
 ├── zephyr/                  Zephyr module: boards, soc, dts, drivers, samples, tests
 ├── build_freertos.sh        front end for FreeRTOS build, flash and monitor
 ├── project.build            build driver called by every application Makefile

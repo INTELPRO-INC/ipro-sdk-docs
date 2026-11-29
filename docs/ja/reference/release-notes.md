@@ -7,11 +7,49 @@ migrate_from:
 
 # リリースノート
 
-IPRO SDK の正式リリースを新しい順に掲載しています。現在のリリースは V2.4.0 です。各バージョンのダウンロードとリリースノートは [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases) にあります。SDK パッケージ自体の説明は、パッケージのルートにある `README.md` を参照してください。Windows 用オンラインインストーラー Online Setup もここに掲載しています（現在 3.6.0）。[ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) からダウンロードできます。
+IPRO SDK の正式リリースを新しい順に掲載しています。現在のリリースは V2.4.1 です。各バージョンのダウンロードとリリースノートは [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases) にあります。SDK パッケージ自体の説明は、パッケージのルートにある `README.md` を参照してください。Windows 用オンラインインストーラー Online Setup もここに掲載しています（現在 3.6.0）。[ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest) からダウンロードできます。
+
+## IPRO-SDK-V2.4.1 { #v2-4-1 }
+
+<span class="ipro-badge">最新版</span> リリース日：2026-11-29 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1)
+
+IPRO7 / IPRO7AI と IPRO6 シリーズのリリースです。IPRO6 のボード同士がアクセスポイントを介さずにデータを送る IPRO NOW、IPRO6M EVK の画像伝送とベンチキット、IPRO6M EVK のボードライブラリ、IPRO Workbench 向けの 802.15.4 パケットキャプチャと辞書式ログを追加し、IPRO7 のセキュリティエンジン、USB、シェル、低消費電力と IPRO6 の Wi-Fi を修正しました。FreeRTOS アプリケーションは 49 個（IPRO7 用 41 個、IPRO6 シリーズ用 8 個）です。IPRO Workbench 0.3.0 と IntelProCube 0.7.0.1 以降を組み合わせて使ってください。802.15.4 パケットキャプチャの画面と辞書式ログのデコードは IPRO Workbench 0.4.0 が提供します。IPRO Workbench 0.4.0 は本リリースの後にリリースされます。
+
+SDK を初めて使う場合は、[ゼロから始める](../get-started/from-zero.md)の 1 ページを順に進めるだけで済みます。
+
+| ダウンロード | サイズ | SHA-256 |
+|---|---|---|
+| `IPRO-SDK-V2.4.1.tar.gz` | 184.8 MB | `c491e0c80599eaaf2d256a2d20a397ced11410472e5fc2f2eb08b7fc0c027df9` |
+
+**新機能と変更点**
+
+- **IPRO6 シリーズの IPRO NOW**：`components/wireless/ipro_now` により、IPRO6 のボード同士がアクセスポイントを介さず、接続もせずにデータを送れます。station インターフェースは接続しないまま 1 つのチャネルにとどまり、データはユニキャストの 802.11 vendor action フレームで送られ、MAC が確認応答と再送を行います。ブロードキャストは他のボードを見つけるために使います。帯域幅は 20、10、5 MHz から選べ（デフォルトは 5 MHz で、到達距離が長くなります）、フレームごとにレートを指定でき、チャネルのスキャンや相手のいるチャネルの探索もできます。API は `include/ipro_now.h`、シェルコマンドは `inow …` です。
+- **IPRO6M EVK の画像伝送**：`apps/platform/ipro6m_evk_imagelink`。1 枚の EVK が OV5640 で撮影して 320×176 の MJPEG に圧縮し、IPRO NOW で送ります。もう 1 枚は少しずつデコードしながら ILI9341 LCD に直接描画します。2 枚とも同じファームウェアで、受信側は最も近いカメラと自動でペアリングし、再起動後も覚えています。`tools/wifi/imagelink` はコンピューター上でどちらのボードの代わりにもなります。
+- **IPRO6M EVK のボードライブラリ**：`components/board/ipro6m_evk`（ILI9341 パネル、30 fps の OV5640、JPEG のエンコードとパネルへのデコード、ボタン、LED、eFuse 情報）。C API は IPRO7AI EVK のライブラリと同じです。`ipro6_demo` に `defconfig_ipro6m_evk_lcd`（LCD、カメラ、UVC）を追加しました。
+- **IPRO6M EVK のベンチキット**：`apps/platform/ipro6m_evk_bench`（iperf 2 による Wi-Fi スループットと、指定した電源状態の保持）と、PC 側ツール `tools/ipro6m_evk_bench`（4 つの iperf テストと PPK2 による消費電力測定を行い、レポートを作成）。
+- **IPRO Workbench 向けの 802.15.4 パケットキャプチャ**：`apps/networking/thread/ipro7_154_sniffer`。IPRO7 のボードは受信のみを行い、1 つのチャネル（11–26）のすべてのフレームを RSSI、LQI、時刻とともに IPRO Workbench 0.4.0 に送ります。IPRO Workbench 0.4.0 はそれを pcapng に保存し、Wireshark で開きます。
+- **辞書式ログ**（`CONFIG_IPRO_LOG_DICT`、デフォルトは無効）：`IPRO_LOGx` のフォーマット文字列は ELF に残り、ボードは短いバイナリレコードだけを送ります。IPRO Workbench 0.4.0 のモニターが、同じビルドの ELF を使ってテキストに復元します。`ipro_ble_remote` に `defconfig_dictlog` が付属します。
+
+**修正**
+
+- **IPRO7 のセキュリティエンジン（HAL v1、デフォルト）**：secp256k1 の ECDSA 署名は P-256 の位数を使っていたため、有効な署名になったことがなく、ダイジェスト長も無視されていました。ECDH と公開鍵の結果は p ではなく n で剰余をとっており、相手の点が曲線上にあるかも検査していませんでした（現在は検査し、スカラーが [1, n−1] にあるかも検査します）。TRNG のタイムアウトとすべてゼロのブロックが乱数として返されていました（現在はエラーを報告します。エラーの戻り値がない `hal_rand()` と `hal_sec_get_random_word()` はシステムを停止させます）。べき剰余演算は、全長の指数（例えばすべての RSA 秘密鍵）で止まってしまい、前回の演算の残りの値を持ち込むこともありました。SHA エンジンのエラーが成功として報告され、長さ 0 の update が拒否されていました。IV が 96 ビットでない GCM では、キャッシュの書き戻しによって鍵が失われることがありました。
+- **IPRO7 の USB**：受信 FIFO がオーバーフローすると、古いデータをライン速度で再送していました。CDC-ECM の受信パスがオーバーフローすることがありました。切断（detach）が確実に有効になるようになりました。USB コンソールは、出力が続いても応答しなくなることがなくなりました。
+- **シェル**：入力バッファーをロックで保護し、USB コンソールが入力を再生して優先度の低いタスクの実行を妨げることがなくなりました。`shell_init_with_task()` はシェルを 1 回だけ起動します（以前は 4 つのアプリケーションが 2 回起動していました）。
+- **IPRO7 の低消費電力とドライバー**：GPIO20–41 による PDS からのウェイクアップが一度も発生していませんでした。HBN のピンウェイクアップ（高速起動）は、GPIO10–17 で誤ったピンの対応表を使っていました。Reef の SW5 ボタンは、HBN からのウェイクアップ後に動かなくなることがなくなりました。新しいオプション `CONFIG_BOARD_CLK_32K_XTAL` により、共通のボードヘッダーを使っていても実際には 32.768 kHz の水晶を搭載しているボードは、水晶を使ってスリープするよう BLE コントローラーに指示できます。PWM の割り込みコールバックが 1 つずれて登録されていました。eFuse の capcode API は、読み出しと書き込みで異なるビットを使っていました。`hal_auadc_amic_init()` は要求されたゲインを無視していました。`ipro7_reg.svd` を 2026-05-15 のレジスター表から再生成しました。
+- **ipro_pdm_mic_demo**：USB オーディオの処理を USB 割り込みの外に移しました。声紋モデルは、PSRAM の録音リングバッファーがメモリを占有する前に読み込むようになりました。
+- **IPRO6 / IPRO6S**：DHCP が 802.1X のポート認可より前に開始されていました（WPA2-Enterprise）。1 つのバッファーより長いフレームを受信するとそのバッファーがリークし、最後にはデータを受信できなくなっていました。GPIO の設定でピンが set/clear モードのままになることがありました。USB デバイスが、クラスがキューに入れていないゼロ長パケットを報告していました。カメラのクロックでゼロ除算が起きていました。カメラの ROM ドライバーを使うビルドがリンクできませんでした。`GLB_Set_DBI_CLK()` と MJPEG のクロックゲートが効いていませんでした。起動時のスタックが boot2 のパラメーター領域と重なることがありました。SLT テスターが書き込んだ eFuse の MAC を読み出せませんでした。`ipro6_demo` の UVC サンプルは、IPRO6 の USB パスを使うようにしてビルドできるようになりました。`iperf -a` で接続のない TCP サーバーを停止できるようになり、UDP クライアントは実際に送信したデータグラムにだけ番号を付けるようになりました。
+- **Windows**：SDK を Windows でビルドし、ボードと通信できるようになりました。
+
+**アプリケーション**
+
+- 合計 49 個：IPRO7 用 41 個、IPRO6 シリーズ用 8 個。V2.4.0 から `ipro7_154_sniffer`、`ipro6m_evk_imagelink`、`ipro6m_evk_bench` が増えました。
+- V2.4.0 からのアップグレード：新しいパッケージを展開し、アプリケーションをビルドし直してください。Wi-Fi ライブラリが変わったため、IPRO6S アプリケーションは必ずビルドし直してください。`sec_ecdsa_get_public_key()`、`sec_ecdh_get_public_key()`、`sec_ecdh_get_encrypt_key()` の出力パラメーター `pRx` / `pRy` は `const` ではなくなりました。
+
+リリース前の検証：パッケージ自身のビルドチェック（すべての FreeRTOS アプリケーション、画像伝送、ベンチキット、`defconfig_ipro6m_evk_lcd` を含む IPRO6 シリーズの defconfig 14 組、Zephyr サンプルマトリクスと `twister --build-only`）はすべて成功しました。パッケージを新たに展開し、各アプリケーションに付属するすべての構成を再ビルドしたところ、48 個のアプリケーションの 84 構成がすべてビルドできました（`ipro_agora_sentino` は AOSL の取得が必要なため対象外）。新しいコードのホスト側テストはすべて成功しました。レッドラインスキャンのエラーは 0 件です。ボードでのテストは開発中に行ったもので、今回のパッケージを使ったものではありません。802.15.4 パケットキャプチャと辞書式ログは IPRO7AI Reef V4 で、セキュリティエンジンの修正は Reef V4 上の `ipro_unit_test`（189 項目、失敗 0 件）で、画像伝送は 2 枚の IPRO6M EVK 間で IPRO NOW を使って、ベンチキットは IPRO6M EVK で確認しました。
 
 ## IPRO-SDK-V2.4.0 { #v2-4-0 }
 
-<span class="ipro-badge">最新版</span> リリース日：2026-11-19 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
+リリース日：2026-11-19 · [GitHub リリース](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
 
 IPRO7 / IPRO7AI と IPRO6S のリリースです。FreeRTOS 用の OpenThread と IPRO6S の Thread Border Router、IPRO6S の Bluetooth Classic（BR/EDR）を追加し、IPRO6S の Wi-Fi と iperf を修正しました。FreeRTOS アプリケーションは 46 個（IPRO7 用 40 個、IPRO6S 用 6 個）です。書き込みには IntelProCube 0.7.0.1 以降を使ってください。
 

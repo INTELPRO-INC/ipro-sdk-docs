@@ -31,6 +31,7 @@ nav:
   - "首頁": index.md
   - "開始使用":
       - get-started/index.md
+      - "從 0 開始（懶人包）": get-started/from-zero.md
       - "準備開發環境": get-started/environment.md
       - "Windows 安裝與 VS Code": get-started/windows.md
       - "macOS／Linux 命令列": get-started/command-line.md

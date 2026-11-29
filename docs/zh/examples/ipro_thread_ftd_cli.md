@@ -11,7 +11,7 @@ Full Thread Device（可擔任 router），主控台提供 OpenThread CLI（`ot 
 
 | 項目 | 內容 |
 |---|---|
-| 原始碼 | [`apps/networking/thread/ipro_thread_ftd_cli`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/networking/thread/ipro_thread_ftd_cli) |
+| 原始碼 | [`apps/networking/thread/ipro_thread_ftd_cli`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/networking/thread/ipro_thread_ftd_cli) |
 | 板卡與設定 | Reef V4（`defconfig_reef`） |
 | 主控台 | UART 115200 |
 | 建置 | Reef：`make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` |
@@ -19,7 +19,7 @@ Full Thread Device（可擔任 router），主控台提供 OpenThread CLI（`ot 
 ## README { #readme }
 
 !!! note "README 原文"
-    以下是應用隨附的 README（SDK V2.4.0），保留原文、未翻譯；只替換了不適合公開的內容。
+    以下是應用隨附的 README（SDK V2.4.1），保留原文、未翻譯；只替換了不適合公開的內容。
 
 <!-- verbatim:start -->
 

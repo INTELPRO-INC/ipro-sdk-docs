@@ -11,7 +11,7 @@ IPRO6S 作为蓝牙音箱：A2DP sink，SBC 解码为 16 位 PCM，经 I2S（GPI
 
 | 项目 | 内容 |
 |---|---|
-| 源代码 | [`apps/bluetooth/classic/ipro6s_bt_a2dp_sink`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/bluetooth/classic/ipro6s_bt_a2dp_sink) |
+| 源代码 | [`apps/bluetooth/classic/ipro6s_bt_a2dp_sink`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/bluetooth/classic/ipro6s_bt_a2dp_sink) |
 | 开发板与配置 | IPRO6S EVK（`defconfig_evk`） |
 | 控制台 | UART 115200 |
 | 构建 | `make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ IPRO6S 作为蓝牙音箱：A2DP sink，SBC 解码为 16 位 PCM，经 I2S（GPI
 ## README { #readme }
 
 !!! note "README 原文"
-    以下是应用附带的 README（SDK V2.4.0），保留原文、未翻译；只替换了不适合公开的内容。
+    以下是应用附带的 README（SDK V2.4.1），保留原文、未翻译；只替换了不适合公开的内容。
 
 <!-- verbatim:start -->
 

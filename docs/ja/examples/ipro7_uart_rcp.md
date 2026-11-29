@@ -11,7 +11,7 @@ OpenThread RCP：IPRO7 の 802.15.4 無線を、Thread ホストが UART1（J_IO
 
 | 項目 | 内容 |
 |---|---|
-| ソースコード | [`apps/networking/thread/ipro7_uart_rcp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/networking/thread/ipro7_uart_rcp) |
+| ソースコード | [`apps/networking/thread/ipro7_uart_rcp`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/networking/thread/ipro7_uart_rcp) |
 | ボードと設定 | Reef V4（`defconfig_reef`） |
 | コンソール | UART 115200 |
 | ビルド | Reef：`make -C apps/networking/thread/ipro7_uart_rcp DEFCONFIG=defconfig_reef` |
@@ -19,7 +19,7 @@ OpenThread RCP：IPRO7 の 802.15.4 無線を、Thread ホストが UART1（J_IO
 ## README { #readme }
 
 !!! note "README の原文"
-    以下はアプリケーションに付属する README（SDK V2.4.0）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
+    以下はアプリケーションに付属する README（SDK V2.4.1）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
 
 <!-- verbatim:start -->
 

@@ -70,7 +70,7 @@ IPRO7AI Reef EVK 以 IPRO7AI（QFN56）为核心，Flash 与 PSRAM 都在芯片�
 
 ## 快速上手 { #quick-start }
 
-完成后，开发板运行出厂固件 `ipro7ai_reef_demo`，并在控制台响应 `reef selftest`。主机需要 RISC-V 工具链（向 INTELPRO 获取）、IntelProCube 0.7.0.1（从 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下载）、CMake 3.15 及以上、GNU make 与 Python 3.8 及以上，见[开始使用](../../get-started/index.md)。
+完成后，开发板运行出厂固件 `ipro7ai_reef_demo`，并在控制台响应 `reef selftest`。主机需要 RISC-V 工具链（从 GitHub 下载）、IntelProCube 0.7.0.1（从 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下载）、CMake 3.15 及以上、GNU make 与 Python 3.8 及以上，见[开始使用](../../get-started/index.md)。
 
 <div class="ipro-steps" markdown>
 
@@ -236,7 +236,7 @@ cam snap         拍到实际画面
 
 用 `DEFCONFIG=` 构建的输出放在 `build_<名称>/build_out/`，名称为文件名去掉 `defconfig_` 的部分，例如 `defconfig_reef` → `build_reef/`。
 
-另有两个 Thread 应用附带 Reef V4 配置 `defconfig_reef`：IPRO6S Thread Border Router 的无线电协处理器 `ipro7_uart_rcp`，以及 Thread 设备 `ipro_thread_ftd_cli`。V2.4.0 中它们只经过构建验证，见 [Thread](../../examples/index.md#thread)。
+另有两个 Thread 应用附带 Reef V4 配置 `defconfig_reef`：IPRO6S Thread Border Router 的无线电协处理器 `ipro7_uart_rcp`，以及 Thread 设备 `ipro_thread_ftd_cli`。它们目前只经过构建验证，见 [Thread](../../examples/index.md#thread)。
 
 ## USB 标识符 { #usb-ids }
 

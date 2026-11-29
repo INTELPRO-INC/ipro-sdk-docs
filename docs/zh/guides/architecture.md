@@ -12,7 +12,7 @@ migrate_from:
 
 # 系統架構
 
-同一份原始碼樹涵蓋兩款晶片與兩種 RTOS：`apps/` 下 46 個 FreeRTOS 應用（IPRO7 與 IPRO7AI 40 個、IPRO6S 6 個），以及給 IPRO7 用的 Zephyr v4.4.0 模組。兩條路徑共用 HAL、SoC 驅動與預編譯函式庫。建置流程與記憶體配置見[建置系統與設定](build-system.md)。
+同一份原始碼樹涵蓋兩款晶片與兩種 RTOS：`apps/` 下 49 個 FreeRTOS 應用（IPRO7 與 IPRO7AI 41 個、IPRO6 系列 8 個），以及給 IPRO7 用的 Zephyr v4.4.0 模組。兩條路徑共用 HAL、SoC 驅動與預編譯函式庫。建置流程與記憶體配置見[建置系統與設定](build-system.md)。
 
 !!! abstract "重點"
     - 分層：應用（`apps/`）→ 元件（`components/`）→ RTOS（FreeRTOS V11.1.0 或 Zephyr v4.4.0）→ BSP（`bsp/`）→ 晶片。
@@ -51,10 +51,10 @@ flowchart TB
 
 | 項目 | FreeRTOS | Zephyr |
 |---|---|---|
-| 應用與範例 | `apps/` 下 46 個應用 | `zephyr/samples/` 的 SDK 範例與 Zephyr 上游範例；驅動測試在 `zephyr/tests/` |
+| 應用與範例 | `apps/` 下 49 個應用 | `zephyr/samples/` 的 SDK 範例與 Zephyr 上游範例；驅動測試在 `zephyr/tests/` |
 | 建置 | `make -C apps/<分類>/<應用>` 或 `./build_freertos.sh` | `tools/zephyr/bootstrap.sh` 建立工作區後以 `west build` 建置 |
 | 晶片 | IPRO7、IPRO7AI、IPRO6S | IPRO7、IPRO7AI |
-| 板卡 | IPRO7AI Reef EVK（11 個應用、13 組設定）與其他 INTELPRO 板卡 | `ipro7_evb`、`ipro7ai_evk`；本版沒有 Reef 板卡定義 |
+| 板卡 | IPRO7AI Reef EVK（12 個應用、14 組設定）與其他 INTELPRO 板卡 | `ipro7_evb`、`ipro7ai_evk`；本版沒有 Reef 板卡定義 |
 | BLE | Zephyr v4.4 Host 經移植層執行於 FreeRTOS，搭配 IPRO BLE 控制器（預編譯函式庫）；IPRO6S 的控制器另支援 BR/EDR | Zephyr Host 搭配同一組控制器函式庫 |
 | IEEE 802.15.4／Thread | OpenThread（原始碼）搭配 IPRO7 的 802.15.4 MAC（預編譯函式庫）：IPRO7 上為 RCP 與 Thread 裝置，IPRO6S 上為 Thread Border Router | Zephyr IEEE 802.15.4 驅動與 OpenThread |
 | 低功耗、相機、音訊 codec、USB、SD Host、乙太網路、NPU | 提供 | 尚未提供 |
@@ -96,21 +96,21 @@ IPRO7 如何連上網路，以及 SDIO 另一端的 IPRO6S 應用，見[網路](
 ## 目錄結構 { #directory }
 
 ```text
-IPRO-SDK-V2.4.0/
-├── apps/                    FreeRTOS 應用（46 個）
+IPRO-SDK-V2.4.1/
+├── apps/                    FreeRTOS 應用（49 個）
 │   ├── ai/                  NPU 與 Edge AI 應用
 │   ├── bluetooth/ble/       BLE 範例
 │   ├── bluetooth/classic/   IPRO6S 經典藍牙（SPP、A2DP sink）
 │   ├── bluetooth/le_audio/  LE Audio 耳機
 │   ├── multimedia/          USB 攝影機、JPEG 解碼、PDM 錄音、雲端語音
-│   ├── networking/thread/   Thread Border Router（IPRO6S）、RCP 與 Thread 裝置（IPRO7）
-│   ├── platform/            晶片與板卡參考、IPRO6S Wi-Fi；common/ 為共用 OTA 程式碼
+│   ├── networking/thread/   Thread Border Router（IPRO6S）、RCP、Thread 裝置與 802.15.4 封包擷取（IPRO7）
+│   ├── platform/            晶片與板卡參考、IPRO6S Wi-Fi、IPRO6M EVK；common/ 為共用 OTA 程式碼
 │   ├── test/                驅動測試、硬體驗證與效能量測（19 個）
 │   └── turnkey/common/      共用 USB 主控台程式碼
 ├── bsp/                     HAL、SoC 驅動（ipro7_soc、ipro6_soc）、板級設定、連結腳本
 ├── components/              中介軟體與函式庫
 ├── cmake/                   工具鏈偵測、建置巨集、autoconf.h 產生器
-├── tools/                   serial_monitor.py、create_ota.py、teach_web/、zephyr/ 腳本、隨附 CMake、Android 範例 App 原始碼
+├── tools/                   serial_monitor.py、create_ota.py、ipro_dl.py、teach_web/、wifi/imagelink/、ipro6m_evk_bench/、zephyr/ 腳本、隨附 CMake、Android 範例 App 原始碼
 ├── zephyr/                  Zephyr 模組：boards、soc、dts、drivers、samples、tests
 ├── build_freertos.sh        FreeRTOS 建置、燒錄、監看的前端腳本
 ├── project.build            各應用 Makefile 呼叫的建置驅動

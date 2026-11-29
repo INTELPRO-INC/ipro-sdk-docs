@@ -16,7 +16,7 @@ migrate_from: []
 
     ---
 
-    RISC-V RV32IMAFC、BLE 5.4 與 LE Audio、IEEE 802.15.4、ISP 與硬體 MJPEG；本版 40 個應用的目標晶片。
+    RISC-V RV32IMAFC、BLE 5.4 與 LE Audio、IEEE 802.15.4、ISP 與硬體 MJPEG；本版 41 個應用的目標晶片。
 
 -   :material-brain:{ .lg } **[IPRO7AI](chips/ipro7ai.md)**
 

@@ -16,7 +16,7 @@ Start here to look up chip specifications, wire up the IPRO7AI Reef EVK, map pin
 
     ---
 
-    RISC-V RV32IMAFC, BLE 5.4 with LE Audio, IEEE 802.15.4, ISP and hardware MJPEG; the target of 40 applications in this release.
+    RISC-V RV32IMAFC, BLE 5.4 with LE Audio, IEEE 802.15.4, ISP and hardware MJPEG; the target of 41 applications in this release.
 
 -   :material-brain:{ .lg } **[IPRO7AI](chips/ipro7ai.md)**
 

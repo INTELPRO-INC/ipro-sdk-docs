@@ -19,7 +19,7 @@ FreeRTOS 應用由 `make` 驅動 CMake 建置。應用的 `.config` 列出所有
     - `.config` 原樣讀取。Kconfig 檔只用來說明選項，`select`、`depends on` 與預設值都不會套用；唯一例外是 Reef 的晶振微調，`.config` 沒寫時建置會自動設為 95。
     - Reef 的建置多半是替代設定：`DEFCONFIG=defconfig_reef` 輸出到 `build_reef/`。直接 `make` 就是 Reef 版本的只有 `ipro7ai_reef_demo`、`ipro_reef_teach` 與 `ipro_agora_sentino`。
     - 發行套件裡 `make menuconfig` 與 `make defconfig` 無法使用，請用文字編輯器修改 `.config` 或 `defconfig_*` 檔。
-    - 工具鏈（GCC 14，`/opt/toolchain/riscv_ipro7/`）不隨 SDK 提供，請向 INTELPRO 取得。
+    - 工具鏈（GCC 14，`/opt/toolchain/riscv_ipro7/`）不隨 SDK 提供，從 [GitHub](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816) 下載。
 
 ## 建置流程 { #build-pipeline }
 

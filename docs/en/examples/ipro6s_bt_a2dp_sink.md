@@ -11,7 +11,7 @@ The IPRO6S as a Bluetooth speaker: A2DP sink, SBC decoded to 16-bit PCM on I2S (
 
 | Item | Details |
 |---|---|
-| Source | [`apps/bluetooth/classic/ipro6s_bt_a2dp_sink`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/bluetooth/classic/ipro6s_bt_a2dp_sink) |
+| Source | [`apps/bluetooth/classic/ipro6s_bt_a2dp_sink`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/bluetooth/classic/ipro6s_bt_a2dp_sink) |
 | Boards and configs | IPRO6S EVK (`defconfig_evk`) |
 | Console | UART 115200 |
 | Build | `make -C apps/bluetooth/classic/ipro6s_bt_a2dp_sink DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ The IPRO6S as a Bluetooth speaker: A2DP sink, SBC decoded to 16-bit PCM on I2S (
 ## README { #readme }
 
 !!! note "The README as shipped"
-    Below is the README that ships with the application (SDK V2.4.0), as written; only content unfit for publication was replaced.
+    Below is the README that ships with the application (SDK V2.4.1), as written; only content unfit for publication was replaced.
 
 <!-- verbatim:start -->
 

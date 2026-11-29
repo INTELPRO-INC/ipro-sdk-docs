@@ -11,7 +11,7 @@ Thread Border Router：IPRO6S 运行 OpenThread 主机（Thread 1.4），经 UAR
 
 | 项目 | 内容 |
 |---|---|
-| 源代码 | [`apps/networking/thread/ipro6s_thread_border_router`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/networking/thread/ipro6s_thread_border_router) |
+| 源代码 | [`apps/networking/thread/ipro6s_thread_border_router`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/networking/thread/ipro6s_thread_border_router) |
 | 开发板与配置 | IPRO6S EVK＋Reef V4（RCP）＋Reef V4（Thread 设备） |
 | 控制台 | UART 115200 |
 | 构建 | `make -C apps/networking/thread/ipro6s_thread_border_router DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ Thread Border Router：IPRO6S 运行 OpenThread 主机（Thread 1.4），经 UAR
 ## README { #readme }
 
 !!! note "README 原文"
-    以下是应用附带的 README（SDK V2.4.0），保留原文、未翻译；只替换了不适合公开的内容。
+    以下是应用附带的 README（SDK V2.4.1），保留原文、未翻译；只替换了不适合公开的内容。
 
 <!-- verbatim:start -->
 

@@ -70,7 +70,7 @@ IPRO7AI Reef EVK 以 IPRO7AI（QFN56）為核心，Flash 與 PSRAM 都在晶片�
 
 ## 上手 { #quick-start }
 
-完成後，板子執行開箱韌體 `ipro7ai_reef_demo`，並在主控台回應 `reef selftest`。主機需要 RISC-V 工具鏈（向 INTELPRO 取得）、IntelProCube 0.7.0.1（從 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下載）、CMake 3.15 以上、GNU make 與 Python 3.8 以上，見[開始使用](../../get-started/index.md)。
+完成後，板子執行開箱韌體 `ipro7ai_reef_demo`，並在主控台回應 `reef selftest`。主機需要 RISC-V 工具鏈（從 GitHub 下載）、IntelProCube 0.7.0.1（從 [GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) 下載）、CMake 3.15 以上、GNU make 與 Python 3.8 以上，見[開始使用](../../get-started/index.md)。
 
 <div class="ipro-steps" markdown>
 
@@ -236,7 +236,7 @@ cam snap         拍到實際畫面
 
 以 `DEFCONFIG=` 建置的輸出放在 `build_<名稱>/build_out/`，名稱為檔名去掉 `defconfig_` 的部分，例如 `defconfig_reef` → `build_reef/`。
 
-另有兩個 Thread 應用附 Reef V4 設定 `defconfig_reef`：IPRO6S Thread Border Router 的無線電協同處理器 `ipro7_uart_rcp`，以及 Thread 裝置 `ipro_thread_ftd_cli`。V2.4.0 中它們只經過建置檢查，見 [Thread](../../examples/index.md#thread)。
+另有兩個 Thread 應用附 Reef V4 設定 `defconfig_reef`：IPRO6S Thread Border Router 的無線電協同處理器 `ipro7_uart_rcp`，以及 Thread 裝置 `ipro_thread_ftd_cli`。它們目前只經過建置檢查，見 [Thread](../../examples/index.md#thread)。
 
 ## USB 識別碼 { #usb-ids }
 

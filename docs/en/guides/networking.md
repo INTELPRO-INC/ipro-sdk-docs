@@ -345,6 +345,68 @@ The IPRO6S side of the link is an IPRO6S FreeRTOS application from the same SDK.
 
 The chip, its board and flashing are covered on [IPRO6S](../hardware/chips/ipro6s.md).
 
+## IPRO NOW: direct links between IPRO6 boards { #ipro-now }
+
+From V2.4.1, `components/wireless/ipro_now` lets IPRO6 series boards send data to each other **without an access point and without connecting**. Each board's station interface stays unconnected on the same channel; data goes out as unicast 802.11 vendor action frames, which the receiver's MAC acknowledges and the sender's MAC retries, so delivery within range is reliable. The IPRO6M EVK image link `apps/platform/ipro6m_evk_imagelink` uses it: camera to LCD at 30 fps with no dropped frames.
+
+| Bandwidth | Throughput (two IPRO6M EVKs, HT MCS7, 1400-byte frames, 4 in flight) |
+|---|---|
+| 20 MHz | about 1950 frames/s, 21.8 Mbit/s |
+| 10 MHz | about 1210 frames/s, 13.6 Mbit/s |
+| 5 MHz (default) | about 650 frames/s, 7.3 Mbit/s; a narrower, quieter channel that reaches farther |
+
+**Add it to an application**: write these lines into the application's `.config` (an application's own `.config` does not apply Kconfig's `depends on` or defaults, so every line is needed). It needs `CONFIG_IPRO6=y`, `CONFIG_WIFI6=y` and FreeRTOS.
+
+```ini
+CONFIG_COMPONENTS_IPRO_NOW_ENABLE=y
+CONFIG_WIFI_RAW_LONG_CNT=4        # frames in flight at once
+CONFIG_WIFI_RAW_TXFRAME_CNT=6     # frame descriptors: frames in flight plus 2
+CONFIG_IPRO_NOW_SHELL=y           # inow commands
+```
+
+**Console commands** (`CONFIG_IPRO_NOW_SHELL=y`; already on in `ipro6m_evk_imagelink`):
+
+| Command | What it does |
+|---|---|
+| `inow init <channel> <rate> <in flight> auto [width]` | Starts IPRO NOW, for example `inow init 1 mcs7 4 auto`; prints `inow: up on channel 1, 5 MHz, rate mcs7, mac …`. Note each board's address |
+| `inow peer add <address>` | Adds the other board as a peer; do it on both ends |
+| `inow send <address> <count> <bytes>` | Test send; at the end it prints the frame count, the rate and the number acknowledged |
+| `inow stat` | Receiver statistics: frames received, lost and reordered |
+| `inow seek <address>` | Goes through the channels one by one to find the one the other board is on; when `inow send` shows `acked 0`, the two ends are most likely on different channels |
+| `inow survey` | Measures how busy channels 1–11 are |
+| `inow bw 20\|10\|5` | Switches the bandwidth while running (switch both ends) |
+
+The hands-on steps with two boards and their expected output are in the package's `components/wireless/ipro_now/README.md`.
+
+**In code**:
+
+```c
+#include "ipro_now.h"
+
+static void on_recv(const ipro_now_recv_info_t *info, const uint8_t *data, size_t len, void *arg)
+{
+    /* Runs in the Wi-Fi receive task: copy the data and return at once */
+}
+
+void start(const uint8_t peer[6])
+{
+    ipro_now_config_t cfg = IPRO_NOW_CONFIG_DEFAULT();   /* channel 1, 5 MHz, MCS7, automatic gain */
+
+    ipro_now_register_recv_cb(on_recv, NULL);
+    ipro_now_init(&cfg);
+    ipro_now_add_peer(peer);
+}
+```
+
+To send, call `ipro_now_send(peer, buf, len, timeout_ms)` from a task with a lower priority than the Wi-Fi task; the payload is at most 1480 bytes.
+
+!!! warning "Before you use it"
+    - **Both ends must use the same bandwidth**: 5 and 10 MHz are IPRO6's own narrow-band modes, not 802.11, and only IPRO6 boards on the same bandwidth hear each other; ordinary Wi-Fi devices cannot receive these frames, but they do feel their energy.
+    - **The channel sets the speed**: `inow survey` measures how busy channels 1–11 are; with channel 0, IPRO NOW picks the quietest channel itself. Let one end pick the channel and the other find it with seek; do not run survey on both ends.
+    - **Check the regulations before you ship**: at the same transmit power, a 5 MHz channel has a 6 dB higher power density than a 20 MHz one. Check the power-density limit of the 2.4 GHz rules for your target market (for example EN 300 328) first.
+
+The full description of the API, bandwidths and power is in the package's `components/wireless/ipro_now/README.md`.
+
 ## Limitations in this release { #limitations }
 
 - Networking is available to FreeRTOS applications only. Under Zephyr there is no Ethernet driver and no `ipronet_host`; the Zephyr Wi-Fi driver in `zephyr/drivers/wifi` is the IPRO6S on-chip driver, and IPRO6S is not supported under Zephyr in this release. See [Zephyr RTOS](zephyr.md).

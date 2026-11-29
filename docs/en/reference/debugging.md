@@ -23,7 +23,7 @@ The Reef's console is UART0 (GPIO20 TX / GPIO21 RX) on the U6 debug connector; t
 | 3.3 V USB-to-UART cable (on U6 pins 2, 3, 4) | macOS `/dev/cu.usbserial-XXXX`, Linux `/dev/ttyUSB0`, Windows a port such as `COM5` |
 | IPRO Debug Probe (pin-reversed cable to U6) | Enumerates as `IPRO7 CMSIS_DAP` with two CDC ports: the one whose name ends in `02` is the Reef console (for example `/dev/cu.usbmodemXXXX02`), `04` is the CCI bridge |
 
-The baud rate is `CONFIG_PLATFORM_UART_BAUDRATE` in the application's configuration file, 115200 when unset. Every Reef configuration uses 115200 except `defconfig_reef` of `ipro7_jpeg_decode`, which uses 921600. Among the configurations for other boards, the `.config` of `ipro7ai_evk_demo`, `ipro7ai_evk_launcher`, `ipro7ai_evk_rps`, `ipro_speaker_recog`, `ipro7_uvc_cam`, `ipro7_jpeg_decode` and `ipro_epd_el036` also use 921600. Framing is 8N1 with no flow control.
+The baud rate is `CONFIG_PLATFORM_UART_BAUDRATE` in the application's configuration file, 115200 when unset. Every Reef configuration uses 115200 except `defconfig_reef` of `ipro7_jpeg_decode`, which uses 921600, and the 802.15.4 packet capture `ipro7_154_sniffer`, which uses 2,000,000 (see [802.15.4 packet capture](../guides/thread-matter.md#sniffer)). Among the configurations for other boards, the `.config` of `ipro7ai_evk_demo`, `ipro7ai_evk_launcher`, `ipro7ai_evk_rps`, `ipro_speaker_recog`, `ipro7_uvc_cam`, `ipro7_jpeg_decode` and `ipro_epd_el036` also use 921600. Framing is 8N1 with no flow control.
 
 <div class="ipro-steps" markdown>
 
@@ -115,10 +115,45 @@ The Reef must be in download mode before flashing. In download mode the console 
 
 **boot2 USB download mode**: an image flashed with boot2 (for example the Reef OTA build of `ipro_ble_remote`) can reboot into boot2's USB download mode with `reboot_usb [code]`; it prints `reboot to boot2 USB download (HBN_RSV3=0x555342FF)`. `code` sets how long boot2 waits (`0x01` 2 s, `0x02` 5 s, `0xFF` forever; default `0xFF`). boot2 also stops in this USB rescue mode when an OTA package fails its check. The SDK ships no host tool for flashing over USB; to reflash, enter download mode with one of the UART methods above.
 
+## Dictionary logging { #dictionary-log }
+
+From V2.4.1 you can turn on `CONFIG_IPRO_LOG_DICT` (off by default): `IPRO_LOGE/W/I/D/V` no longer send text but a short binary record (level, timestamp, task, TAG, the format string's ID and the arguments). The format strings stay in an ELF section that is not flashed to the board (`.ipro_logfmt`), so both flash use and UART traffic go down; `printf` and the logs inside prebuilt libraries stay text.
+
+| Measured (IPRO7AI Reef V4, Reef configuration of `ipro_ble_remote`) | Text mode | Dictionary mode |
+|---|---|---|
+| flash | 574,608 B | 560,416 B (−2.5%) |
+| UART bytes in the first 12 seconds after boot | 20,041 B | 16,387 B (−18%) |
+
+<div class="ipro-steps" markdown>
+
+1. **Turn it on**: add the line `CONFIG_IPRO_LOG_DICT=y` to the application's `.config`, or use the configuration that comes with `ipro_ble_remote`:
+
+    ```bash
+    make -C apps/bluetooth/ble/ipro_ble_remote DEFCONFIG=defconfig_dictlog
+    ```
+
+    **You should see**: the build succeeds, with its output in `build_dictlog/build_out/`.
+
+2. **Check that the format strings are not in flash**:
+
+    ```bash
+    /opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-readelf -S \
+        apps/bluetooth/ble/ipro_ble_remote/build_dictlog/build_out/ipro_ble_remote_IPRO7.elf | grep ipro_logfmt
+    ```
+
+    **You should see**: one line `.ipro_logfmt  PROGBITS  00000000 …`; the address is 0 and the flags column has no `A`, so the section is not flashed to the board.
+
+3. **Read the log**: the serial monitor of IPRO Workbench 0.4.0 picks up the ELF of this build by itself and turns the records back into the same lines as text mode. When the board is not running this ELF, it does not print wrong text; it asks you to flash this build instead.
+
+</div>
+
+!!! note "Needs IPRO Workbench 0.4.0"
+    In an ordinary serial terminal, dictionary records show up as binary garbage. IPRO Workbench 0.4.0 is released after SDK V2.4.1; until then, keep text mode. Format strings must be string literals; the limits and the record format are in the package's `components/utils/README_LOG.md`.
+
 ## GDB and debug probe { #gdb-debugging }
 
-!!! info "Not included in V2.4.0"
-    The OpenOCD configuration and the procedure for on-target debugging over JTAG are not included in V2.4.0; contact INTELPRO.
+!!! info "Not included in V2.4.1"
+    The OpenOCD configuration and the procedure for on-target debugging over JTAG are not included in V2.4.1; contact INTELPRO.
 
 - **The ELF has debug information**: the default build compiles with `-g3 -Os`, so `<build dir>/build_out/<app>_IPRO7.elf` works with the toolchain's `riscv64-unknown-elf-addr2line` or `riscv64-unknown-elf-gdb` for offline analysis. The `.bin` you flash has no symbols.
 - **Prebuilt libraries have no debug information**: the IPRO BLE controller, RF, AI, ISP, LC3 and low-power framework libraries are stripped of debug information and keep only symbol names, so you cannot step through their source.
@@ -155,7 +190,7 @@ On a CPU exception, the default exception handler prints these blocks on the con
 </div>
 
 !!! warning "`==DUMP_READY:2000000==` keeps repeating"
-    The `.config` of `ipro7ai_reef_demo` and `ipro_reef_teach` sets `CONFIG_EXCEPTION_DUMP=y`: after the diagnostics above, the console prints `==DUMP_READY:2000000==` about every 10 seconds for up to 5 minutes, waiting for a host tool to read memory. That host tool is not included in V2.4.0. Save the diagnostics printed above, then press SW2 to reset; if you do not want the wait, set `CONFIG_EXCEPTION_DUMP=n` in `.config` and rebuild.
+    The `.config` of `ipro7ai_reef_demo` and `ipro_reef_teach` sets `CONFIG_EXCEPTION_DUMP=y`: after the diagnostics above, the console prints `==DUMP_READY:2000000==` about every 10 seconds for up to 5 minutes, waiting for a host tool to read memory. That host tool is not included in V2.4.1. Save the diagnostics printed above, then press SW2 to reset; if you do not want the wait, set `CONFIG_EXCEPTION_DUMP=n` in `.config` and rebuild.
 
 | Setting | Effect |
 |---|---|
@@ -228,7 +263,7 @@ The Reef's out-of-box firmware `ipro7ai_reef_demo` has a built-in self-test, han
 | Symptom | Cause | Fix |
 |---|---|---|
 | `No cmake found`, or `tools/cmake` fails to run on macOS | No CMake on the system; the bundled `tools/cmake/` is a Linux x86-64 binary | Install CMake 3.15 or newer (3.20 or newer for Zephyr; for example `brew install cmake`), put it on `PATH`, and check with `cmake --version` |
-| `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` not found | Toolchain not installed, or installed elsewhere | Get the toolchain from INTELPRO; in another location, `export CROSS_COMPILE=<path>/bin/riscv64-unknown-elf-` |
+| `/opt/toolchain/riscv_ipro7/bin/riscv64-unknown-elf-gcc` not found | Toolchain not installed, or installed elsewhere | Install the toolchain as in [Set Up Your Host](../get-started/environment.md#toolchain); in another location, `export CROSS_COMPILE=<path>/bin/riscv64-unknown-elf-` |
 | `[ipro_ble_controller] CONFIG_EM_SIZE must match …` | `CONFIG_EM_SIZE` missing from `.config` | Add `CONFIG_EM_SIZE` (the shipped applications use 16 or 32) |
 | `bt54_iso2 needs at least 32 KB EM` | An LE Audio configuration with a 16 KB EM | Set `CONFIG_EM_SIZE=32` |
 | `unsupported variant` or `unsupported feature profile` | Controller settings outside the shipped combinations | Use `link1_periph`, `link1`, `link2` or `link4` for `CONFIG_IPRO_BLE_CTLR_LIB`, and `bt52` or `bt54_iso2` for `CONFIG_IPRO_BLE_CTLR_FEATURE` |

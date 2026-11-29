@@ -19,7 +19,7 @@ FreeRTOS applications are built by `make` driving CMake. The `.config` file of a
     - `.config` is read as it is. Kconfig files only document options: `select`, `depends on` and defaults are not applied. The one exception is the Reef crystal trim, which the build sets to 95 when `.config` leaves it out.
     - Most Reef builds are alternate configurations: `DEFCONFIG=defconfig_reef` builds into `build_reef/`. Only `ipro7ai_reef_demo`, `ipro_reef_teach` and `ipro_agora_sentino` build the Reef with a plain `make`.
     - `make menuconfig` and `make defconfig` do not work in the release package; edit `.config` or a `defconfig_*` file with a text editor.
-    - The toolchain (GCC 14, `/opt/toolchain/riscv_ipro7/`) is not part of the SDK; get it from INTELPRO.
+    - The toolchain (GCC 14, `/opt/toolchain/riscv_ipro7/`) is not part of the SDK; download it from [GitHub](https://github.com/INTELPRO-INC/ipro-toolchain/releases/tag/v14.2.1-20240816).
 
 ## Build flow { #build-pipeline }
 

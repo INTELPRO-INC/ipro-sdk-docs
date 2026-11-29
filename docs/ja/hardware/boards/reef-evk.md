@@ -70,7 +70,7 @@ IPRO7AI の電流を測定するには、USB-C を外し、JP2 の 1 番ピン�
 
 ## クイックスタート { #quick-start }
 
-この手順を終えると、ボード上で出荷時ファームウェア `ipro7ai_reef_demo` が動作し、コンソールで `reef selftest` に応答するようになります。ホストには RISC-V ツールチェーン（INTELPRO から入手）、IntelProCube 0.7.0.1（[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) からダウンロード）、CMake 3.15 以降、GNU make、Python 3.8 以降が必要です。[はじめに](../../get-started/index.md)を参照してください。
+この手順を終えると、ボード上で出荷時ファームウェア `ipro7ai_reef_demo` が動作し、コンソールで `reef selftest` に応答するようになります。ホストには RISC-V ツールチェーン（GitHub からダウンロード）、IntelProCube 0.7.0.1（[GitHub](https://github.com/INTELPRO-INC/ipro-cube/releases) からダウンロード）、CMake 3.15 以降、GNU make、Python 3.8 以降が必要です。[はじめに](../../get-started/index.md)を参照してください。
 
 <div class="ipro-steps" markdown>
 
@@ -236,7 +236,7 @@ IPRO6S FIN カードを microSD ソケットに挿すと、Reef は SDIO 経由�
 
 `DEFCONFIG=` を指定したビルドは `build_<name>/build_out/` に出力されます。name はファイル名から `defconfig_` を除いたものです。たとえば `defconfig_reef` は `build_reef/` にビルドされます。
 
-2 つの Thread アプリケーションにも Reef V4 用の構成 `defconfig_reef` があります。IPRO6S の Thread Border Router の無線コプロセッサーである `ipro7_uart_rcp` と、Thread デバイスの `ipro_thread_ftd_cli` です。V2.4.0 ではビルドのみで確認しています。[Thread](../../examples/index.md#thread) を参照してください。
+2 つの Thread アプリケーションにも Reef V4 用の構成 `defconfig_reef` があります。IPRO6S の Thread Border Router の無線コプロセッサーである `ipro7_uart_rcp` と、Thread デバイスの `ipro_thread_ftd_cli` です。現時点ではビルドのみで確認しています。[Thread](../../examples/index.md#thread) を参照してください。
 
 ## USB 識別情報 { #usb-ids }
 

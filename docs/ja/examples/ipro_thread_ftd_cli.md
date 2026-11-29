@@ -11,7 +11,7 @@ Full Thread Device（ルーターになれる）。コンソールで OpenThread
 
 | 項目 | 内容 |
 |---|---|
-| ソースコード | [`apps/networking/thread/ipro_thread_ftd_cli`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/networking/thread/ipro_thread_ftd_cli) |
+| ソースコード | [`apps/networking/thread/ipro_thread_ftd_cli`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/networking/thread/ipro_thread_ftd_cli) |
 | ボードと設定 | Reef V4（`defconfig_reef`） |
 | コンソール | UART 115200 |
 | ビルド | Reef：`make -C apps/networking/thread/ipro_thread_ftd_cli DEFCONFIG=defconfig_reef` |
@@ -19,7 +19,7 @@ Full Thread Device（ルーターになれる）。コンソールで OpenThread
 ## README { #readme }
 
 !!! note "README の原文"
-    以下はアプリケーションに付属する README（SDK V2.4.0）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
+    以下はアプリケーションに付属する README（SDK V2.4.1）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
 
 <!-- verbatim:start -->
 

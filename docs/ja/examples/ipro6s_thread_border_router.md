@@ -11,7 +11,7 @@ Thread Border Router：IPRO6S が OpenThread ホスト（Thread 1.4）を実行�
 
 | 項目 | 内容 |
 |---|---|
-| ソースコード | [`apps/networking/thread/ipro6s_thread_border_router`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.0/apps/networking/thread/ipro6s_thread_border_router) |
+| ソースコード | [`apps/networking/thread/ipro6s_thread_border_router`](https://github.com/INTELPRO-INC/IPRO-SDK/tree/IPRO-SDK-V2.4.1/apps/networking/thread/ipro6s_thread_border_router) |
 | ボードと設定 | IPRO6S EVK + Reef V4（RCP）+ Reef V4（Thread デバイス） |
 | コンソール | UART 115200 |
 | ビルド | `make -C apps/networking/thread/ipro6s_thread_border_router DEFCONFIG=defconfig_evk` |
@@ -19,7 +19,7 @@ Thread Border Router：IPRO6S が OpenThread ホスト（Thread 1.4）を実行�
 ## README { #readme }
 
 !!! note "README の原文"
-    以下はアプリケーションに付属する README（SDK V2.4.0）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
+    以下はアプリケーションに付属する README（SDK V2.4.1）を原文のまま掲載したものです。翻訳はしておらず、公開に適さない内容だけを置き換えています。
 
 <!-- verbatim:start -->
 

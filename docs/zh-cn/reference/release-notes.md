@@ -7,11 +7,49 @@ migrate_from:
 
 # 版本说明
 
-IPRO SDK 的正式发布记录，新版本在前；当前版本为 V2.4.0。各版本的下载文件与发布说明在 [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases)；SDK 软件包的总体说明见软件包根目录的 `README.md`。Windows 在线安装程序 Online Setup 的版本也列在本页（当前为 3.6.0），下载地址是 [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest)。
+IPRO SDK 的正式发布记录，新版本在前；当前版本为 V2.4.1。各版本的下载文件与发布说明在 [GitHub Releases](https://github.com/INTELPRO-INC/IPRO-SDK/releases)；SDK 软件包的总体说明见软件包根目录的 `README.md`。Windows 在线安装程序 Online Setup 的版本也列在本页（当前为 3.6.0），下载地址是 [ipro-sdk-releases](https://github.com/INTELPRO-INC/ipro-sdk-releases/releases/latest)。
+
+## IPRO-SDK-V2.4.1 { #v2-4-1 }
+
+<span class="ipro-badge">最新版本</span> 发布日期：2026-11-29 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.1)
+
+IPRO7／IPRO7AI 与 IPRO6 系列版本：IPRO6 开发板之间无需接入点传输数据的 IPRO NOW、IPRO6M EVK 的图传与测量套件、IPRO6M EVK 板级库、供 IPRO Workbench 使用的 802.15.4 抓包与字典式日志，以及 IPRO7 安全引擎、USB、shell、低功耗与 IPRO6 Wi-Fi 的修正。共 49 个 FreeRTOS 应用：41 个 IPRO7、8 个 IPRO6 系列。请配合 IPRO Workbench 0.3.0 与 IntelProCube 0.7.0.1 及以上版本使用；802.15.4 抓包界面与字典式日志的解码由 IPRO Workbench 0.4.0 提供，在本版本之后发布。
+
+第一次使用 SDK，照着[从 0 开始（懒人包）](../get-started/from-zero.md)一页做完即可。
+
+| 下载文件 | 大小 | SHA-256 |
+|---|---|---|
+| `IPRO-SDK-V2.4.1.tar.gz` | 184.8 MB | `c491e0c80599eaaf2d256a2d20a397ced11410472e5fc2f2eb08b7fc0c027df9` |
+
+**新增与变更**
+
+- **IPRO6 系列的 IPRO NOW**：`components/wireless/ipro_now` 让 IPRO6 开发板之间无需接入点、无需连接就能传输数据。station 接口不连接、停留在一个信道上，数据以单播的 802.11 vendor action 帧传输，由 MAC 确认与重传；广播用于发现其他开发板。带宽可选 20、10 或 5 MHz（默认 5 MHz，距离较远），每一帧可指定速率，并能扫描信道、查找对方所在的信道。API 在 `include/ipro_now.h`，shell 命令为 `inow …`。
+- **IPRO6M EVK 的图传**：`apps/platform/ipro6m_evk_imagelink`。一块 EVK 用 OV5640 拍摄、压缩成 320×176 MJPEG，经 IPRO NOW 发送；另一块逐段解码，直接绘制到 ILI9341 LCD。两块烧录同一份固件，接收端自动配对最近的摄像头，重启后仍记得。`tools/wifi/imagelink` 可在电脑上代替任意一块。
+- **IPRO6M EVK 板级库**：`components/board/ipro6m_evk`（ILI9341 面板、30 fps 的 OV5640、JPEG 编码与解码到面板、按键、LED、eFuse 信息），C API 与 IPRO7AI EVK 库相同；`ipro6_demo` 新增 `defconfig_ipro6m_evk_lcd`（LCD、摄像头与 UVC）。
+- **IPRO6M EVK 测量套件**：`apps/platform/ipro6m_evk_bench`（iperf 2 的 Wi-Fi 吞吐量，以及保持在指定的电源状态）与电脑端工具 `tools/ipro6m_evk_bench`（四项 iperf 测试与 PPK2 功耗测量，并生成报告）。
+- **供 IPRO Workbench 使用的 802.15.4 抓包**：`apps/networking/thread/ipro7_154_sniffer`。IPRO7 开发板只收不发，把一个信道（11–26）上的每一帧连同 RSSI、LQI 与时间发送到 IPRO Workbench 0.4.0，由它保存为 pcapng 并用 Wireshark 打开。
+- **字典式日志**（`CONFIG_IPRO_LOG_DICT`，默认关闭）：`IPRO_LOGx` 的格式字符串留在 ELF 中，开发板只发送简短的二进制记录，由 IPRO Workbench 0.4.0 的监视窗口用同一次构建的 ELF 还原成文本。`ipro_ble_remote` 附带 `defconfig_dictlog`。
+
+**修正**
+
+- **IPRO7 安全引擎（HAL v1，默认）**：secp256k1 的 ECDSA 签名用了 P-256 的群阶，从来不是有效签名，摘要长度也被忽略；ECDH 与公钥结果以 n 而不是 p 取模，对方的点也没有检查是否在曲线上（现在会检查，标量也检查是否在 [1, n−1] 内）；TRNG 超时与全零的数据块被当作随机数返回（现在会报告错误；没有错误返回值的 `hal_rand()` 与 `hal_sec_get_random_word()` 则让系统停止）；模幂运算遇到满长度的指数（例如每一把 RSA 私钥）会卡住，也可能带入上一次运算的残留值；SHA 引擎的错误被报告为成功，长度为零的 update 被拒绝；IV 不是 96 位的 GCM 可能因缓存回写而丢失密钥。
+- **IPRO7 USB**：接收 FIFO 溢出时会以线速重发旧数据；CDC-ECM 的接收路径可能溢出；断开（detach）确实生效；USB 控制台在持续输出下不再停止响应。
+- **Shell**：输入缓冲区加锁，USB 控制台不再重放输入、饿死较低优先级的任务；`shell_init_with_task()` 只启动一次 shell（原本有四个应用启动了两次）。
+- **IPRO7 低功耗与驱动**：GPIO20–41 的 PDS 唤醒从未触发；HBN 引脚唤醒（快速启动）对 GPIO10–17 用错了引脚对照；Reef 的 SW5 按键在 HBN 唤醒后不再卡住；新选项 `CONFIG_BOARD_CLK_32K_XTAL` 让沿用公共板级头文件、但实际带有 32.768 kHz 晶振的开发板告知 BLE 控制器改用晶振睡眠。PWM 中断回调错位一格；eFuse capcode API 读与写的位不同；`hal_auadc_amic_init()` 忽略请求的增益。`ipro7_reg.svd` 按 2026-05-15 的寄存器表重新生成。
+- **ipro_pdm_mic_demo**：USB 音频的任务移出 USB 中断；声纹模型在 PSRAM 录音环形缓冲区占用内存之前加载。
+- **IPRO6／IPRO6S**：DHCP 在 802.1X 端口授权前就开始（WPA2-Enterprise）；收到超过一个缓冲区长度的帧会泄漏那个缓冲区，直到收不到数据；GPIO 配置可能让引脚停在 set/clear 模式；USB 设备报告了类驱动从未排入的零长度包；摄像头时钟除以零；使用摄像头 ROM 驱动的构建无法链接；`GLB_Set_DBI_CLK()` 与 MJPEG 的时钟门控没有作用；启动栈可能与 boot2 参数区重叠；读不到 SLT 测试机烧入的 eFuse MAC；`ipro6_demo` 的 UVC 示例改走 IPRO6 的 USB 路径后可以构建；`iperf -a` 能停止没有客户端连接的 TCP 服务器，UDP 客户端只为真正发出的数据报编号。
+- **Windows**：SDK 可以在 Windows 上构建并与开发板通信。
+
+**应用**
+
+- 共 49 个：41 个 IPRO7、8 个 IPRO6 系列。相较 V2.4.0，新增 `ipro7_154_sniffer`、`ipro6m_evk_imagelink`、`ipro6m_evk_bench`。
+- 从 V2.4.0 升级：解压新软件包，重新构建应用。IPRO6S 应用必须重新构建，因为 Wi-Fi 库已变更。`sec_ecdsa_get_public_key()`、`sec_ecdh_get_public_key()` 与 `sec_ecdh_get_encrypt_key()` 的输出参数 `pRx`／`pRy` 不再是 `const`。
+
+发布前的验证：套件自身的构建检查（每个 FreeRTOS 应用、14 组 IPRO6 系列 defconfig，含图传、测量套件与 `defconfig_ipro6m_evk_lcd`，以及 Zephyr 示例矩阵与 `twister --build-only`）全部通过；从全新解压的套件逐一重新构建每个应用附带的所有配置，48 个应用、84 组配置全部构建成功（`ipro_agora_sentino` 需先获取 AOSL，未计入）；新代码的主机端测试全部通过；红线扫描 0 个错误。开发板测试在开发期间进行，使用的不是本次的套件：802.15.4 抓包与字典式日志在 IPRO7AI Reef V4 上，安全引擎的修正以 `ipro_unit_test` 在 Reef V4 上（189 项、0 项失败），图传在两块 IPRO6M EVK 之间经 IPRO NOW，测量套件在 IPRO6M EVK 上。
 
 ## IPRO-SDK-V2.4.0 { #v2-4-0 }
 
-<span class="ipro-badge">最新版本</span> 发布日期：2026-11-19 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
+发布日期：2026-11-19 ・ [GitHub Release](https://github.com/INTELPRO-INC/IPRO-SDK/releases/tag/IPRO-SDK-V2.4.0)
 
 IPRO7／IPRO7AI 与 IPRO6S 版本：FreeRTOS 的 OpenThread 与 IPRO6S 的 Thread Border Router、IPRO6S 的经典蓝牙（BR/EDR），以及 IPRO6S Wi-Fi 与 iperf 的修正。共 46 个 FreeRTOS 应用：40 个 IPRO7、6 个 IPRO6S。烧录请使用 IntelProCube 0.7.0.1 及以上版本。
 
